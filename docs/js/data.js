@@ -1045,24 +1045,24 @@ const DATA = {
         "name": "Mean Reversion (BB + RSI)",
         "icon": "🔄",
         "backtest": {
-          "trades": 7,
-          "win_rate": "57.1%",
-          "profit_factor": 2.73,
-          "return_pct": 5.98
+          "trades": 11,
+          "win_rate": "54.5%",
+          "profit_factor": 1.95,
+          "return_pct": 5.31
         },
         "signal": "none",
-        "signal_text": "⏸️ Neutre — %B=0,62 · RSI=57,8 · Conv 0/5",
+        "signal_text": "⏸️ Neutre — %B=0,60 · RSI=53,2 · Conv 0/5",
         "checklist": [
           {
-            "text": "BB(20, 2σ) — %B actuel : 0,62",
+            "text": "BB(20, 2σ) — %B actuel : 0,60",
             "status": "checked"
           },
           {
-            "text": "RSI(14) — 57,8 (neutre)",
+            "text": "RSI(14) — 53,2 (neutre)",
             "status": "checked"
           },
           {
-            "text": "Z-Score — 0,48 (normal)",
+            "text": "Z-Score — 0,38 (normal)",
             "status": ""
           },
           {
@@ -1078,7 +1078,7 @@ const DATA = {
             "status": ""
           },
           {
-            "text": "Backtest : 7 trades, 57% WR, PF 2,73",
+            "text": "Backtest : 11 trades, 54,5% WR, PF 1,95",
             "status": "checked"
           },
           {
@@ -1091,28 +1091,28 @@ const DATA = {
         "name": "Momentum & Trend (EMA + ADX + MACD)",
         "icon": "🚀",
         "backtest": {
-          "trades": 7,
-          "win_rate": "14.3%",
+          "trades": 10,
+          "win_rate": "10.0%",
           "profit_factor": 0.02,
-          "return_pct": -5.5
+          "return_pct": -7.15
         },
         "signal": "long",
-        "signal_text": "▲ Long faible — ADX=16 · Mom 3/5",
+        "signal_text": "▲ Long faible — ADX=14,8 · Mom 3/5 · ⚠️ Strat inadaptée au range",
         "checklist": [
           {
-            "text": "EMA9 ($56,33) > EMA21 ($55,66)",
+            "text": "EMA9 ($56,18) > EMA21 ($55,62)",
             "status": "checked"
           },
           {
-            "text": "ADX = 16 (< 25, pas de trend)",
+            "text": "ADX = 14,8 (< 25, pas de trend)",
             "status": "warn"
           },
           {
-            "text": "+DI (29,6) > -DI (23,9)",
-            "status": "checked"
+            "text": "+DI (26,7) ≈ -DI (26,3)",
+            "status": "warn"
           },
           {
-            "text": "MACD histogramme positif (+0,85)",
+            "text": "MACD histogramme positif (+0,74)",
             "status": "checked"
           },
           {
@@ -1120,28 +1120,28 @@ const DATA = {
             "status": "warn"
           },
           {
-            "text": "Trend Strength : 21/100 (faible)",
+            "text": "Trend Strength : 18,9/100 (faible)",
             "status": "warn"
           },
           {
-            "text": "Backtest : 7 trades, 14% WR, PF 0,02",
+            "text": "Backtest : 10 trades, 10% WR, PF 0,02",
             "status": ""
           },
           {
-            "text": "Signal : LONG (bullish faible)",
-            "status": "checked"
+            "text": "⚠️ Marché en range — strat momentum inadaptée",
+            "status": "warn"
           }
         ]
       }
     },
     "consensus": {
-      "bullish": 2,
+      "bullish": 1,
       "total": 3,
-      "verdict": "BULLISH MODÉRÉ",
-      "verdict_emoji": "📈",
-      "detail": "2/3 bullish (Tori LONG $58→$67 + Momentum LONG faible) · MR neutre · Tori = meilleure strat (PF 7,34)"
+      "verdict": "NEUTRE",
+      "verdict_emoji": "⚖️",
+      "detail": "1/3 bullish (Tori LONG $58→$67) · MR neutre · Momentum LONG faible mais strat en échec (PF 0,02) · Tori = seule strat fiable"
     },
-    "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · Données corrigées : vrais cours RKLB USD (source: stockanalysis.com, Yahoo Finance) · Zigzag 8% swing detection"
+    "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · Données corrigées : vrais cours RKLB USD · 3 stratégies relancées le 11/12/2026"
   },
   "catalysts": [
     {
