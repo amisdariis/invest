@@ -1,0 +1,23 @@
+{
+  "last_updated": "2026-12-11",
+  "status": "closed",
+  "shares": 888,
+  "pru_eur": 43.79,
+  "pmp_eur": 50.50,
+  "last_swing": {
+    "id": 6,
+    "sell_date": "2026-12-08",
+    "sell_price_eur": 51.47,
+    "sell_shares": 880,
+    "sell_total": 45293.60,
+    "sell_fees": 1.00,
+    "buy_date": "2026-12-11",
+    "buy_price_eur": 50.98,
+    "buy_shares": 888,
+    "buy_total": 45274.50,
+    "buy_fees": 1.00,
+    "gain_eur": 19,
+    "bonus_parts": 8,
+    "duration_days": 3
+  }
+}

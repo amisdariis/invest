@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-11",
+  "total": 9,
+  "max": 20,
+  "technique": { "value": 5, "max": 10 },
+  "sentiment": { "value": 4, "max": 10 },
+  "verdict": "PREPARE/HOLD",
+  "verdict_emoji": "⏸️",
+  "note": "S#6 clôturé le 11 déc. Rachat 888 × €50,98 — +8 parts bonus, +€19 cash. 6 swings consécutifs gagnants (100% WR). Prêt pour S#7 au prochain setup."
+}

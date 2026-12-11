@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-11",
+  "strategies": {
+    "tori_trendline": {
+      "name": "Tori Trendline Break & Retest",
+      "icon": "📐",
+      "backtest": {
+        "trades": 4,
+        "win_rate": "25.0%",
+        "profit_factor": 0.51,
+        "return_pct": -1.03
+      },
+      "signal": "none",
+      "signal_text": "Dernier LONG stoppé · $61,53→$60,64",
+      "trades_chart": [
+        { "dir": "short", "entryP": 59.10, "exitP": 55.31, "sl": 60.99, "pnl": "+6.41%", "win": true },
+        { "dir": "short", "entryP": 45.42, "exitP": 49.64, "sl": 49.64, "pnl": "-9.30%", "win": false },
+        { "dir": "long", "entryP": 68.40, "exitP": 67.16, "sl": 67.16, "pnl": "-1.82%", "win": false },
+        { "dir": "long", "entryP": 61.53, "exitP": 60.64, "sl": 60.64, "pnl": "-1.44%", "win": false }
+      ],
+      "checklist": [
+        { "text": "Détection trendlines (swing H/L)", "status": "" },
+        { "text": "Cassure + retest comme entry", "status": "" },
+        { "text": "Stop loss sous/dessus trendline", "status": "" },
+        { "text": "Target : ratio R/R ≥ 1.5", "status": "" },
+        { "text": "Backtest : 4 trades, 25% WR", "status": "checked" },
+        { "text": "PF 0,51 — sous-performe sur RKLB", "status": "warn" },
+        { "text": "Dernier signal : LONG $61,53 stoppé", "status": "" },
+        { "text": "Mieux pour cassures de niveaux clés", "status": "warn" }
+      ]
+    },
+    "mean_reversion": {
+      "name": "Mean Reversion (BB + RSI)",
+      "icon": "🔄",
+      "highlight": true,
+      "backtest": {
+        "trades": 7,
+        "win_rate": "57.1%",
+        "profit_factor": 2.73,
+        "return_pct": 5.98
+      },
+      "signal": "none",
+      "signal_text": "⏸️ Neutre — %B=0,62 · RSI=57,8 · Conv 0/5",
+      "checklist": [
+        { "text": "BB(20, 2σ) — %B actuel : 0,62", "status": "checked" },
+        { "text": "RSI(14) — 57,8 (neutre)", "status": "checked" },
+        { "text": "Z-Score — 0,48 (normal)", "status": "" },
+        { "text": "Keltner Squeeze — Non", "status": "" },
+        { "text": "StochRSI — pas en zone", "status": "" },
+        { "text": "Volume spike — Non", "status": "" },
+        { "text": "Backtest : 7 trades, 57% WR, PF 2,73", "status": "checked" },
+        { "text": "⭐ Meilleure strat sur RKLB volatile", "status": "checked" },
+        { "text": "Setup actif : AUCUN (Conv 0/5)", "status": "" },
+        { "text": "Mode standard (conv ≥2 requis)", "status": "" }
+      ]
+    },
+    "momentum": {
+      "name": "Momentum & Trend (EMA + ADX + MACD)",
+      "icon": "🚀",
+      "backtest": {
+        "trades": 7,
+        "win_rate": "14.3%",
+        "profit_factor": 0.02,
+        "return_pct": -5.50
+      },
+      "signal": "long",
+      "signal_text": "▲ Long faible — ADX=16 · Mom 3/5",
+      "checklist": [
+        { "text": "EMA9 ($56,33) > EMA21 ($55,66)", "status": "checked" },
+        { "text": "ADX = 16 (< 25, pas de trend)", "status": "warn" },
+        { "text": "+DI (29,6) > -DI (23,9)", "status": "checked" },
+        { "text": "MACD histogramme positif (+0,85)", "status": "checked" },
+        { "text": "Supertrend bearish @ $60,52", "status": "warn" },
+        { "text": "Trend Strength : 21/100 (faible)", "status": "warn" },
+        { "text": "Backtest : 7 trades, 14% WR, PF 0,02", "status": "" },
+        { "text": "Sous-performe en range/choppy", "status": "warn" },
+        { "text": "Signal : LONG (bullish faible)", "status": "checked" },
+        { "text": "Triggers : EMA+ · +DI dom · MACD+", "status": "" }
+      ]
+    }
+  },
+  "consensus": {
+    "bullish": 1,
+    "total": 3,
+    "verdict": "NEUTRE",
+    "verdict_emoji": "⏸️",
+    "detail": "1/3 bullish (Momentum seul, ADX=16) · MR neutre · Tori stoppé · Pas de confluence"
+  },
+  "backtest_note": "Backtest sur 71 jours (31 août – 9 déc 2026) · Données : RKLB Daily OHLCV · MAJ par brief · Mean Reversion = stratégie la plus adaptée au profil volatile de RKLB"
+}

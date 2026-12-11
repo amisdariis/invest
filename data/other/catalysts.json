@@ -1,0 +1,10 @@
+[
+  { "text": "✓ FOMC — Hausse 25bp → 4,00-4,25% · Warsh hawkish", "date": "9 déc ✓", "color": "green", "past": true },
+  { "text": "✓ Sell-off post-FOMC — S&P -2,91%, Nasdaq -3,25%", "date": "10 déc ✓", "color": "red", "past": true },
+  { "text": "🏛️ Govt Funding Deadline — Risque shutdown", "date": "11 déc", "color": "red" },
+  { "text": "📊 PPI Nov — Producer prices", "date": "12 déc", "color": "orange" },
+  { "text": "📊 AVGO Earnings — Broadcom results", "date": "12 déc", "color": "orange" },
+  { "text": "✅ S#6 Clôturé — 888 × €50,98 · +8 parts", "date": "11 déc ✓", "color": "green", "past": true },
+  { "text": "FCC Iridium — Approbation ~mi-2027", "date": "en cours", "color": "orange" },
+  { "text": "🚀 Neutron — Repoussé 2027 · Fissures dôme carbone", "date": "2027", "color": "red" }
+]

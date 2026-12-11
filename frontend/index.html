@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RKLB Position</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--fg:#0d0d0b;--fg2:#52514e;--muted:#8a8882;--border:#e4e3dd;--accent:#2a78d6;--accent-wash:rgba(42,120,214,.08);--up:#0ca30c;--up-wash:rgba(12,163,12,.08);--down:#d03b3b;--down-wash:rgba(208,59,59,.08);--warn:#eda100;--warn-wash:rgba(237,161,0,.08);--buy:#2a78d6;--sell:#e34948;--radius:10px;--radius-sm:6px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010;--surface:#1a1a19;--fg:#f0efec;--fg2:#c3c2b7;--muted:#898781;--border:#2c2c2a;--accent:#3987e5;--accent-wash:rgba(57,135,229,.1);--up:#0ca30c;--up-wash:rgba(12,163,12,.1);--down:#e66767;--down-wash:rgba(230,103,103,.1);--warn:#c98500;--warn-wash:rgba(201,133,0,.1);--buy:#3987e5;--sell:#e66767;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101010;--surface:#1a1a19;--fg:#f0efec;--fg2:#c3c2b7;--muted:#898781;--border:#2c2c2a;--accent:#3987e5;--accent-wash:rgba(57,135,229,.1);--up:#0ca30c;--up-wash:rgba(12,163,12,.1);--down:#e66767;--down-wash:rgba(230,103,103,.1);--warn:#c98500;--warn-wash:rgba(201,133,0,.1);--buy:#3987e5;--sell:#e66767;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;max-width:680px;margin:0 auto;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono','SF Mono',monospace}
+.header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 12px}
+.header h1{font-size:20px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px}
+.header .ticker{background:var(--accent-wash);color:var(--accent);font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:.04em}
+.header .broker{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{flex:1;text-align:center;padding:10px 0;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .2s,border-color .2s;user-select:none}
+.tab:hover{color:var(--fg2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.swing-banner{border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.swing-banner-title{font-size:14px;font-weight:700}
+.swing-banner-sub{font-size:12px;color:var(--fg2);margin-top:2px}
+.hero{background:var(--surface);border-radius:var(--radius);padding:20px;margin-bottom:12px;border:1px solid var(--border)}
+.hero-value{font-size:36px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.hero-label{font-size:13px;color:var(--muted);margin-bottom:12px}
+.hero-pnl{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--radius-sm);font-size:14px;font-weight:600}
+.hero-pnl.positive{background:var(--up-wash);color:var(--up)}
+.hero-pnl.negative{background:var(--down-wash);color:var(--down)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.stat-sub{font-size:11px;color:var(--fg2);margin-top:2px}
+.section-title{font-size:14px;font-weight:600;color:var(--fg2);margin:20px 0 8px;display:flex;align-items:center;gap:6px}
+.section-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.price-input-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.price-input-wrap label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex-shrink:0}
+.price-input-wrap input{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:500;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;color:var(--fg);width:90px;text-align:right}
+.price-input-wrap input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.rate-group{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2)}
+.rate-group input{width:60px;font-size:13px;padding:4px 8px}
+.swing-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.swing-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.swing-card .swing-dates{font-size:11px;color:var(--muted);margin-bottom:6px}
+.swing-card .swing-profit{font-size:18px;font-weight:600;color:var(--up)}
+.swing-card .swing-detail{font-size:11px;color:var(--fg2);margin-top:3px}
+.swing-pru{font-size:11px;color:var(--accent);font-weight:600;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-family:'JetBrains Mono',monospace}
+.swing-total{background:var(--up-wash);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.swing-total span:first-child{font-size:13px;color:var(--fg2);font-weight:500}
+.swing-total span:last-child{font-size:16px;font-weight:700;color:var(--up)}
+.tax-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.tax-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:14px}
+.tax-row.sub{font-size:12px;color:var(--fg2);padding:2px 0 2px 12px}
+.tax-label{color:var(--fg2);font-weight:500}
+.tax-divider{height:1px;background:var(--border);margin:6px 0}
+.tax-sub-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;font-weight:500}
+.tax-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+.score-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.score-big{font-size:32px;font-weight:700;letter-spacing:-.02em}
+.score-verdict{font-size:13px;font-weight:600;padding:4px 12px;border-radius:var(--radius-sm)}
+.score-bars{display:flex;flex-direction:column;gap:8px}
+.score-bar-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.score-bar-label{width:80px;flex-shrink:0;color:var(--fg2);font-weight:500}
+.score-bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:4px;transition:width .3s}
+.score-bar-val{width:35px;text-align:right;font-weight:600;font-size:13px}
+.score-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 12px 10px;margin-bottom:12px;overflow-x:auto}
+.chart-card svg text{font-family:'DM Sans',system-ui,sans-serif}
+.chart-legend{display:flex;gap:16px;justify-content:center;padding-top:8px;font-size:11px;color:var(--fg2);flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-swatch{width:10px;height:3px;border-radius:2px;display:inline-block}
+.algo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.algo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;min-width:0}
+.algo-card-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.algo-icon{font-size:16px}
+.algo-metric{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.algo-metric-label{color:var(--fg2)}
+.algo-metric-val{font-weight:600;font-variant-numeric:tabular-nums}
+.algo-signal{margin-top:8px;padding:6px 10px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;text-align:center}
+.algo-signal.none{background:var(--border);color:var(--fg2)}
+.algo-signal.long{background:var(--up-wash);color:var(--up)}
+.algo-signal.short{background:var(--down-wash);color:var(--down)}
+.algo-signal.range{background:var(--warn-wash);color:var(--warn)}
+.algo-consensus{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.consensus-score{font-size:24px;font-weight:700}
+.consensus-label{font-size:13px;color:var(--fg2)}
+.consensus-detail{font-size:12px;color:var(--muted);width:100%}
+.algo-note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4}
+.checklist{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;font-size:12px;line-height:1.6}
+.checklist-title{font-size:12px;font-weight:700;color:var(--fg2);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.checklist ul{list-style:none;padding:0;margin:0;columns:2;column-gap:16px}
+.checklist li{padding:1px 0;color:var(--fg2);break-inside:avoid}
+.checklist li::before{content:'☐ ';color:var(--muted)}
+.checklist li.checked::before{content:'☑ ';color:var(--up)}
+.checklist li.warn::before{content:'⚠ ';color:var(--warn)}
+@media(max-width:440px){.checklist ul{columns:1}}
+.events{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+.event{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px}
+.event-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.event-dot.red{background:var(--down)}
+.event-dot.orange{background:var(--warn)}
+.event-dot.blue{background:var(--accent)}
+.event-dot.green{background:var(--up)}
+.event-date{color:var(--muted);font-size:12px;margin-left:auto;flex-shrink:0}
+.footer{font-size:11px;color:var(--muted);text-align:center;padding:8px 0 20px;border-top:1px solid var(--border)}
+@media(max-width:440px){.stats{grid-template-columns:repeat(2,1fr)}.swing-cards{grid-template-columns:1fr}.hero-value{font-size:28px}.stat-value{font-size:17px}.algo-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Rocket Lab <span class="ticker">RKLB</span></h1>
+  <span class="broker">Trade Republic</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="position">📊 Position</div>
+  <div class="tab" data-tab="analyse">📈 Analyse & Signaux</div>
+</div>
+
+<!-- ═══════════ TAB 1: POSITION ═══════════ -->
+<div class="tab-content active" id="tab-position">
+
+  <div class="swing-banner" id="swingBanner"></div>
+
+  <div class="hero">
+    <div class="hero-label" id="heroLabel"></div>
+    <div class="hero-value" id="heroValue"></div>
+    <span class="hero-pnl positive" id="heroBadge"></span>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Simulateur rachat</div>
+  <div class="price-input-wrap">
+    <label for="priceInput">Cours USD</label>
+    <input type="number" id="priceInput" value="56.42" step="0.01" min="0">
+    <div class="rate-group">
+      <span>EUR/USD</span>
+      <input type="number" id="rateInput" value="1.085" step="0.001" min="0.5" max="2">
+    </div>
+  </div>
+
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="stat-label">Cours actuel</div><div class="stat-value" id="priceDisplay">—</div><div class="stat-sub" id="priceEur">—</div></div>
+    <div class="stat"><div class="stat-label">P/L swing latent</div><div class="stat-value" id="swingLatent">—</div><div class="stat-sub" id="swingLatentSub">vs rachat maintenant</div></div>
+    <div class="stat"><div class="stat-label">Parts rachetables</div><div class="stat-value" id="partsRachat">—</div><div class="stat-sub" id="partsSub">à ce cours</div></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Performance des swings</div>
+  <div class="chart-card">
+    <svg id="swingChartSvg" width="100%" viewBox="0 0 650 300" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--up)"></span>Gain/swing</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Bonus parts</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--warn);height:6px"></span>Gains cumulés</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--down);height:1px;border:1px dashed var(--down)"></span>PRU</span>
+    </div>
+  </div>
+
+  <div id="swingCards" class="swing-cards"></div>
+  <div class="swing-total">
+    <span id="swingTotalLabel"></span>
+    <span id="swingTotalValue"></span>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Impact fiscal (PFU 30%)</div>
+  <div class="tax-card">
+    <div class="tax-sub-title">Résumé</div>
+    <div class="tax-row"><span class="tax-label">Plus-values taxables cumulées</span><span style="font-weight:600;color:var(--up)" id="fiscalPV"></span></div>
+    <div class="tax-divider"></div>
+    <div class="tax-row sub"><span class="tax-label">IR (12,8%)</span><span id="fiscalIR"></span></div>
+    <div class="tax-row sub"><span class="tax-label">PS (17,2%)</span><span id="fiscalPS"></span></div>
+    <div class="tax-row"><span class="tax-label">PFU total estimé</span><span style="color:var(--down);font-weight:700" id="fiscalPFU"></span></div>
+    <div class="tax-row" style="padding:8px 0 4px"><span class="tax-label">💡 À provisionner sur XEON</span><span style="color:var(--warn);font-weight:700;font-size:18px" id="fiscalXEON"></span></div>
+    <div class="tax-note" id="fiscalNote"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════ TAB 2: ANALYSE & SIGNAUX ═══════════ -->
+<div class="tab-content" id="tab-analyse">
+
+  <div class="section-title"><span class="dot"></span> Swing Score</div>
+  <div class="score-card">
+    <div class="score-header">
+      <div class="score-big" id="scoreBig"></div>
+      <span class="score-verdict" id="scoreVerdict"></span>
+    </div>
+    <div class="score-bars">
+      <div class="score-bar-row"><span class="score-bar-label">Technique</span><div class="score-bar-track"><div class="score-bar-fill" id="scoreTechFill" style="background:var(--warn)"></div></div><span class="score-bar-val" id="scoreTechVal"></span></div>
+      <div class="score-bar-row"><span class="score-bar-label">Sentiment</span><div class="score-bar-track"><div class="score-bar-fill" id="scoreSentFill" style="background:var(--warn)"></div></div><span class="score-bar-val" id="scoreSentVal"></span></div>
+    </div>
+    <div class="score-note" id="scoreNote"></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Signaux Algo — Backtest RKLB</div>
+  <div id="algoGrid" class="algo-grid"></div>
+  <div class="algo-consensus">
+    <div><div class="consensus-score" id="consensusScore"></div><div class="consensus-label">Consensus algo</div></div>
+    <div style="text-align:right"><div style="font-size:14px;font-weight:600;color:var(--fg2)" id="consensusVerdict"></div><div class="consensus-detail" id="consensusDetail"></div></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Tori Trendline — Break & Retest</div>
+  <div class="chart-card">
+    <svg id="toriChart" width="100%" viewBox="0 0 650 280" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--fg2)"></span>Close</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>SMA20</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--warn)"></span>SMA50</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--up);width:6px;height:6px;border-radius:50%"></span>Entry</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--down);width:6px;height:6px;border-radius:50%"></span>Stop/Exit</span>
+    </div>
+  </div>
+  <div class="checklist" id="toriChecklist"></div>
+
+  <div class="section-title"><span class="dot"></span> Mean Reversion — Bollinger + RSI</div>
+  <div class="chart-card">
+    <svg id="mrChart" width="100%" viewBox="0 0 650 320" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--fg2)"></span>Close</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>SMA20</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--down);height:1px;border:1px dashed var(--down)"></span>BB Upper/Lower</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>RSI(14)</span>
+    </div>
+  </div>
+  <div class="checklist" id="mrChecklist"></div>
+
+  <div class="section-title"><span class="dot"></span> Momentum — EMA + ADX + MACD</div>
+  <div class="chart-card">
+    <svg id="mtChart" width="100%" viewBox="0 0 650 380" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee"></span>EMA9</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>EMA21</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>ADX</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;height:6px"></span>MACD</span>
+    </div>
+  </div>
+  <div class="checklist" id="mtChecklist"></div>
+
+  <div class="algo-note" id="algoNote"></div>
+
+  <div class="section-title"><span class="dot"></span> Catalyseurs</div>
+  <div class="events" id="catalystEvents"></div>
+
+</div>
+
+<div class="footer" id="footer"></div>
+
+<script src="js/data.js"></script>
+<script src="js/indicators.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
