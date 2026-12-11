@@ -65,23 +65,180 @@ def fetch_data(ticker: str, period: str = "6mo", interval: str = "1d",
 # 2. SWING POINT DETECTION
 # ---------------------------------------------------------------------------
 
-def detect_swing_points(df: pd.DataFrame, lookback: int = 5) -> tuple[list, list]:
-    """Detect swing highs and swing lows."""
+def detect_swing_points(df: pd.DataFrame, lookback: int = 5,
+                        min_move_pct: float = 0.0) -> tuple[list, list]:
+    """
+    Detect swing highs and swing lows.
+
+    Multi-pass approach:
+    1. Standard lookback-based detection
+    2. Filter by minimum move amplitude (% from previous swing)
+       to keep only significant pivots
+    """
     highs = df["High"].values
     lows = df["Low"].values
+    closes = df["Close"].values
+    volumes = df["Volume"].values if "Volume" in df.columns else np.ones(len(df))
     n = len(df)
+
+    # Mark valid bars (skip synthetic: Volume=0 AND O=H=L=C)
+    valid = np.ones(n, dtype=bool)
+    opens = df["Open"].values
+    for i in range(n):
+        if volumes[i] == 0 and highs[i] == lows[i] and opens[i] == closes[i]:
+            valid[i] = False
+
     swing_highs = []
     swing_lows = []
 
     for i in range(lookback, n - lookback):
-        if all(highs[i] >= highs[i - j] for j in range(1, lookback + 1)) and \
-           all(highs[i] >= highs[i + j] for j in range(1, lookback + 1)):
-            swing_highs.append((i, highs[i]))
-        if all(lows[i] <= lows[i - j] for j in range(1, lookback + 1)) and \
-           all(lows[i] <= lows[i + j] for j in range(1, lookback + 1)):
-            swing_lows.append((i, lows[i]))
+        if not valid[i]:
+            continue
+        # Compare against valid neighbors (skip synthetic bars)
+        left_h = [highs[j] for j in range(max(0, i - lookback * 2), i) if valid[j]][-lookback:]
+        right_h = [highs[j] for j in range(i + 1, min(n, i + lookback * 2 + 1)) if valid[j]][:lookback]
+        left_l = [lows[j] for j in range(max(0, i - lookback * 2), i) if valid[j]][-lookback:]
+        right_l = [lows[j] for j in range(i + 1, min(n, i + lookback * 2 + 1)) if valid[j]][:lookback]
+
+        if len(left_h) >= lookback and len(right_h) >= lookback:
+            if all(highs[i] >= h for h in left_h) and all(highs[i] >= h for h in right_h):
+                swing_highs.append((i, highs[i]))
+        if len(left_l) >= lookback and len(right_l) >= lookback:
+            if all(lows[i] <= l for l in left_l) and all(lows[i] <= l for l in right_l):
+                swing_lows.append((i, lows[i]))
+
+    # Filter by minimum amplitude: keep only significant pivots
+    if min_move_pct > 0 and len(swing_highs) + len(swing_lows) > 0:
+        swing_highs = _filter_by_amplitude(swing_highs, swing_lows, min_move_pct, "high")
+        swing_lows = _filter_by_amplitude(swing_lows, swing_highs, min_move_pct, "low")
 
     return swing_highs, swing_lows
+
+
+def _filter_by_amplitude(points: list, counter_points: list,
+                          min_pct: float, kind: str) -> list:
+    """Keep swing points only if the move from the nearest counter-swing is >= min_pct."""
+    if not points or not counter_points:
+        return points
+    filtered = []
+    all_pts = sorted([(idx, price, kind) for idx, price in points] +
+                     [(idx, price, "counter") for idx, price in counter_points],
+                     key=lambda x: x[0])
+    for idx, price, k in all_pts:
+        if k != kind:
+            continue
+        # Find nearest preceding counter-point
+        prev_counter = None
+        for pidx, pprice, pk in reversed(all_pts):
+            if pidx < idx and pk == "counter":
+                prev_counter = pprice
+                break
+        if prev_counter is not None:
+            move = abs(price - prev_counter) / prev_counter * 100
+            if move >= min_pct:
+                filtered.append((idx, price))
+        else:
+            filtered.append((idx, price))
+    return filtered
+
+
+def zigzag_swing_points(df: pd.DataFrame, threshold_pct: float = 8.0) -> tuple[list, list]:
+    """
+    Zigzag-based swing detection — identifies turning points where
+    price reverses by at least threshold_pct%.
+
+    This mimics how a trader visually identifies significant pivots:
+    follow the dominant move, and when price reverses by >= threshold,
+    mark the extreme as a swing point and flip direction.
+
+    Much better than lookback-based detection for volatile correction
+    phases where there aren't clean "N bars lower on each side" patterns.
+    """
+    highs = df["High"].values
+    lows = df["Low"].values
+    volumes = df["Volume"].values if "Volume" in df.columns else np.ones(len(df))
+    opens = df["Open"].values
+    closes = df["Close"].values
+    n = len(df)
+
+    # Build list of valid bar indices (skip synthetic bars)
+    valid = []
+    for i in range(n):
+        if volumes[i] == 0 and highs[i] == lows[i] and opens[i] == closes[i]:
+            continue
+        valid.append(i)
+
+    if len(valid) < 3:
+        return [], []
+
+    swing_highs = []
+    swing_lows = []
+
+    # Initialize: find initial direction from first few valid bars
+    direction = 0  # 0=undecided, 1=up, -1=down
+    last_high_val = highs[valid[0]]
+    last_high_idx = valid[0]
+    last_low_val = lows[valid[0]]
+    last_low_idx = valid[0]
+
+    for vi in range(1, len(valid)):
+        i = valid[vi]
+        h, l = highs[i], lows[i]
+
+        if direction == 0:
+            # Update running extremes
+            if h > last_high_val:
+                last_high_val = h
+                last_high_idx = i
+            if l < last_low_val:
+                last_low_val = l
+                last_low_idx = i
+
+            # Check if we have enough range to decide direction
+            if last_low_val > 0:
+                total_range = (last_high_val - last_low_val) / last_low_val * 100
+                if total_range >= threshold_pct:
+                    if last_high_idx > last_low_idx:
+                        # Low came first, then high → trending up
+                        direction = 1
+                        swing_lows.append((last_low_idx, last_low_val))
+                    else:
+                        # High came first, then low → trending down
+                        direction = -1
+                        swing_highs.append((last_high_idx, last_high_val))
+
+        elif direction == 1:  # Trending UP — track new highs
+            if h > last_high_val:
+                last_high_val = h
+                last_high_idx = i
+
+            # Check reversal down from the highest point
+            drop_pct = (last_high_val - l) / last_high_val * 100 if last_high_val > 0 else 0
+            if drop_pct >= threshold_pct:
+                # Confirm swing high
+                swing_highs.append((last_high_idx, last_high_val))
+                # Flip to down
+                direction = -1
+                last_low_val = l
+                last_low_idx = i
+
+        elif direction == -1:  # Trending DOWN — track new lows
+            if l < last_low_val:
+                last_low_val = l
+                last_low_idx = i
+
+            # Check reversal up from the lowest point
+            rise_pct = (h - last_low_val) / last_low_val * 100 if last_low_val > 0 else 0
+            if rise_pct >= threshold_pct:
+                # Confirm swing low
+                swing_lows.append((last_low_idx, last_low_val))
+                # Flip to up
+                direction = 1
+                last_high_val = h
+                last_high_idx = i
+
+    return swing_highs, swing_lows
+
 
 # ---------------------------------------------------------------------------
 # 3. TRENDLINE & S/R LEVEL DETECTION
@@ -111,8 +268,16 @@ class Trendline:
 
 
 def fit_trendlines(swing_points: list, kind: str = "support",
-                   min_touches: int = 2, tolerance_pct: float = 0.5) -> list[Trendline]:
-    """Fit sloped trendlines through swing points."""
+                   min_touches: int = 2, tolerance_pct: float = 0.5,
+                   n_bars: int = 0) -> list[Trendline]:
+    """
+    Fit sloped trendlines through swing points.
+
+    Scoring: touches × recency_weight × span.
+    - More touches = more valid
+    - Recent trendlines weighted more (relevant to current trading)
+    - Wider span = more significant structure
+    """
     if len(swing_points) < 2:
         return []
 
@@ -134,6 +299,8 @@ def fit_trendlines(swing_points: list, kind: str = "support",
             for k in range(n):
                 idx_k, price_k = swing_points[k]
                 line_val = slope * idx_k + intercept
+                if line_val <= 0:
+                    continue
                 distance_pct = abs(price_k - line_val) / line_val * 100
                 if distance_pct <= tolerance_pct:
                     touches.append((idx_k, price_k))
@@ -149,10 +316,15 @@ def fit_trendlines(swing_points: list, kind: str = "support",
                                start_idx=min(t[0] for t in touches),
                                end_idx=max(t[0] for t in touches),
                                touch_points=touches, kind=kind)
+                # Score: touches * recency * span
+                span = tl.end_idx - tl.start_idx
+                recency = tl.end_idx / max(n_bars, 1) if n_bars else 1.0
+                tl._score = len(touches) * (1 + recency) * max(span, 1)
                 trendlines.append(tl)
 
     trendlines = _deduplicate_trendlines(trendlines)
-    trendlines.sort(key=lambda t: len(t.touch_points), reverse=True)
+    # Sort by score (best first) instead of just touch count
+    trendlines.sort(key=lambda t: getattr(t, '_score', 0), reverse=True)
     return trendlines
 
 
@@ -635,26 +807,44 @@ def run_strategy(ticker: str, period: str = "6mo", interval: str = "1d",
     df = fetch_data(ticker, period, interval, csv_path=csv_path)
     print(f"   {len(df)} bars loaded: {df.index[0].date()} → {df.index[-1].date()}")
 
-    # Adapt lookback to data size
-    lb = min(swing_lookback, max(2, len(df) // 20))
-    print(f"📐 Detecting swing points (lookback={lb})...")
-    swing_highs, swing_lows = detect_swing_points(df, lookback=lb)
-    print(f"   Found {len(swing_highs)} swing highs, {len(swing_lows)} swing lows")
+    n_bars = len(df)
 
-    # Fit BOTH sloped trendlines and horizontal S/R levels
-    print("📏 Fitting trendlines + horizontal S/R levels...")
-    support_lines = fit_trendlines(swing_lows, kind="support", min_touches=min_touches,
-                                    tolerance_pct=1.0)
-    resistance_lines = fit_trendlines(swing_highs, kind="resistance", min_touches=min_touches,
-                                       tolerance_pct=1.0)
-    horiz_levels = detect_horizontal_levels(swing_highs, swing_lows, tolerance_pct=4.0)
-    swing_levels = detect_swing_levels(df, swing_highs, swing_lows)
+    # === ZIGZAG SWING DETECTION ===
+    # Uses % reversal (like a trader's eye) instead of fixed lookback
+    # 8% threshold captures the correction phase pivots that lookback misses
+    print(f"📐 Detecting swing points (zigzag 8% + lookback fallback)...")
+    zz_highs, zz_lows = zigzag_swing_points(df, threshold_pct=8.0)
+    print(f"   Zigzag 8%: {len(zz_highs)} swing highs, {len(zz_lows)} swing lows")
+    for idx, p in zz_highs:
+        print(f"     ▼ High: {df.index[idx].strftime('%b %d')} ${p:.2f}")
+    for idx, p in zz_lows:
+        print(f"     ▲ Low:  {df.index[idx].strftime('%b %d')} ${p:.2f}")
 
-    # Combine: horizontal clusters → individual swings → sloped trendlines
-    all_trendlines = horiz_levels + swing_levels + support_lines[:3] + resistance_lines[:3]
-    print(f"   {len(horiz_levels)} horizontal levels, {len(swing_levels)} swing levels, "
-          f"{len(support_lines)} support lines, {len(resistance_lines)} resistance lines")
-    for tl in all_trendlines[:8]:
+    # Also get lookback-based swings for horizontal level clustering
+    lb = min(swing_lookback, max(3, len(df) // 15))
+    swing_highs_lb, swing_lows_lb = detect_swing_points(df, lookback=lb)
+
+    # === TRENDLINE FITTING ===
+    print("📏 Fitting trendlines...")
+
+    # Sloped trendlines from ZIGZAG pivots (the main improvement)
+    support_lines = fit_trendlines(zz_lows, kind="support", min_touches=min_touches,
+                                    tolerance_pct=3.0, n_bars=n_bars)
+    resistance_lines = fit_trendlines(zz_highs, kind="resistance", min_touches=min_touches,
+                                       tolerance_pct=3.0, n_bars=n_bars)
+
+    # Horizontal levels from lookback-based swings (cluster detection)
+    horiz_levels = detect_horizontal_levels(
+        swing_highs_lb + zz_highs, swing_lows_lb + zz_lows, tolerance_pct=4.0)
+
+    # Individual swing levels from zigzag
+    swing_levels = detect_swing_levels(df, zz_highs, zz_lows)
+
+    # Combine: sloped trendlines first (most relevant for Tori strategy)
+    all_trendlines = support_lines[:4] + resistance_lines[:4] + horiz_levels + swing_levels
+    print(f"   {len(support_lines)} support lines, {len(resistance_lines)} resistance lines, "
+          f"{len(horiz_levels)} horizontal levels, {len(swing_levels)} swing levels")
+    for tl in all_trendlines[:10]:
         print(f"     → {tl}")
 
     # Detect breaks & retests

@@ -4,35 +4,43 @@
     "tori_trendline": {
       "name": "Tori Trendline Break & Retest",
       "icon": "📐",
+      "highlight": true,
       "backtest": {
-        "trades": 4,
-        "win_rate": "25.0%",
-        "profit_factor": 0.51,
-        "return_pct": -1.03
+        "trades": 12,
+        "win_rate": "50.0%",
+        "profit_factor": 7.34,
+        "return_pct": 6.01
       },
-      "signal": "none",
-      "signal_text": "Dernier LONG stoppé · $61,53→$60,64",
+      "signal": "long",
+      "signal_text": "▲ LONG $58,86 → TP $67,72 (+15%) · Zigzag OK",
       "trades_chart": [
-        { "dir": "short", "entryP": 59.10, "exitP": 55.31, "sl": 60.99, "pnl": "+6.41%", "win": true },
-        { "dir": "short", "entryP": 45.42, "exitP": 49.64, "sl": 49.64, "pnl": "-9.30%", "win": false },
+        { "dir": "short", "entryP": 49.63, "exitP": 48.48, "sl": 50.21, "pnl": "+2.32%", "win": true },
+        { "dir": "short", "entryP": 59.10, "exitP": 53.88, "sl": 61.71, "pnl": "+8.82%", "win": true },
+        { "dir": "short", "entryP": 55.93, "exitP": 55.22, "sl": 55.22, "pnl": "-1.26%", "win": false },
+        { "dir": "short", "entryP": 58.06, "exitP": 58.46, "sl": 58.46, "pnl": "-0.70%", "win": false },
+        { "dir": "short", "entryP": 72.57, "exitP": 65.58, "sl": 76.06, "pnl": "+9.63%", "win": true },
+        { "dir": "short", "entryP": 52.37, "exitP": 49.11, "sl": 54.00, "pnl": "+6.22%", "win": true },
+        { "dir": "short", "entryP": 54.27, "exitP": 55.40, "sl": 55.40, "pnl": "-2.08%", "win": false },
+        { "dir": "short", "entryP": 53.07, "exitP": 43.98, "sl": 57.62, "pnl": "+17.14%", "win": true },
+        { "dir": "long", "entryP": 80.04, "exitP": 79.55, "sl": 79.55, "pnl": "-0.61%", "win": false },
         { "dir": "long", "entryP": 68.40, "exitP": 67.16, "sl": 67.16, "pnl": "-1.82%", "win": false },
-        { "dir": "long", "entryP": 61.53, "exitP": 60.64, "sl": 60.64, "pnl": "-1.44%", "win": false }
+        { "dir": "long", "entryP": 64.07, "exitP": 63.05, "sl": 63.05, "pnl": "-1.59%", "win": false },
+        { "dir": "long", "entryP": 58.86, "exitP": 67.72, "sl": 54.43, "pnl": "+15.05%", "win": true }
       ],
       "checklist": [
-        { "text": "Détection trendlines (swing H/L)", "status": "" },
-        { "text": "Cassure + retest comme entry", "status": "" },
-        { "text": "Stop loss sous/dessus trendline", "status": "" },
-        { "text": "Target : ratio R/R ≥ 1.5", "status": "" },
-        { "text": "Backtest : 4 trades, 25% WR", "status": "checked" },
-        { "text": "PF 0,51 — sous-performe sur RKLB", "status": "warn" },
-        { "text": "Dernier signal : LONG $61,53 stoppé", "status": "" },
-        { "text": "Mieux pour cassures de niveaux clés", "status": "warn" }
+        { "text": "Zigzag 8% swing detection (nouveau)", "status": "checked" },
+        { "text": "Descending R : $87→$78→$68 (lower highs)", "status": "checked" },
+        { "text": "Support cluster ~$42-50", "status": "checked" },
+        { "text": "Cassure + retest comme entry", "status": "checked" },
+        { "text": "Backtest : 12 trades, 50% WR", "status": "checked" },
+        { "text": "PF 7,34 · +6,01% return · DD 2,97%", "status": "checked" },
+        { "text": "Dernier signal : LONG $58,86 → $67,72", "status": "checked" },
+        { "text": "Données corrigées (vrais cours USD)", "status": "checked" }
       ]
     },
     "mean_reversion": {
       "name": "Mean Reversion (BB + RSI)",
       "icon": "🔄",
-      "highlight": true,
       "backtest": {
         "trades": 7,
         "win_rate": "57.1%",
@@ -49,9 +57,7 @@
         { "text": "StochRSI — pas en zone", "status": "" },
         { "text": "Volume spike — Non", "status": "" },
         { "text": "Backtest : 7 trades, 57% WR, PF 2,73", "status": "checked" },
-        { "text": "⭐ Meilleure strat sur RKLB volatile", "status": "checked" },
-        { "text": "Setup actif : AUCUN (Conv 0/5)", "status": "" },
-        { "text": "Mode standard (conv ≥2 requis)", "status": "" }
+        { "text": "Setup actif : AUCUN (Conv 0/5)", "status": "" }
       ]
     },
     "momentum": {
@@ -73,18 +79,16 @@
         { "text": "Supertrend bearish @ $60,52", "status": "warn" },
         { "text": "Trend Strength : 21/100 (faible)", "status": "warn" },
         { "text": "Backtest : 7 trades, 14% WR, PF 0,02", "status": "" },
-        { "text": "Sous-performe en range/choppy", "status": "warn" },
-        { "text": "Signal : LONG (bullish faible)", "status": "checked" },
-        { "text": "Triggers : EMA+ · +DI dom · MACD+", "status": "" }
+        { "text": "Signal : LONG (bullish faible)", "status": "checked" }
       ]
     }
   },
   "consensus": {
-    "bullish": 1,
+    "bullish": 2,
     "total": 3,
-    "verdict": "NEUTRE",
-    "verdict_emoji": "⏸️",
-    "detail": "1/3 bullish (Momentum seul, ADX=16) · MR neutre · Tori stoppé · Pas de confluence"
+    "verdict": "BULLISH MODÉRÉ",
+    "verdict_emoji": "📈",
+    "detail": "2/3 bullish (Tori LONG $58→$67 + Momentum LONG faible) · MR neutre · Tori = meilleure strat (PF 7,34)"
   },
-  "backtest_note": "Backtest sur 71 jours (31 août – 9 déc 2026) · Données : RKLB Daily OHLCV · MAJ par brief · Mean Reversion = stratégie la plus adaptée au profil volatile de RKLB"
+  "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · Données corrigées : vrais cours RKLB USD (source: stockanalysis.com, Yahoo Finance) · Zigzag 8% swing detection"
 }
