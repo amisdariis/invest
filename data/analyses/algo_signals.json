@@ -42,44 +42,46 @@
       "name": "Mean Reversion (BB + RSI)",
       "icon": "🔄",
       "backtest": {
-        "trades": 11,
-        "win_rate": "54.5%",
-        "profit_factor": 1.95,
-        "return_pct": 5.31
+        "trades": 3,
+        "win_rate": "33.3%",
+        "profit_factor": 0.98,
+        "return_pct": 0.07
       },
+      "impl_notes": "v2 : RSI 30/70 · ADX < 30 regime filter · SL 0.5 ATR buffer",
       "signal": "none",
       "signal_text": "⏸️ Neutre — %B=0,60 · RSI=53,2 · Conv 0/5",
       "checklist": [
         { "text": "BB(20, 2σ) — %B actuel : 0,60", "status": "checked" },
         { "text": "RSI(14) — 53,2 (neutre)", "status": "checked" },
-        { "text": "Z-Score — 0,38 (normal)", "status": "" },
-        { "text": "Keltner Squeeze — Non", "status": "" },
-        { "text": "StochRSI — pas en zone", "status": "" },
-        { "text": "Volume spike — Non", "status": "" },
-        { "text": "Backtest : 11 trades, 54,5% WR, PF 1,95", "status": "checked" },
-        { "text": "Setup actif : AUCUN (Conv 0/5)", "status": "" }
+        { "text": "ADX regime filter < 30 (best practice)", "status": "checked" },
+        { "text": "RSI seuils standards 30/70", "status": "checked" },
+        { "text": "SL buffer 0.5 ATR (best practice)", "status": "checked" },
+        { "text": "Backtest v2 : 3 trades, 33% WR, PF 0,98", "status": "warn" },
+        { "text": "1 gagnant +13,25% (long $45→$51)", "status": "checked" },
+        { "text": "⚠️ Peu de trades — RKLB en trend (ADX>30 souvent)", "status": "warn" }
       ]
     },
     "momentum": {
       "name": "Momentum & Trend (EMA + ADX + MACD)",
       "icon": "🚀",
       "backtest": {
-        "trades": 10,
-        "win_rate": "10.0%",
-        "profit_factor": 0.02,
-        "return_pct": -7.15
+        "trades": 5,
+        "win_rate": "0.0%",
+        "profit_factor": 0.00,
+        "return_pct": -3.86
       },
+      "impl_notes": "v2 : EMA50 trend filter · RSI>50 longs · crossover récent 5j · spread widening supprimé",
       "signal": "long",
-      "signal_text": "▲ Long faible — ADX=14,8 · Mom 3/5 · ⚠️ Strat inadaptée au range",
+      "signal_text": "▲ Long faible — ADX=14,8 · Mom 3/5 · ⚠️ Strat en échec sur ce régime",
       "checklist": [
-        { "text": "EMA9 ($56,18) > EMA21 ($55,62)", "status": "checked" },
-        { "text": "ADX = 14,8 (< 25, pas de trend)", "status": "warn" },
-        { "text": "+DI (26,7) ≈ -DI (26,3)", "status": "warn" },
-        { "text": "MACD histogramme positif (+0,74)", "status": "checked" },
+        { "text": "EMA50 trend filter (best practice)", "status": "checked" },
+        { "text": "RSI > 50 requis pour longs", "status": "checked" },
+        { "text": "EMA crossover (frais ou récent 5j)", "status": "checked" },
+        { "text": "ADX > 25 requis (trend strength)", "status": "checked" },
+        { "text": "ADX actuel = 14,8 (< 25, pas de trend)", "status": "warn" },
         { "text": "Supertrend bearish @ $60,52", "status": "warn" },
-        { "text": "Trend Strength : 18,9/100 (faible)", "status": "warn" },
-        { "text": "Backtest : 10 trades, 10% WR, PF 0,02", "status": "" },
-        { "text": "⚠️ Marché en range — strat momentum inadaptée", "status": "warn" }
+        { "text": "Backtest v2 : 5 trades, 0% WR, PF 0,00", "status": "" },
+        { "text": "⚠️ Correction RKLB = pire régime pour momentum", "status": "warn" }
       ]
     }
   },
@@ -88,7 +90,7 @@
     "total": 3,
     "verdict": "NEUTRE",
     "verdict_emoji": "⚖️",
-    "detail": "1/3 bullish (Tori LONG $58→$67) · MR neutre · Momentum LONG faible mais strat en échec (PF 0,02) · Tori = seule strat fiable"
+    "detail": "1/3 bullish (Tori LONG $58→$67) · MR neutre (breakeven) · Momentum en échec · Tori = seule stratégie viable en correction"
   },
-  "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · Données corrigées : vrais cours RKLB USD · 3 stratégies relancées le 11/12/2026"
+  "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · v2 : implémentations vérifiées vs best practices (ADX filter, EMA50, RSI confirmations) · Données corrigées : vrais cours RKLB USD"
 }

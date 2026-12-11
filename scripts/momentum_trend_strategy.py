@@ -90,6 +90,7 @@ def compute_indicators(df: pd.DataFrame, ema_fast: int = 9, ema_slow: int = 21,
     # --- EMA Crossover ---
     df["EMA_fast"] = c.ewm(span=ema_fast, adjust=False).mean()
     df["EMA_slow"] = c.ewm(span=ema_slow, adjust=False).mean()
+    df["EMA_trend"] = c.ewm(span=50, adjust=False).mean()  # Long-term trend filter
     df["EMA_diff"] = df["EMA_fast"] - df["EMA_slow"]
     df["EMA_diff_prev"] = df["EMA_diff"].shift(1)
 
@@ -266,122 +267,149 @@ def detect_signals(df: pd.DataFrame, mode: str = "standard",
         atr = row.get("ATR", close * 0.03)
         st_dir = row.get("ST_direction", 0)
         roc_5 = row.get("ROC_5", 0)
-
-        # ── LONG signals (bullish momentum) ──
-        long_triggers = []
-        momentum = 0
-
-        # Primary: EMA crossover (can also be "near cross" for continuation)
-        if row["EMA_cross_up"]:
-            long_triggers.append("EMA9 ↑ EMA21 crossover")
-            momentum += 2
-        elif row["EMA_diff"] > 0 and row["EMA_diff"] > row["EMA_diff_prev"]:
-            long_triggers.append("EMA spread widening (bullish)")
-            momentum += 1
-
-        # ADX trend strength
-        if adx > adx_threshold:
-            long_triggers.append(f"ADX={adx:.1f} > {adx_threshold}")
-            momentum += 1
-        if di_plus > di_minus:
-            long_triggers.append(f"+DI={di_plus:.1f} > -DI={di_minus:.1f}")
-            momentum += 1
-
-        # MACD histogram momentum
-        if macd_hist > 0 and macd_hist > macd_hist_prev:
-            long_triggers.append("MACD histogram rising")
-            momentum += 1
-
-        # Volume confirmation
-        if vol_r > vol_threshold:
-            long_triggers.append(f"Vol spike ×{vol_r:.1f}")
-            momentum += 1
-
-        # Supertrend bullish
-        if st_dir == -1:
-            long_triggers.append("Supertrend bullish")
-            momentum += 1
-
-        # ROC positive
-        if roc_5 > 3:
-            long_triggers.append(f"ROC(5)={roc_5:.1f}%")
-            momentum += 1
-
-        # RSI in sweet spot (not overbought)
-        if 50 < rsi < 75:
-            long_triggers.append(f"RSI={rsi:.1f} (momentum zone)")
+        ema_trend = row.get("EMA_trend", close)
+        ema_fast = row["EMA_fast"]
+        ema_slow = row["EMA_slow"]
 
         min_req = min_momentum if mode == "standard" else 2
-        # Must have EMA cross or spread widening as primary trigger
-        has_primary = any("EMA" in t for t in long_triggers)
-        if momentum >= min_req and has_primary:
-            st_stop = row["Supertrend"] if not pd.isna(row["Supertrend"]) else close - 2 * atr
-            stop = max(st_stop, close - 2.5 * atr)  # Don't let stop be too far
-            stop = min(stop, close * 0.95)  # At most 5% away
 
-            signals.append(MTSignal(
-                idx=i, date=df.index[i],
-                entry_price=close, direction="long",
-                stop_loss=stop,
-                supertrend_stop=st_stop,
-                momentum_score=min(momentum, 5),
-                triggers=long_triggers,
-            ))
-            last_signal_idx = i
-            continue
+        # ── LONG signals (bullish momentum) ──
+        # FILTERS: Price > EMA50 (trend) + RSI > 50 (momentum) + ADX > threshold
+        long_ok = (close > ema_trend) and (rsi > 50) and (adx > adx_threshold)
+
+        if long_ok:
+            long_triggers = []
+            momentum = 0
+
+            # Primary: EMA crossover (today or within last 5 bars)
+            if row["EMA_cross_up"]:
+                long_triggers.append("EMA9 ↑ EMA21 crossover")
+                momentum += 2
+            else:
+                # Check if crossover happened within last 5 bars (continuation entry)
+                recent_cross = False
+                for lookback in range(1, min(6, i + 1)):
+                    if df.iloc[i - lookback].get("EMA_cross_up", False):
+                        recent_cross = True
+                        break
+                if recent_cross and ema_fast > ema_slow:
+                    long_triggers.append(f"EMA9 ↑ EMA21 crossover récent ({lookback}j)")
+                    momentum += 1  # less weight than fresh crossover
+
+            # ADX trend strength (already filtered > threshold, but score it)
+            long_triggers.append(f"ADX={adx:.1f} > {adx_threshold}")
+            momentum += 1
+            if di_plus > di_minus:
+                long_triggers.append(f"+DI={di_plus:.1f} > -DI={di_minus:.1f}")
+                momentum += 1
+
+            # Price above EMA50 trend filter
+            long_triggers.append(f"Close > EMA50 (${ema_trend:.2f})")
+
+            # MACD histogram momentum
+            if macd_hist > 0 and macd_hist > macd_hist_prev:
+                long_triggers.append("MACD histogram rising")
+                momentum += 1
+
+            # Volume confirmation
+            if vol_r > vol_threshold:
+                long_triggers.append(f"Vol spike ×{vol_r:.1f}")
+                momentum += 1
+
+            # Supertrend bullish
+            if st_dir == -1:
+                long_triggers.append("Supertrend bullish")
+                momentum += 1
+
+            # ROC positive
+            if roc_5 > 3:
+                long_triggers.append(f"ROC(5)={roc_5:.1f}%")
+                momentum += 1
+
+            # RSI confirmation
+            long_triggers.append(f"RSI={rsi:.1f} > 50")
+
+            # Must have EMA crossover (fresh or recent) as primary trigger
+            has_primary = any("crossover" in t for t in long_triggers)
+            if momentum >= min_req and has_primary:
+                st_stop = row["Supertrend"] if not pd.isna(row["Supertrend"]) else close - 2 * atr
+                stop = max(st_stop, close - 2.5 * atr)
+                stop = min(stop, close * 0.95)
+
+                signals.append(MTSignal(
+                    idx=i, date=df.index[i],
+                    entry_price=close, direction="long",
+                    stop_loss=stop,
+                    supertrend_stop=st_stop,
+                    momentum_score=min(momentum, 5),
+                    triggers=long_triggers,
+                ))
+                last_signal_idx = i
+                continue
 
         # ── SHORT signals (bearish momentum) ──
-        short_triggers = []
-        momentum = 0
+        # FILTERS: Price < EMA50 (trend) + RSI < 50 (momentum) + ADX > threshold
+        short_ok = (close < ema_trend) and (rsi < 50) and (adx > adx_threshold)
 
-        if row["EMA_cross_down"]:
-            short_triggers.append("EMA9 ↓ EMA21 crossover")
-            momentum += 2
-        elif row["EMA_diff"] < 0 and row["EMA_diff"] < row["EMA_diff_prev"]:
-            short_triggers.append("EMA spread widening (bearish)")
-            momentum += 1
+        if short_ok:
+            short_triggers = []
+            momentum = 0
 
-        if adx > adx_threshold:
+            # Primary: EMA crossover (today or within last 5 bars)
+            if row["EMA_cross_down"]:
+                short_triggers.append("EMA9 ↓ EMA21 crossover")
+                momentum += 2
+            else:
+                recent_cross = False
+                for lookback in range(1, min(6, i + 1)):
+                    if df.iloc[i - lookback].get("EMA_cross_down", False):
+                        recent_cross = True
+                        break
+                if recent_cross and ema_fast < ema_slow:
+                    short_triggers.append(f"EMA9 ↓ EMA21 crossover récent ({lookback}j)")
+                    momentum += 1
+
             short_triggers.append(f"ADX={adx:.1f} > {adx_threshold}")
             momentum += 1
-        if di_minus > di_plus:
-            short_triggers.append(f"-DI={di_minus:.1f} > +DI={di_plus:.1f}")
-            momentum += 1
+            if di_minus > di_plus:
+                short_triggers.append(f"-DI={di_minus:.1f} > +DI={di_plus:.1f}")
+                momentum += 1
 
-        if macd_hist < 0 and macd_hist < macd_hist_prev:
-            short_triggers.append("MACD histogram falling")
-            momentum += 1
+            short_triggers.append(f"Close < EMA50 (${ema_trend:.2f})")
 
-        if vol_r > vol_threshold:
-            short_triggers.append(f"Vol spike ×{vol_r:.1f}")
-            momentum += 1
+            if macd_hist < 0 and macd_hist < macd_hist_prev:
+                short_triggers.append("MACD histogram falling")
+                momentum += 1
 
-        if st_dir == 1:
-            short_triggers.append("Supertrend bearish")
-            momentum += 1
+            if vol_r > vol_threshold:
+                short_triggers.append(f"Vol spike ×{vol_r:.1f}")
+                momentum += 1
 
-        if roc_5 < -3:
-            short_triggers.append(f"ROC(5)={roc_5:.1f}%")
-            momentum += 1
+            if st_dir == 1:
+                short_triggers.append("Supertrend bearish")
+                momentum += 1
 
-        if 25 < rsi < 50:
-            short_triggers.append(f"RSI={rsi:.1f} (momentum zone)")
+            if roc_5 < -3:
+                short_triggers.append(f"ROC(5)={roc_5:.1f}%")
+                momentum += 1
 
-        has_primary = any("EMA" in t for t in short_triggers)
-        if momentum >= min_req and has_primary:
-            st_stop = row["Supertrend"] if not pd.isna(row["Supertrend"]) else close + 2 * atr
-            stop = min(st_stop, close + 2.5 * atr)
-            stop = max(stop, close * 1.05)
+            short_triggers.append(f"RSI={rsi:.1f} < 50")
 
-            signals.append(MTSignal(
-                idx=i, date=df.index[i],
-                entry_price=close, direction="short",
-                stop_loss=stop,
-                supertrend_stop=st_stop,
-                momentum_score=min(momentum, 5),
-                triggers=short_triggers,
-            ))
-            last_signal_idx = i
+            has_primary = any("crossover" in t for t in short_triggers)
+            if momentum >= min_req and has_primary:
+                st_stop = row["Supertrend"] if not pd.isna(row["Supertrend"]) else close + 2 * atr
+                stop = min(st_stop, close + 2.5 * atr)
+                stop = max(stop, close * 1.05)
+
+                signals.append(MTSignal(
+                    idx=i, date=df.index[i],
+                    entry_price=close, direction="short",
+                    stop_loss=stop,
+                    supertrend_stop=st_stop,
+                    momentum_score=min(momentum, 5),
+                    triggers=short_triggers,
+                ))
+                last_signal_idx = i
 
     return signals
 

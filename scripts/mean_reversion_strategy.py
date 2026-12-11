@@ -122,6 +122,20 @@ def compute_indicators(df: pd.DataFrame, bb_period: int = 20, bb_std: float = 2.
     # --- Z-Score of price vs SMA20 ---
     df["z_score"] = (c - df["SMA20"]) / (df["BB_std"] + 1e-10)
 
+    # --- ADX (regime filter — mean reversion only works in ranging markets) ---
+    adx_period = 14
+    plus_dm = h.diff()
+    minus_dm = -l.diff()
+    plus_dm = plus_dm.where((plus_dm > minus_dm) & (plus_dm > 0), 0.0)
+    minus_dm = minus_dm.where((minus_dm > plus_dm) & (minus_dm > 0), 0.0)
+    smoothed_plus_dm = plus_dm.ewm(span=adx_period, adjust=False).mean()
+    smoothed_minus_dm = minus_dm.ewm(span=adx_period, adjust=False).mean()
+    smoothed_tr = tr.ewm(span=adx_period, adjust=False).mean()
+    di_plus = 100 * smoothed_plus_dm / (smoothed_tr + 1e-10)
+    di_minus = 100 * smoothed_minus_dm / (smoothed_tr + 1e-10)
+    dx = 100 * (di_plus - di_minus).abs() / (di_plus + di_minus + 1e-10)
+    df["ADX"] = dx.ewm(span=adx_period, adjust=False).mean()
+
     # --- Rate of Change (momentum filter) ---
     df["ROC_10"] = c.pct_change(10) * 100
 
@@ -157,10 +171,10 @@ class MRSignal:
 
 
 def detect_signals(df: pd.DataFrame, mode: str = "standard",
-                   rsi_oversold: float = 35, rsi_overbought: float = 65,
+                   rsi_oversold: float = 30, rsi_overbought: float = 70,
                    pctb_low: float = 0.05, pctb_high: float = 0.95,
                    z_threshold: float = 2.0, min_conviction: int = 2,
-                   cooldown: int = 3) -> list[MRSignal]:
+                   cooldown: int = 3, adx_max: float = 30.0) -> list[MRSignal]:
     """
     Scan for mean-reversion entry signals.
 
@@ -185,6 +199,12 @@ def detect_signals(df: pd.DataFrame, mode: str = "standard",
 
         # Skip NaN indicators
         if pd.isna(row["RSI"]) or pd.isna(row["BB_pctB"]) or pd.isna(row["SMA20"]):
+            continue
+
+        # ── REGIME FILTER: only trade in ranging markets (ADX < threshold) ──
+        # Mean reversion fails in strong trends — this is the #1 failure mode
+        adx = row.get("ADX", None)
+        if adx is not None and not pd.isna(adx) and adx > adx_max:
             continue
 
         close = row["Close"]
@@ -222,7 +242,7 @@ def detect_signals(df: pd.DataFrame, mode: str = "standard",
 
         min_req = min_conviction if mode == "standard" else 1
         if conviction >= min_req and long_triggers:
-            stop = min(row["Low"], df["Low"].iloc[max(0, i-3):i+1].min()) - atr * 0.3
+            stop = min(row["Low"], df["Low"].iloc[max(0, i-3):i+1].min()) - atr * 0.5
             signals.append(MRSignal(
                 idx=i, date=df.index[i],
                 entry_price=close, direction="long",
@@ -261,7 +281,7 @@ def detect_signals(df: pd.DataFrame, mode: str = "standard",
             conviction += 1
 
         if conviction >= min_req and short_triggers:
-            stop = max(row["High"], df["High"].iloc[max(0, i-3):i+1].max()) + atr * 0.3
+            stop = max(row["High"], df["High"].iloc[max(0, i-3):i+1].max()) + atr * 0.5
             signals.append(MRSignal(
                 idx=i, date=df.index[i],
                 entry_price=close, direction="short",
