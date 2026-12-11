@@ -225,7 +225,72 @@ function drawToriChart() {
   polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), S50[i] !== null ? pYS(S50[i]) : null]), 'var(--warn)', 1.5);
   polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(closes[i])]), 'var(--fg)', 1.5);
 
-  // Backtest trades from data
+  // ── ZIGZAG PIVOTS & TRENDLINES ──
+  const zz = DATA.algo.strategies.tori_trendline.zigzag_pivots;
+  if (zz) {
+    // Draw zigzag line connecting all pivots in order
+    const allPivots = [
+      ...(zz.swing_highs || []).map(p => ({ ...p, type: 'high' })),
+      ...(zz.swing_lows || []).map(p => ({ ...p, type: 'low' }))
+    ].sort((a, b) => a.idx - b.idx);
+
+    // Zigzag connecting line (thin, grey)
+    if (allPivots.length > 1) {
+      const zzPts = allPivots.map(p => [xS(p.idx), pYS(p.price)]);
+      polyline(svg, zzPts, 'var(--muted)', 0.8);
+    }
+
+    // Pivot markers — diamonds for highs, triangles for lows
+    (zz.swing_highs || []).forEach(p => {
+      if (p.idx >= N) return;
+      const cx = xS(p.idx), cy = pYS(p.price);
+      svg.appendChild(el('polygon', {
+        points: `${cx},${cy-6} ${cx+4},${cy} ${cx},${cy+6} ${cx-4},${cy}`,
+        fill: 'var(--down)', stroke: 'var(--surface)', 'stroke-width': '1.5', opacity: '0.9'
+      }));
+    });
+    (zz.swing_lows || []).forEach(p => {
+      if (p.idx >= N) return;
+      const cx = xS(p.idx), cy = pYS(p.price);
+      svg.appendChild(el('polygon', {
+        points: `${cx},${cy+6} ${cx+5},${cy-3} ${cx-5},${cy-3}`,
+        fill: 'var(--up)', stroke: 'var(--surface)', 'stroke-width': '1.5', opacity: '0.9'
+      }));
+    });
+
+    // Draw trendlines (extended to right edge)
+    (zz.trendlines || []).forEach(tl => {
+      const isRes = tl.type === 'resistance';
+      const color = isRes ? 'var(--down)' : 'var(--up)';
+      const x1 = xS(tl.from_idx), y1 = pYS(tl.from_price);
+      const x2 = xS(tl.to_idx), y2 = pYS(tl.to_price);
+
+      // Draw the defined segment (solid)
+      svg.appendChild(el('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': '2', opacity: '0.8' }));
+
+      // Extend to right edge (dashed)
+      if (tl.extend && tl.to_idx < N - 1) {
+        const slope = (tl.to_price - tl.from_price) / (tl.to_idx - tl.from_idx);
+        const extPrice = tl.to_price + slope * (N - 1 - tl.to_idx);
+        if (extPrice > pMin && extPrice < pMax) {
+          svg.appendChild(el('line', {
+            x1: x2, y1: y2,
+            x2: xS(N - 1), y2: pYS(extPrice),
+            stroke: color, 'stroke-width': '1.5', 'stroke-dasharray': '6 3', opacity: '0.5'
+          }));
+        }
+      }
+
+      // Label
+      const lblX = xS(tl.from_idx) - 2;
+      const lblY = pYS(tl.from_price) + (isRes ? -8 : 14);
+      const lt = el('text', { x: lblX, y: lblY, fill: color, 'font-size': '8', 'font-weight': '600', opacity: '0.8' });
+      lt.textContent = tl.label;
+      svg.appendChild(lt);
+    });
+  }
+
+  // ── BACKTEST TRADES ──
   const trades = DATA.algo.strategies.tori_trendline.trades_chart || [];
   function findIdx(price) {
     let best = -1, bestD = 999;

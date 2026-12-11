@@ -851,6 +851,86 @@ const ALGO_SIGNALS = {
           "win": true
         }
       ],
+      "zigzag_pivots": {
+        "swing_highs": [
+          {
+            "idx": 5,
+            "price": 86.83,
+            "date": "2026-08-10"
+          },
+          {
+            "idx": 45,
+            "price": 78.28,
+            "date": "2026-10-06"
+          },
+          {
+            "idx": 71,
+            "price": 68.26,
+            "date": "2026-11-11"
+          },
+          {
+            "idx": 86,
+            "price": 61.44,
+            "date": "2026-12-03"
+          }
+        ],
+        "swing_lows": [
+          {
+            "idx": 22,
+            "price": 61.45,
+            "date": "2026-09-02"
+          },
+          {
+            "idx": 55,
+            "price": 49.25,
+            "date": "2026-10-20"
+          },
+          {
+            "idx": 67,
+            "price": 43.89,
+            "date": "2026-11-05"
+          },
+          {
+            "idx": 81,
+            "price": 42.12,
+            "date": "2026-11-25"
+          },
+          {
+            "idx": 88,
+            "price": 52.91,
+            "date": "2026-12-07"
+          }
+        ],
+        "trendlines": [
+          {
+            "type": "resistance",
+            "label": "R1 Major",
+            "from_idx": 5,
+            "from_price": 86.83,
+            "to_idx": 45,
+            "to_price": 78.28,
+            "extend": true
+          },
+          {
+            "type": "resistance",
+            "label": "R2",
+            "from_idx": 71,
+            "from_price": 68.26,
+            "to_idx": 86,
+            "to_price": 61.44,
+            "extend": true
+          },
+          {
+            "type": "support",
+            "label": "S Recovery",
+            "from_idx": 81,
+            "from_price": 42.12,
+            "to_idx": 88,
+            "to_price": 52.91,
+            "extend": true
+          }
+        ]
+      },
       "checklist": [
         {
           "text": "Zigzag 8% swing detection (nouveau)",
