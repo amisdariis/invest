@@ -22,7 +22,7 @@ rklb-dashboard/
 │       ├── catalysts.json       ← Événements/catalyseurs à venir
 │       └── fiscal.json          ← Impact fiscal PFU 30%
 ├── scripts/                     ← Scripts Python
-│   ├── generate_data_js.py      ← Génère frontend/js/data.js depuis data/
+│   ├── generate_data_js.py      ← Génère docs/js/data.js depuis data/
 │   ├── collect_1h.py            ← Collecteur données 1h (yfinance)
 │   ├── tori_trendline_strategy.py
 │   ├── mean_reversion_strategy.py
@@ -34,7 +34,7 @@ rklb-dashboard/
 │   └── momentum_trend.md        ← EMA + ADX + MACD
 ├── checklists/                  ← Checklists des briefings
 │   └── brief_quotidien.md       ← Checklist brief matinal RKLB
-└── frontend/                    ← Interface dashboard
+└── docs/                    ← Interface dashboard
     ├── index.html               ← Page HTML + CSS
     └── js/
         ├── data.js              ← AUTO-GÉNÉRÉ par generate_data_js.py
@@ -48,7 +48,7 @@ rklb-dashboard/
 À chaque brief quotidien :
 
 1. **Mettre à jour les fichiers `data/`** (JSON/CSV) avec les nouvelles données
-2. **Lancer** `python scripts/generate_data_js.py` pour regénérer `frontend/js/data.js`
+2. **Lancer** `python scripts/generate_data_js.py` pour regénérer `docs/js/data.js`
 3. **Commit + push** — le dashboard se met à jour automatiquement via GitHub Pages
 
 Le frontend (`index.html`, `indicators.js`, `charts.js`, `app.js`) ne change **jamais** lors d'un brief. Seules les données dans `data/` sont modifiées.
@@ -59,11 +59,11 @@ Le frontend (`index.html`, `indicators.js`, `charts.js`, `app.js`) ne change **j
 |--------|------|-----------------|
 | `data/` | Source de vérité | À chaque brief |
 | `scripts/generate_data_js.py` | Bridge data → frontend | Rarement (si nouveau champ) |
-| `frontend/js/data.js` | Couche données JS (auto-généré) | Jamais manuellement |
-| `frontend/js/indicators.js` | Calculs techniques | Rarement |
-| `frontend/js/charts.js` | Rendu graphiques SVG | Rarement |
-| `frontend/js/app.js` | UI, simulateur, tabs | Rarement |
-| `frontend/index.html` | Structure + CSS | Rarement |
+| `docs/js/data.js` | Couche données JS (auto-généré) | Jamais manuellement |
+| `docs/js/indicators.js` | Calculs techniques | Rarement |
+| `docs/js/charts.js` | Rendu graphiques SVG | Rarement |
+| `docs/js/app.js` | UI, simulateur, tabs | Rarement |
+| `docs/index.html` | Structure + CSS | Rarement |
 
 ## Stratégies algo
 
@@ -84,5 +84,5 @@ git commit -m "MAJ données brief du [date]"
 git push
 ```
 
-GitHub Pages sert `frontend/index.html` comme page principale.
-Configurer dans Settings > Pages > Source : dossier `frontend/`.
+GitHub Pages sert `docs/index.html` comme page principale.
+Configurer dans Settings > Pages > Source : dossier `docs/`.

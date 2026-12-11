@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Génère frontend/js/data.js à partir des fichiers data/.
+Génère docs/js/data.js à partir des fichiers data/.
 Lancer après chaque brief pour mettre à jour le dashboard.
 
 Usage:
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-OUT = ROOT / "frontend" / "js" / "data.js"
+OUT = ROOT / "docs" / "js" / "data.js"
 
 
 def load_json(path):
