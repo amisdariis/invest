@@ -134,10 +134,87 @@ function renderAlgoCards() {
   document.getElementById('consensusDetail').textContent = cons.detail;
   document.getElementById('algoNote').textContent = DATA.algo.backtest_note;
 
+  // Tori Setup Panel
+  renderToriSetup();
+
   // Checklists
   renderChecklist('toriChecklist', strats.tori_trendline.checklist, '📐 Checklist Tori Trendline');
   renderChecklist('mrChecklist', strats.mean_reversion.checklist, '🔄 Checklist Mean Reversion');
   renderChecklist('mtChecklist', strats.momentum.checklist, '🚀 Checklist Momentum & Trend');
+}
+
+function renderToriSetup() {
+  const panel = document.getElementById('toriSetupPanel');
+  if (!panel) return;
+  const zz = DATA.algo.strategies.tori_trendline.zigzag_pivots;
+  if (!zz) return;
+
+  // Trendlines table
+  const tls = zz.trendlines || [];
+  let tlRows = tls.map(tl => {
+    const color = tl.broken ? 'var(--muted)' : (tl.type === 'resistance' ? 'var(--down)' : 'var(--up)');
+    const status = tl.broken ? '✕ Cassé' : '✓ Actif';
+    const dist = tl.distance_pct != null ? (tl.distance_pct > 0 ? '+' : '') + tl.distance_pct + '%' : '—';
+    return `<tr style="color:${color}">
+      <td style="font-weight:600">${tl.label}</td>
+      <td>${tl.grade || '—'}</td>
+      <td>${tl.touches || '—'}t</td>
+      <td>$${tl.current_price ? tl.current_price.toFixed(1) : '—'}</td>
+      <td>${dist}</td>
+      <td style="font-size:11px">${status}</td>
+    </tr>`;
+  }).join('');
+
+  // Setup scenarios
+  const setup = zz.setup;
+  let setupHtml = '';
+  if (setup) {
+    const biasColor = setup.bias === 'bearish' ? 'var(--down)' : 'var(--up)';
+    const biasIcon = setup.bias === 'bearish' ? '🐻' : '🐂';
+    setupHtml = `
+    <div style="margin-top:10px;padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">
+        ${biasIcon} Setup : <span style="color:${biasColor}">${setup.type.replace(/_/g,' ').toUpperCase()}</span>
+      </div>
+      <div style="font-size:12px;color:var(--fg2);margin-bottom:8px">
+        Action Line : <strong>${setup.action_line}</strong> @ $${setup.action_line_price} · Safety : $${setup.safety_line_price}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="flex:1;min-width:140px;padding:8px;border-radius:6px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2)">
+          <div style="font-weight:600;font-size:11px;color:var(--up);margin-bottom:4px">▲ Break UP</div>
+          <div style="font-size:11px;color:var(--fg2)">
+            ${setup.break_up ? setup.break_up.trigger : '—'}<br>
+            Stop: $${setup.break_up ? setup.break_up.stop : '—'} · TP: $${setup.break_up ? setup.break_up.target_1r : '—'}
+          </div>
+        </div>
+        <div style="flex:1;min-width:140px;padding:8px;border-radius:6px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
+          <div style="font-weight:600;font-size:11px;color:var(--down);margin-bottom:4px">▼ Bounce DOWN</div>
+          <div style="font-size:11px;color:var(--fg2)">
+            ${setup.bounce_down ? setup.bounce_down.trigger : '—'}<br>
+            Entry: $${setup.bounce_down ? setup.bounce_down.entry : '—'} · TP: $${setup.bounce_down ? setup.bounce_down.target : '—'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  panel.innerHTML = `
+    <div style="padding:10px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
+      <div style="font-weight:700;font-size:13px;margin-bottom:6px">📐 Trendlines qualifiées (Tori)</div>
+      <table style="width:100%;font-size:12px;border-collapse:collapse">
+        <thead><tr style="color:var(--muted);font-size:10px;text-transform:uppercase;border-bottom:1px solid var(--border)">
+          <th style="text-align:left;padding:4px 6px">Ligne</th>
+          <th style="text-align:left;padding:4px 2px">Grade</th>
+          <th style="text-align:left;padding:4px 2px">Touches</th>
+          <th style="text-align:left;padding:4px 2px">Niveau</th>
+          <th style="text-align:left;padding:4px 2px">Dist.</th>
+          <th style="text-align:left;padding:4px 2px">Statut</th>
+        </tr></thead>
+        <tbody>${tlRows}</tbody>
+      </table>
+    </div>
+    ${setupHtml}
+  `;
 }
 
 function renderChecklist(containerId, items, title) {

@@ -1,0 +1,186 @@
+{
+  "swing_highs": [
+    {
+      "idx": 5,
+      "price": 86.83,
+      "date": "2026-08-10"
+    },
+    {
+      "idx": 37,
+      "price": 75.46,
+      "date": "2026-09-24"
+    },
+    {
+      "idx": 45,
+      "price": 78.28,
+      "date": "2026-10-06"
+    },
+    {
+      "idx": 62,
+      "price": 61.13,
+      "date": "2026-10-29"
+    },
+    {
+      "idx": 71,
+      "price": 68.26,
+      "date": "2026-11-11"
+    },
+    {
+      "idx": 86,
+      "price": 61.44,
+      "date": "2026-12-03"
+    }
+  ],
+  "swing_lows": [
+    {
+      "idx": 22,
+      "price": 61.45,
+      "date": "2026-09-02"
+    },
+    {
+      "idx": 55,
+      "price": 49.25,
+      "date": "2026-10-20"
+    },
+    {
+      "idx": 67,
+      "price": 43.89,
+      "date": "2026-11-05"
+    },
+    {
+      "idx": 81,
+      "price": 42.12,
+      "date": "2026-11-25"
+    },
+    {
+      "idx": 88,
+      "price": 52.91,
+      "date": "2026-12-07"
+    }
+  ],
+  "trendlines": [
+    {
+      "type": "resistance",
+      "label": "R1 Downtrend",
+      "from_idx": 37,
+      "from_price": 75.46,
+      "to_idx": 86,
+      "to_price": 61.44,
+      "touches": 13,
+      "touch_indices": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        44,
+        46,
+        47,
+        73,
+        86,
+        87,
+        90,
+        91
+      ],
+      "grade": "A+",
+      "broken": false,
+      "extend": true,
+      "current_line_price": 60.01,
+      "distance_pct": -5.6,
+      "note": "R\u00e9sistance descendante majeure \u2014 13 touches. Action Line."
+    },
+    {
+      "type": "resistance",
+      "label": "R2 Steep",
+      "from_idx": 71,
+      "from_price": 68.26,
+      "to_idx": 86,
+      "to_price": 61.44,
+      "touches": 5,
+      "touch_indices": [
+        71,
+        86,
+        87,
+        90,
+        91
+      ],
+      "grade": "A+",
+      "broken": false,
+      "extend": true,
+      "current_line_price": 59.17,
+      "distance_pct": -4.2,
+      "note": "R\u00e9sistance plus raide r\u00e9cente \u2014 confirme R1."
+    },
+    {
+      "type": "support",
+      "label": "S Recovery",
+      "from_idx": 81,
+      "from_price": 42.12,
+      "to_idx": 88,
+      "to_price": 52.91,
+      "touches": 4,
+      "touch_indices": [
+        81,
+        88,
+        89,
+        90
+      ],
+      "grade": "A",
+      "broken": true,
+      "break_idx": 91,
+      "extend": false,
+      "current_line_price": 57.53,
+      "distance_pct": -1.5,
+      "note": "Support recovery CASS\u00c9 le 10 d\u00e9c (close 6.67 < ligne 7.53). Baissier."
+    },
+    {
+      "type": "support",
+      "label": "S1 Decline",
+      "from_idx": 22,
+      "from_price": 61.45,
+      "to_idx": 81,
+      "to_price": 42.12,
+      "touches": 6,
+      "touch_indices": [
+        22,
+        54,
+        57,
+        58,
+        68,
+        81
+      ],
+      "grade": "A+",
+      "broken": false,
+      "extend": true,
+      "current_line_price": 38.84,
+      "distance_pct": 45.9,
+      "note": "Support de la phase de d\u00e9clin \u2014 trop bas pour \u00eatre actionnable."
+    }
+  ],
+  "setup": {
+    "type": "triangle_break_down",
+    "description": "Triangle apex atteint (R1 \u2229 S Recovery \u2248 9.60 \u00e0 idx 92). Le support recovery a cass\u00e9 le 10 d\u00e9c \u2192 signal baissier. Le prix est coinc\u00e9 sous la r\u00e9sistance R1 (0) avec le support cass\u00e9.",
+    "action_line": "R1 Downtrend @ ~0",
+    "action_line_price": 60.01,
+    "safety_line": "Horizontal 2.91 (Dec 7 low)",
+    "safety_line_price": 52.91,
+    "apex_idx": 92.4,
+    "apex_price": 59.62,
+    "bias": "bearish",
+    "scenarios": {
+      "break_up": {
+        "trigger": "Close > 0.50 (above R1)",
+        "entry": 60.5,
+        "stop": 52.91,
+        "target_1r": 68.09,
+        "target_2r": 75.68
+      },
+      "bounce_down": {
+        "trigger": "Rejet \u00e0 R1 ~9-60 + bougie baissi\u00e8re",
+        "entry": 58.0,
+        "stop": 61.5,
+        "target": 52.91
+      }
+    }
+  }
+}

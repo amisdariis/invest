@@ -1005,72 +1005,50 @@ const DATA = {
         ],
         "zigzag_pivots": {
           "swing_highs": [
-            {
-              "idx": 5,
-              "price": 86.83,
-              "date": "2026-08-10"
-            },
-            {
-              "idx": 45,
-              "price": 78.28,
-              "date": "2026-10-06"
-            },
-            {
-              "idx": 71,
-              "price": 68.26,
-              "date": "2026-11-11"
-            },
-            {
-              "idx": 86,
-              "price": 61.44,
-              "date": "2026-12-03"
-            }
+            { "idx": 5,  "price": 86.83, "date": "2026-08-10" },
+            { "idx": 37, "price": 75.46, "date": "2026-09-24" },
+            { "idx": 45, "price": 78.28, "date": "2026-10-06" },
+            { "idx": 62, "price": 61.13, "date": "2026-10-29" },
+            { "idx": 71, "price": 68.26, "date": "2026-11-11" },
+            { "idx": 86, "price": 61.44, "date": "2026-12-03" }
           ],
           "swing_lows": [
-            {
-              "idx": 22,
-              "price": 61.45,
-              "date": "2026-09-02"
-            },
-            {
-              "idx": 55,
-              "price": 49.25,
-              "date": "2026-10-20"
-            },
-            {
-              "idx": 67,
-              "price": 43.89,
-              "date": "2026-11-05"
-            },
-            {
-              "idx": 81,
-              "price": 42.12,
-              "date": "2026-11-25"
-            },
-            {
-              "idx": 88,
-              "price": 52.91,
-              "date": "2026-12-07"
-            }
+            { "idx": 22, "price": 61.45, "date": "2026-09-02" },
+            { "idx": 55, "price": 49.25, "date": "2026-10-20" },
+            { "idx": 67, "price": 43.89, "date": "2026-11-05" },
+            { "idx": 81, "price": 42.12, "date": "2026-11-25" },
+            { "idx": 88, "price": 52.91, "date": "2026-12-07" }
           ],
           "trendlines": [
             {
               "type": "resistance",
-              "label": "R1 Major",
-              "from_idx": 5,
-              "from_price": 86.83,
-              "to_idx": 45,
-              "to_price": 78.28,
-              "extend": true
+              "label": "R1 Downtrend",
+              "from_idx": 37,
+              "from_price": 75.46,
+              "to_idx": 86,
+              "to_price": 61.44,
+              "touches": 13,
+              "grade": "A+",
+              "broken": false,
+              "extend": true,
+              "current_price": 60.01,
+              "distance_pct": -5.6,
+              "note": "Résistance descendante majeure — 13 touches. Action Line."
             },
             {
               "type": "resistance",
-              "label": "R2",
+              "label": "R2 Steep",
               "from_idx": 71,
               "from_price": 68.26,
               "to_idx": 86,
               "to_price": 61.44,
-              "extend": true
+              "touches": 5,
+              "grade": "A+",
+              "broken": false,
+              "extend": true,
+              "current_price": 59.17,
+              "distance_pct": -4.2,
+              "note": "Résistance plus raide récente — confirme R1."
             },
             {
               "type": "support",
@@ -1079,9 +1057,41 @@ const DATA = {
               "from_price": 42.12,
               "to_idx": 88,
               "to_price": 52.91,
-              "extend": true
+              "touches": 4,
+              "grade": "A",
+              "broken": true,
+              "extend": false,
+              "current_price": 57.53,
+              "distance_pct": -1.5,
+              "note": "CASSÉ le 10 déc (close $56.67 < ligne $57.53)"
+            },
+            {
+              "type": "support",
+              "label": "S1 Decline",
+              "from_idx": 22,
+              "from_price": 61.45,
+              "to_idx": 81,
+              "to_price": 42.12,
+              "touches": 6,
+              "grade": "A+",
+              "broken": false,
+              "extend": true,
+              "current_price": 38.84,
+              "distance_pct": 45.9,
+              "note": "Support phase de déclin — trop bas, non actionnable."
             }
-          ]
+          ],
+          "setup": {
+            "type": "triangle_break_down",
+            "bias": "bearish",
+            "action_line": "R1 Downtrend",
+            "action_line_price": 60.01,
+            "safety_line_price": 52.91,
+            "apex_idx": 92.4,
+            "apex_price": 59.62,
+            "break_up": { "trigger": "Close > $60.50", "stop": 52.91, "target_1r": 68.09 },
+            "bounce_down": { "trigger": "Rejet à R1 ~$59-60", "entry": 58.0, "stop": 61.50, "target": 52.91 }
+          }
         },
         "checklist": [
           {

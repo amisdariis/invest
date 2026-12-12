@@ -261,12 +261,15 @@ function drawToriChart() {
     // Draw trendlines (extended to right edge)
     (zz.trendlines || []).forEach(tl => {
       const isRes = tl.type === 'resistance';
-      const color = isRes ? 'var(--down)' : 'var(--up)';
+      const isBroken = tl.broken;
+      const color = isBroken ? 'var(--muted)' : (isRes ? 'var(--down)' : 'var(--up)');
       const x1 = xS(tl.from_idx), y1 = pYS(tl.from_price);
       const x2 = xS(tl.to_idx), y2 = pYS(tl.to_price);
 
-      // Draw the defined segment (solid)
-      svg.appendChild(el('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': '2', opacity: '0.8' }));
+      // Draw the defined segment
+      const lineAttrs = { x1, y1, x2, y2, stroke: color, 'stroke-width': isBroken ? '1.5' : '2', opacity: isBroken ? '0.5' : '0.85' };
+      if (isBroken) lineAttrs['stroke-dasharray'] = '4 4';
+      svg.appendChild(el('line', lineAttrs));
 
       // Extend to right edge (dashed)
       if (tl.extend && tl.to_idx < N - 1) {
@@ -276,18 +279,50 @@ function drawToriChart() {
           svg.appendChild(el('line', {
             x1: x2, y1: y2,
             x2: xS(N - 1), y2: pYS(extPrice),
-            stroke: color, 'stroke-width': '1.5', 'stroke-dasharray': '6 3', opacity: '0.5'
+            stroke: color, 'stroke-width': '1.5', 'stroke-dasharray': '6 3', opacity: '0.4'
           }));
         }
       }
 
-      // Label
+      // Label with grade + touches
       const lblX = xS(tl.from_idx) - 2;
       const lblY = pYS(tl.from_price) + (isRes ? -8 : 14);
-      const lt = el('text', { x: lblX, y: lblY, fill: color, 'font-size': '8', 'font-weight': '600', opacity: '0.8' });
-      lt.textContent = tl.label;
+      const grade = tl.grade ? ' ' + tl.grade : '';
+      const touches = tl.touches ? ' (' + tl.touches + 't)' : '';
+      const brokenTag = isBroken ? ' ✕' : '';
+      const lt = el('text', { x: lblX, y: lblY, fill: color, 'font-size': '8', 'font-weight': '600', opacity: '0.85' });
+      lt.textContent = tl.label + grade + touches + brokenTag;
       svg.appendChild(lt);
+
+      // Current price level indicator on right edge
+      if (tl.current_price && !isBroken) {
+        const cyp = pYS(tl.current_price);
+        if (cyp > mg.t && cyp < mg.t + pH) {
+          svg.appendChild(el('line', {
+            x1: xS(N - 1), y1: cyp, x2: xS(N - 1) + 6, y2: cyp,
+            stroke: color, 'stroke-width': '2', opacity: '0.7'
+          }));
+          const pt = el('text', { x: xS(N - 1) + 8, y: cyp + 3, fill: color, 'font-size': '8', 'font-weight': '600', opacity: '0.7' });
+          pt.textContent = '$' + tl.current_price.toFixed(0);
+          svg.appendChild(pt);
+        }
+      }
     });
+
+    // Draw setup zone (triangle apex) if present
+    const setup = zz.setup;
+    if (setup && setup.apex_idx && setup.apex_price) {
+      const ax = xS(Math.min(setup.apex_idx, N - 1));
+      const ay = pYS(setup.apex_price);
+      // Vertical dashed line at apex
+      svg.appendChild(el('line', {
+        x1: ax, y1: mg.t, x2: ax, y2: mg.t + pH,
+        stroke: 'var(--warn)', 'stroke-width': '1', 'stroke-dasharray': '3 3', opacity: '0.6'
+      }));
+      const at = el('text', { x: ax, y: mg.t + 8, fill: 'var(--warn)', 'font-size': '8', 'font-weight': '600', 'text-anchor': 'middle', opacity: '0.8' });
+      at.textContent = '▲ APEX';
+      svg.appendChild(at);
+    }
   }
 
   // ── BACKTEST TRADES ──
