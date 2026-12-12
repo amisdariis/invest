@@ -189,12 +189,15 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
     )
 
     # ── Candlestick ──
+    closes_list = [d['close'] for d in data]
+    opens_list = [d['open'] for d in data]
+    directions = ['▲' if c >= o else '▼' for o, c in zip(opens_list, closes_list)]
     fig.add_trace(go.Candlestick(
         x=dates,
-        open=[d['open'] for d in data],
+        open=opens_list,
         high=[d['high'] for d in data],
         low=[d['low'] for d in data],
-        close=[d['close'] for d in data],
+        close=closes_list,
         name='RKLB',
         increasing_line_color='#22c55e',
         decreasing_line_color='#ef4444',
@@ -202,6 +205,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         decreasing_fillcolor='#ef4444',
         whiskerwidth=0.5,
         showlegend=False,
+        hoverinfo='skip',
     ), row=1, col=1)
 
     # ── Volume ──
@@ -400,7 +404,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         height=750,
         margin=dict(l=50, r=120, t=50, b=30),
         showlegend=False,
-        hovermode='closest',
+        hovermode=False,
         annotations=annotations,
     )
 
