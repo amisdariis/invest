@@ -213,6 +213,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         opacity=0.4,
         name='Volume',
         showlegend=False,
+        hoverinfo='skip',
     ), row=2, col=1)
 
     # ── Swing pivots (major) ──
@@ -225,7 +226,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         textposition='top center',
         textfont=dict(size=8, color='#f87171'),
         showlegend=False,
-        hovertemplate='%{x}<br>High: ' + cur + '%{y:.2f}<extra>Swing High</extra>',
+        hoverinfo='skip',
     ), row=1, col=1)
 
     fig.add_trace(go.Scatter(
@@ -237,7 +238,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         textposition='bottom center',
         textfont=dict(size=8, color='#4ade80'),
         showlegend=False,
-        hovertemplate='%{x}<br>Low: ' + cur + '%{y:.2f}<extra>Swing Low</extra>',
+        hoverinfo='skip',
     ), row=1, col=1)
 
     # ── Micro pivots ──
@@ -248,7 +249,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='markers',
             marker=dict(size=5, color='#fbbf24', symbol='diamond'),
             showlegend=False,
-            hovertemplate='%{x}<br>' + cur + '%{y:.2f}<extra>Micro High</extra>',
+            hoverinfo='skip',
         ), row=1, col=1)
 
     if micro_lows:
@@ -258,7 +259,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='markers',
             marker=dict(size=5, color='#a78bfa', symbol='diamond'),
             showlegend=False,
-            hovertemplate='%{x}<br>' + cur + '%{y:.2f}<extra>Micro Low</extra>',
+            hoverinfo='skip',
         ), row=1, col=1)
 
     # ── Major cascade trendlines ──
@@ -279,7 +280,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 dash='solid' if not line['broken'] else 'dot'
             ),
             showlegend=False,
-            hovertemplate=f"{line['label']}: {cur}%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
+            hoverinfo='skip',
         ), row=1, col=1)
 
     for line in s_lines:
@@ -299,7 +300,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 dash='solid' if not line['broken'] else 'dot'
             ),
             showlegend=False,
-            hovertemplate=f"{line['label']}: {cur}%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
+            hoverinfo='skip',
         ), row=1, col=1)
 
     # ── Micro cascade trendlines (all visible) ──
@@ -316,7 +317,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='lines',
             line=dict(color='rgba(251,191,36,0.5)', width=1.5, dash='dash'),
             showlegend=False,
-            hovertemplate=f"micro {line['label']}: {cur}%{{y:.2f}}<extra></extra>",
+            hoverinfo='skip',
         ), row=1, col=1)
 
     for line in ms_lines:
@@ -332,7 +333,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='lines',
             line=dict(color='rgba(167,139,250,0.5)', width=1.5, dash='dash'),
             showlegend=False,
-            hovertemplate=f"micro {line['label']}: {cur}%{{y:.2f}}<extra></extra>",
+            hoverinfo='skip',
         ), row=1, col=1)
 
     # ── Annotations: S/R levels on the right edge ──
@@ -399,7 +400,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         height=750,
         margin=dict(l=50, r=120, t=50, b=30),
         showlegend=False,
-        hovermode='x unified',
+        hovermode='closest',
         annotations=annotations,
     )
 
