@@ -10,7 +10,7 @@ Génère un fichier HTML autonome avec un graphique interactif Plotly :
 - Pennant / convergence detection
 
 Usage:
-    python3 scripts/tori_cascade_plotly.py [--csv data/daily/rklb_daily.csv] [--out docs/tori_cascade.html]
+    python3 scripts/tori_cascade_plotly.py [--csv data/daily/rklb_daily.csv] [--out docs/tori_cascade.html] [--rate 1.05]
 """
 
 import csv
@@ -26,17 +26,19 @@ from plotly.subplots import make_subplots
 # ──────────────────────────────────────────────
 # Data loading
 # ──────────────────────────────────────────────
-def load_ohlcv(path):
+def load_ohlcv(path, eur_rate=None):
+    """Load OHLCV data. If eur_rate is set, convert USD prices to EUR (price / rate)."""
     rows = []
     with open(path) as f:
         reader = csv.DictReader(f)
         for r in reader:
+            fx = eur_rate if eur_rate else 1.0
             rows.append({
                 'date': r['Date'],
-                'open': float(r['Open']),
-                'high': float(r['High']),
-                'low': float(r['Low']),
-                'close': float(r['Close']),
+                'open': round(float(r['Open']) / fx, 2),
+                'high': round(float(r['High']) / fx, 2),
+                'low': round(float(r['Low']) / fx, 2),
+                'close': round(float(r['Close']) / fx, 2),
                 'volume': int(r['Volume'])
             })
     return rows
@@ -170,8 +172,9 @@ def build_cascade(pivots, is_resistance, data, extend_to):
 # ──────────────────────────────────────────────
 # Chart building
 # ──────────────────────────────────────────────
-def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr_lines, ms_lines, zoom_start):
+def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr_lines, ms_lines, zoom_start, currency='€'):
     """Build the full interactive Plotly figure."""
+    cur = currency  # '€' or '$'
 
     dates = [d['date'] for d in data]
     n = len(data)
@@ -221,7 +224,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         textposition='top center',
         textfont=dict(size=8, color='#f87171'),
         showlegend=False,
-        hovertemplate='%{x}<br>High: $%{y:.2f}<extra>Swing High</extra>',
+        hovertemplate='%{x}<br>High: ' + cur + '%{y:.2f}<extra>Swing High</extra>',
     ), row=1, col=1)
 
     fig.add_trace(go.Scatter(
@@ -233,7 +236,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         textposition='bottom center',
         textfont=dict(size=8, color='#4ade80'),
         showlegend=False,
-        hovertemplate='%{x}<br>Low: $%{y:.2f}<extra>Swing Low</extra>',
+        hovertemplate='%{x}<br>Low: ' + cur + '%{y:.2f}<extra>Swing Low</extra>',
     ), row=1, col=1)
 
     # ── Micro pivots ──
@@ -244,7 +247,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='markers',
             marker=dict(size=5, color='#fbbf24', symbol='diamond'),
             showlegend=False,
-            hovertemplate='%{x}<br>$%{y:.2f}<extra>Micro High</extra>',
+            hovertemplate='%{x}<br>' + cur + '%{y:.2f}<extra>Micro High</extra>',
         ), row=1, col=1)
 
     if micro_lows:
@@ -254,7 +257,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='markers',
             marker=dict(size=5, color='#a78bfa', symbol='diamond'),
             showlegend=False,
-            hovertemplate='%{x}<br>$%{y:.2f}<extra>Micro Low</extra>',
+            hovertemplate='%{x}<br>' + cur + '%{y:.2f}<extra>Micro Low</extra>',
         ), row=1, col=1)
 
     # ── Major cascade trendlines ──
@@ -275,7 +278,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 dash='solid' if not line['broken'] else 'dot'
             ),
             showlegend=False,
-            hovertemplate=f"{line['label']}: $%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
+            hovertemplate=f"{line['label']}: {cur}%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
         ), row=1, col=1)
 
     for line in s_lines:
@@ -295,7 +298,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 dash='solid' if not line['broken'] else 'dot'
             ),
             showlegend=False,
-            hovertemplate=f"{line['label']}: $%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
+            hovertemplate=f"{line['label']}: {cur}%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
         ), row=1, col=1)
 
     # ── Micro cascade trendlines (all visible) ──
@@ -312,7 +315,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='lines',
             line=dict(color='rgba(251,191,36,0.5)', width=1.5, dash='dash'),
             showlegend=False,
-            hovertemplate=f"micro {line['label']}: $%{{y:.2f}}<extra></extra>",
+            hovertemplate=f"micro {line['label']}: {cur}%{{y:.2f}}<extra></extra>",
         ), row=1, col=1)
 
     for line in ms_lines:
@@ -328,7 +331,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             mode='lines',
             line=dict(color='rgba(167,139,250,0.5)', width=1.5, dash='dash'),
             showlegend=False,
-            hovertemplate=f"micro {line['label']}: $%{{y:.2f}}<extra></extra>",
+            hovertemplate=f"micro {line['label']}: {cur}%{{y:.2f}}<extra></extra>",
         ), row=1, col=1)
 
     # ── Annotations: S/R levels on the right edge ──
@@ -351,7 +354,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             all_levels.append((line['current_line_price'], f"m{line['label']}", '#a78bfa', 'micro_s'))
 
     # Add current price
-    all_levels.append((last_close, f"Prix ${last_close:.2f}", '#818cf8', 'price'))
+    all_levels.append((last_close, f"Prix {cur}{last_close:.2f}", '#818cf8', 'price'))
 
     # Sort by price descending
     all_levels.sort(key=lambda x: -x[0])
@@ -362,7 +365,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         annotations.append(dict(
             x=1.0, xref='paper',
             y=price, yref='y',
-            text=f"<b>{label}</b> ${price:.0f}" if not is_price else f"<b>▶ ${price:.2f}</b>",
+            text=f"<b>{label}</b> {cur}{price:.0f}" if not is_price else f"<b>▶ {cur}{price:.2f}</b>",
             showarrow=False,
             font=dict(size=10 if not is_price else 11, color=color),
             xanchor='left',
@@ -431,7 +434,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
     )
     fig.update_yaxes(
         gridcolor='#1e2231', zerolinecolor='#1e2231',
-        tickprefix='$', tickfont=dict(size=10),
+        tickprefix=currency, tickfont=dict(size=10),
     )
     fig.update_yaxes(title_text='Volume', row=2, col=1, tickprefix='')
 
@@ -496,6 +499,7 @@ def main():
     parser.add_argument('--csv', default='data/daily/rklb_daily.csv', help='Path to OHLCV CSV')
     parser.add_argument('--out', default='docs/tori_cascade.html', help='Output HTML path')
     parser.add_argument('--json', default='data/analyses/tori_cascade_setup.json', help='Output JSON setup path')
+    parser.add_argument('--rate', type=float, default=1.05, help='EUR/USD rate for conversion (default: 1.05)')
     args = parser.parse_args()
 
     # Resolve paths relative to repo root
@@ -505,11 +509,15 @@ def main():
     out_path = os.path.join(repo_root, args.out) if not os.path.isabs(args.out) else args.out
     json_path = os.path.join(repo_root, args.json) if not os.path.isabs(args.json) else args.json
 
-    # Load data
-    data = load_ohlcv(csv_path)
+    eur_rate = args.rate
+    currency = '€'
+    print(f"EUR/USD rate: {eur_rate}")
+
+    # Load data (converted to EUR)
+    data = load_ohlcv(csv_path, eur_rate=eur_rate)
     n = len(data)
     print(f"Loaded {n} bars: {data[0]['date']} -> {data[-1]['date']}")
-    print(f"Last close: ${data[-1]['close']:.2f}")
+    print(f"Last close: €{data[-1]['close']:.2f}")
 
     # ── Major zigzag ──
     highs, lows = zigzag(data, lookback=5, threshold_pct=8.0)
@@ -541,7 +549,7 @@ def main():
     print(f"Micro cascade: {len(mr_lines)} r lines, {len(ms_lines)} s lines")
 
     # ── Build chart ──
-    fig = build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr_lines, ms_lines, zoom_start)
+    fig = build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr_lines, ms_lines, zoom_start, currency=currency)
 
     # ── Write HTML ──
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
