@@ -1,0 +1,829 @@
+<title>PEA Leverage Ladder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0f1117;
+  --bg-card: #181b24;
+  --bg-card-hover: #1e2230;
+  --border: #2a2e3a;
+  --text: #e8eaed;
+  --text-dim: #8b8fa4;
+  --text-muted: #5c6078;
+  --accent: #338ced;
+  --green: #0aac23;
+  --red: #eb6263;
+  --orange: #e76624;
+  --yellow: #d28e05;
+  --aqua: #00a888;
+  --violet: #9887ef;
+  --magenta: #e24d8b;
+
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+  --s5: #e24d8b;
+  --s6: #9887ef;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f6f8;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f0f1f5;
+    --border: #dde0e8;
+    --text: #191919;
+    --text-dim: #666666;
+    --text-muted: #999999;
+    --accent: #257de0;
+    --green: #008a17;
+    --red: #ec4647;
+    --orange: #f47230;
+    --yellow: #f2a600;
+    --aqua: #00b894;
+    --violet: #6a4ce2;
+    --magenta: #ee7fac;
+
+    --s1: #257de0;
+    --s2: #f47230;
+    --s3: #00b894;
+    --s4: #f2a600;
+    --s5: #ee7fac;
+    --s6: #6a4ce2;
+
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f6f8;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f1f5;
+  --border: #dde0e8;
+  --text: #191919;
+  --text-dim: #666666;
+  --text-muted: #999999;
+  --accent: #257de0;
+  --green: #008a17;
+  --red: #ec4647;
+  --orange: #f47230;
+  --yellow: #f2a600;
+  --aqua: #00b894;
+  --violet: #6a4ce2;
+  --magenta: #ee7fac;
+
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --s6: #6a4ce2;
+
+  color-scheme: light;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+  line-height: 1.5;
+}
+
+h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; color: var(--text-dim); }
+h3 { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px; }
+
+.header { margin-bottom: 24px; }
+.header p { color: var(--text-dim); font-size: 0.85rem; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.badge-period { background: var(--accent); color: #fff; }
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.kpi-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.kpi-value { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.kpi-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+.positive { color: var(--green); }
+.negative { color: var(--red); }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.tab:hover { background: var(--bg-card-hover); }
+.tab.active { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Chart containers */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.chart-wrap svg { display: block; width: 100%; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th { text-align: left; padding: 8px 10px; color: var(--text-muted); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+.row-highlight { background: var(--bg-card-hover); }
+
+/* Variant comparison */
+.variant-row { display: grid; grid-template-columns: 1fr auto auto auto auto; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+.variant-row:last-child { border-bottom: none; }
+.variant-name { font-weight: 500; }
+.variant-bar { height: 6px; border-radius: 3px; min-width: 4px; }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; font-size: 0.78rem; }
+.legend-item { display: flex; align-items: center; gap: 5px; color: var(--text-dim); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.legend-line { width: 18px; height: 2px; border-radius: 1px; flex-shrink: 0; }
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  z-index: 10;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.tooltip.visible { opacity: 1; }
+.tooltip-title { font-weight: 600; margin-bottom: 4px; }
+.tooltip-row { display: flex; justify-content: space-between; gap: 16px; }
+.tooltip-label { color: var(--text-dim); }
+.tooltip-val { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .variant-row { grid-template-columns: 1fr; gap: 4px; }
+  h1 { font-size: 1.25rem; }
+}
+
+/* Two-col layout */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* Period bars */
+.period-bar-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.period-label { font-size: 0.75rem; color: var(--text-dim); width: 110px; text-align: right; flex-shrink: 0; }
+.period-bar-bg { flex: 1; height: 20px; position: relative; border-radius: 4px; overflow: hidden; }
+.period-bar { height: 100%; border-radius: 4px; position: absolute; top: 0; }
+.period-val { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 500; min-width: 50px; }
+</style>
+
+<div class="header">
+  <h1>PEA Nasdaq Leverage Ladder</h1>
+  <p>Backtest 10 ans · QQQ (Nasdaq-100) · <span class="badge badge-period">Déc 2016 → Déc 2026</span> · 2 514 séances</p>
+  <p style="margin-top:4px;">PUST (×1, TER 0.30%) + LQQ (×2, TER 0.60%) · 3 niveaux de levier adaptatif</p>
+</div>
+
+<div id="kpis"></div>
+
+<div class="tabs" id="main-tabs">
+  <div class="tab active" data-tab="equity">Equity Curves</div>
+  <div class="tab" data-tab="variants">Comparaison Variantes</div>
+  <div class="tab" data-tab="annual">Rendements Annuels</div>
+  <div class="tab" data-tab="periods">Analyse par Période</div>
+  <div class="tab" data-tab="drawdown">Drawdown</div>
+  <div class="tab" data-tab="thesis">Validation Thèse</div>
+</div>
+
+<div class="tab-content active" id="tab-equity">
+  <div class="card">
+    <h2>Equity Curves — Stratégie vs Buy & Hold</h2>
+    <div class="legend" id="equity-legend"></div>
+    <div class="chart-wrap" id="equity-chart"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-variants">
+  <div class="card">
+    <h2>Comparaison des 6 Variantes</h2>
+    <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:16px;">Même logique de base (monter en levier les jours négatifs), avec différents filtres pour réduire le whipsawing.</p>
+    <div id="variants-table"></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Equity Curves — Toutes Variantes</h2>
+    <div class="legend" id="variants-legend"></div>
+    <div class="chart-wrap" id="variants-chart"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-annual">
+  <div class="card">
+    <h2>Rendements Annuels — Meilleure Variante vs Benchmarks</h2>
+    <div class="legend" id="annual-legend"></div>
+    <div class="chart-wrap" id="annual-chart"></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Tableau Détaillé</h2>
+    <div style="overflow-x:auto;" id="annual-table"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-periods">
+  <div class="card">
+    <h2>Performance par Régime de Marché</h2>
+    <div id="periods-bars"></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Répartition du Temps par Niveau</h2>
+    <div class="grid-2">
+      <div id="levels-chart"></div>
+      <div id="levels-desc">
+        <div style="font-size:0.82rem;line-height:1.8;">
+          <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--s1);vertical-align:middle;margin-right:6px;"></span><strong>Niveau 0</strong> — 100% PUST (×1)</div>
+          <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--s4);vertical-align:middle;margin-right:6px;"></span><strong>Niveau 1</strong> — 50% PUST + 50% LQQ (~×1.5)</div>
+          <div><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--s2);vertical-align:middle;margin-right:6px;"></span><strong>Niveau 2</strong> — 100% LQQ (×2)</div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:12px;">Jour négatif → monte d'un niveau · Jour positif → descend d'un niveau</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-drawdown">
+  <div class="card">
+    <h2>Drawdown — Base vs B&H ×1</h2>
+    <div class="legend" id="dd-legend"></div>
+    <div class="chart-wrap" id="dd-chart"></div>
+  </div>
+</div>
+
+<div class="tab-content" id="tab-thesis">
+  <div class="card">
+    <h2>🎯 Validation de la Thèse</h2>
+    <p style="font-size:0.9rem;margin-bottom:16px;color:var(--text-dim);">
+      « Les meilleurs jours arrivent pendant les crises, donc je capture les rebonds avec du levier. »
+    </p>
+    <div id="thesis-content"></div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <h2>Recommandation</h2>
+    <div id="recommendation"></div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+const DATA = {"generated":"2026-12-11","bars":2514,"start":"2016-12-12","end":"2026-12-11","initial_capital":10000,"variants":[{"name":"Base (original)","total_return":1284.2,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":46.8,"sharpe":0.89,"volatility":37.4,"transitions":1660,"level_pct":{"0":40.8,"1":33.0,"2":26.1},"final_value":138420.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10209.03,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10663.95,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":11123.08,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11371.75,"bh1":11055.36,"bh2":12205.61,"level":0,"dd":0.0},{"date":"2017-04-03","portfolio":11463.21,"bh1":11111.34,"bh2":12324.49,"level":2,"dd":0.16},{"date":"2017-04-25","portfolio":11811.41,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":12253.8,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12687.84,"bh1":12038.83,"bh2":14443.08,"level":1,"dd":0.0},{"date":"2017-06-28","portfolio":12519.91,"bh1":11751.32,"bh2":13736.02,"level":1,"dd":1.55},{"date":"2017-07-20","portfolio":12954.43,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":12430.08,"bh1":11831.86,"bh2":13901.26,"level":2,"dd":4.88},{"date":"2017-08-31","portfolio":13212.21,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":13089.41,"bh1":12103.56,"bh2":14523.69,"level":2,"dd":1.59},{"date":"2017-10-13","portfolio":13480.54,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":14373.02,"bh1":12849.58,"bh2":16346.32,"level":1,"dd":0.0},{"date":"2017-11-27","portfolio":14900.93,"bh1":13092.05,"bh2":16962.29,"level":1,"dd":0.05},{"date":"2017-12-18","portfolio":15268.63,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":15650.63,"bh1":13589.29,"bh2":18248.84,"level":1,"dd":0.23},{"date":"2018-02-01","portfolio":16409.47,"bh1":14071.1,"bh2":19548.91,"level":2,"dd":2.82},{"date":"2018-02-23","portfolio":15744.82,"bh1":14086.17,"bh2":19461.87,"level":1,"dd":6.75},{"date":"2018-03-16","portfolio":15961.67,"bh1":14322.34,"bh2":20089.91,"level":2,"dd":5.47},{"date":"2018-04-09","portfolio":14083.98,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":16.59},{"date":"2018-04-30","portfolio":14205.28,"bh1":13473.35,"bh2":17614.57,"level":1,"dd":15.87},{"date":"2018-05-21","portfolio":15476.03,"bh1":14095.37,"bh2":19258.39,"level":1,"dd":8.34},{"date":"2018-06-12","portfolio":16695.13,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":1.12},{"date":"2018-07-03","portfolio":15969.3,"bh1":14291.15,"bh2":19760.17,"level":1,"dd":5.84},{"date":"2018-07-25","portfolio":17435.17,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":0.0},{"date":"2018-08-15","portfolio":16803.53,"bh1":14991.16,"bh2":21694.3,"level":2,"dd":3.62},{"date":"2018-09-06","portfolio":16953.52,"bh1":15204.24,"bh2":22301.21,"level":2,"dd":4.11},{"date":"2018-09-27","portfolio":17652.38,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.16},{"date":"2018-10-18","portfolio":16531.11,"bh1":14477.36,"bh2":20102.14,"level":1,"dd":6.62},{"date":"2018-11-08","portfolio":16662.67,"bh1":14581.76,"bh2":20254.07,"level":1,"dd":5.87},{"date":"2018-11-30","portfolio":15397.08,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":13.02},{"date":"2018-12-24","portfolio":11972.89,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":32.36},{"date":"2019-01-16","portfolio":14935.8,"bh1":13562.3,"bh2":17189.87,"level":2,"dd":15.63},{"date":"2019-02-07","portfolio":16099.56,"bh1":14050.99,"bh2":18409.04,"level":2,"dd":9.05},{"date":"2019-03-01","portfolio":17180.83,"bh1":14562.9,"bh2":19767.43,"level":1,"dd":2.95},{"date":"2019-03-22","portfolio":17939.74,"bh1":14908.47,"bh2":20684.69,"level":1,"dd":2.2},{"date":"2019-04-12","portfolio":18926.32,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":0.0},{"date":"2019-05-06","portfolio":19506.26,"bh1":15852.96,"bh2":23364.27,"level":2,"dd":0.92},{"date":"2019-05-28","portfolio":17373.02,"bh1":14811.19,"bh2":20334.9,"level":2,"dd":11.76},{"date":"2019-06-18","portfolio":18270.18,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":7.2},{"date":"2019-07-10","portfolio":18758.65,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":4.72},{"date":"2019-07-31","portfolio":18569.61,"bh1":15938.39,"bh2":23450.49,"level":2,"dd":5.68},{"date":"2019-08-21","portfolio":18062.17,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":8.26},{"date":"2019-09-12","portfolio":19134.54,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":2.81},{"date":"2019-10-03","portfolio":18026.78,"bh1":15510.55,"bh2":22030.23,"level":1,"dd":8.43},{"date":"2019-10-24","portfolio":19294.15,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":2.0},{"date":"2019-11-14","portfolio":20130.63,"bh1":16784.96,"bh2":25756.05,"level":1,"dd":0.08},{"date":"2019-12-06","portfolio":20521.43,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":1.22},{"date":"2019-12-30","portfolio":21350.17,"bh1":17676.95,"bh2":28537.47,"level":2,"dd":1.07},{"date":"2020-01-22","portfolio":23069.43,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":24588.91,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":21025.99,"bh1":17615.86,"bh2":27925.27,"level":1,"dd":15.58},{"date":"2020-03-26","portfolio":18876.58,"bh1":15973.7,"bh2":21600.64,"level":1,"dd":24.21},{"date":"2020-04-17","portfolio":22795.42,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":8.48},{"date":"2020-05-08","portfolio":24943.4,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":0.0},{"date":"2020-06-01","portfolio":26732.31,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":0.0},{"date":"2020-06-22","portfolio":28705.76,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":30899.38,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.02},{"date":"2020-08-04","portfolio":32805.65,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":35244.92,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":33138.58,"bh1":22825.91,"bh2":42342.27,"level":1,"dd":11.44},{"date":"2020-10-07","portfolio":34283.53,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":8.38},{"date":"2020-10-28","portfolio":31637.99,"bh1":22570.98,"bh2":41054.2,"level":2,"dd":15.45},{"date":"2020-11-18","portfolio":34932.71,"bh1":24101.39,"bh2":46567.02,"level":2,"dd":6.65},{"date":"2020-12-10","portfolio":36903.7,"bh1":25127.9,"bh2":50557.49,"level":0,"dd":1.68},{"date":"2021-01-04","portfolio":38151.52,"bh1":25687.31,"bh2":52800.5,"level":1,"dd":1.41},{"date":"2021-01-26","portfolio":42201.54,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":43987.48,"bh1":27722.05,"bh2":61209.67,"level":2,"dd":0.99},{"date":"2021-03-10","portfolio":39881.46,"bh1":25803.86,"bh2":52664.5,"level":2,"dd":10.23},{"date":"2021-03-31","portfolio":42907.73,"bh1":26483.91,"bh2":55320.44,"level":1,"dd":3.42},{"date":"2021-04-22","portfolio":46032.67,"bh1":27812.58,"bh2":60908.02,"level":2,"dd":2.13},{"date":"2021-05-13","portfolio":42904.88,"bh1":26491.88,"bh2":55138.31,"level":1,"dd":9.96},{"date":"2021-06-04","portfolio":46779.1,"bh1":27835.82,"bh2":60773.81,"level":0,"dd":1.83},{"date":"2021-06-25","portfolio":49499.78,"bh1":28980.26,"bh2":65831.81,"level":1,"dd":0.12},{"date":"2021-07-19","portfolio":50071.44,"bh1":29407.07,"bh2":67745.19,"level":2,"dd":3.52},{"date":"2021-08-09","portfolio":52996.71,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.17},{"date":"2021-08-30","portfolio":55428.92,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":52676.82,"bh1":30342.67,"bh2":71960.3,"level":1,"dd":5.64},{"date":"2021-10-12","portfolio":50805.32,"bh1":29590.73,"bh2":68301.42,"level":2,"dd":8.99},{"date":"2021-11-02","portfolio":56733.98,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":57413.24,"bh1":32921.37,"bh2":84374.31,"level":2,"dd":1.84},{"date":"2021-12-15","portfolio":59223.48,"bh1":32879.88,"bh2":83840.94,"level":1,"dd":0.0},{"date":"2022-01-06","portfolio":54951.51,"bh1":31795.17,"bh2":78155.35,"level":2,"dd":8.51},{"date":"2022-01-28","portfolio":48504.37,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":19.25},{"date":"2022-02-18","portfolio":46926.43,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":21.88},{"date":"2022-03-14","portfolio":41459.22,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":30.98},{"date":"2022-04-04","portfolio":52506.57,"bh1":30554.56,"bh2":70529.63,"level":1,"dd":12.59},{"date":"2022-04-26","portfolio":41078.41,"bh1":26234.3,"bh2":51666.14,"level":2,"dd":31.61},{"date":"2022-05-17","portfolio":40696.76,"bh1":25322.31,"bh2":47538.24,"level":1,"dd":32.25},{"date":"2022-06-08","portfolio":41474.78,"bh1":25439.34,"bh2":47644.55,"level":1,"dd":30.95},{"date":"2022-06-30","portfolio":34349.28,"bh1":23172.73,"bh2":39138.38,"level":2,"dd":42.81},{"date":"2022-07-22","portfolio":38325.82,"bh1":24963.21,"bh2":45264.31,"level":1,"dd":36.19},{"date":"2022-08-12","portfolio":45326.44,"bh1":27305.97,"bh2":53911.97,"level":1,"dd":24.54},{"date":"2022-09-02","portfolio":38315.12,"bh1":24390.73,"bh2":42845.67,"level":2,"dd":36.21},{"date":"2022-09-26","portfolio":34410.43,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":42.71},{"date":"2022-10-17","portfolio":34069.96,"bh1":22249.18,"bh2":35185.99,"level":1,"dd":43.28},{"date":"2022-11-07","portfolio":33768.68,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":43.78},{"date":"2022-11-29","portfolio":36777.21,"bh1":23167.72,"bh2":37695.1,"level":2,"dd":38.77},{"date":"2022-12-20","portfolio":34985.31,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":41.76},{"date":"2023-01-12","portfolio":37163.11,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":38.13},{"date":"2023-02-03","portfolio":43384.24,"bh1":25268.92,"bh2":44280.93,"level":1,"dd":27.77},{"date":"2023-02-27","portfolio":41262.93,"bh1":24254.41,"bh2":40685.97,"level":0,"dd":31.3},{"date":"2023-03-20","portfolio":44206.18,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":26.4},{"date":"2023-04-11","portfolio":46252.64,"bh1":26051.38,"bh2":46750.36,"level":2,"dd":23.0},{"date":"2023-05-02","portfolio":46828.95,"bh1":26339.5,"bh2":47706.63,"level":2,"dd":22.04},{"date":"2023-05-23","portfolio":49924.45,"bh1":27487.55,"bh2":51885.3,"level":1,"dd":16.88},{"date":"2023-06-14","portfolio":57271.91,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":4.65},{"date":"2023-07-07","portfolio":57063.63,"bh1":30187.95,"bh2":62349.68,"level":2,"dd":5.0},{"date":"2023-07-28","portfolio":60577.09,"bh1":31603.36,"bh2":68226.96,"level":1,"dd":0.0},{"date":"2023-08-18","portfolio":54158.6,"bh1":29508.92,"bh2":59404.74,"level":2,"dd":10.66},{"date":"2023-09-11","portfolio":59026.31,"bh1":31055.76,"bh2":65674.05,"level":0,"dd":2.63},{"date":"2023-10-02","portfolio":54861.71,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":9.5},{"date":"2023-10-23","portfolio":53080.82,"bh1":29290.53,"bh2":58235.02,"level":1,"dd":12.44},{"date":"2023-11-13","portfolio":57208.12,"bh1":31058.89,"bh2":65304.3,"level":1,"dd":5.63},{"date":"2023-12-05","portfolio":59450.26,"bh1":31883.17,"bh2":68764.34,"level":1,"dd":1.94},{"date":"2023-12-27","portfolio":64501.46,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":0.0},{"date":"2024-01-19","portfolio":65771.78,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":0.0},{"date":"2024-02-09","portfolio":69955.7,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":0.0},{"date":"2024-03-04","portfolio":73804.79,"bh1":36527.36,"bh2":89761.97,"level":1,"dd":0.36},{"date":"2024-03-25","portfolio":74463.88,"bh1":36581.7,"bh2":89895.88,"level":1,"dd":0.68},{"date":"2024-04-16","portfolio":72466.11,"bh1":35451.82,"bh2":84312.98,"level":1,"dd":4.01},{"date":"2024-05-07","portfolio":74753.97,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":0.98},{"date":"2024-05-29","portfolio":78853.34,"bh1":37522.29,"bh2":94181.08,"level":1,"dd":0.71},{"date":"2024-06-20","portfolio":83689.08,"bh1":39572.88,"bh2":104647.48,"level":1,"dd":0.77},{"date":"2024-07-12","portfolio":86295.57,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.33},{"date":"2024-08-02","portfolio":75583.04,"bh1":36870.36,"bh2":90261.75,"level":2,"dd":13.58},{"date":"2024-08-23","portfolio":81821.94,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":6.45},{"date":"2024-09-16","portfolio":80514.84,"bh1":38868.65,"bh2":99632.47,"level":1,"dd":7.94},{"date":"2024-10-07","portfolio":83749.92,"bh1":39589.29,"bh2":103236.36,"level":1,"dd":4.24},{"date":"2024-10-28","portfolio":87097.91,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":0.42},{"date":"2024-11-18","portfolio":87135.5,"bh1":41046.21,"bh2":110575.26,"level":1,"dd":5.35},{"date":"2024-12-10","portfolio":91822.0,"bh1":42727.99,"bh2":119742.35,"level":2,"dd":1.29},{"date":"2025-01-02","portfolio":88821.48,"bh1":41869.39,"bh2":114655.44,"level":2,"dd":9.08},{"date":"2025-01-27","portfolio":93342.13,"bh1":42188.46,"bh2":116067.27,"level":2,"dd":4.91},{"date":"2025-02-18","portfolio":100814.09,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":82715.33,"bh1":38678.65,"bh2":96971.76,"level":2,"dd":17.97},{"date":"2025-04-01","portfolio":84079.51,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":16.62},{"date":"2025-04-23","portfolio":87061.72,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":13.66},{"date":"2025-05-14","portfolio":102692.1,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":0.0},{"date":"2025-06-05","portfolio":106340.24,"bh1":43010.39,"bh2":116106.95,"level":1,"dd":0.75},{"date":"2025-06-27","portfolio":113866.19,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":118269.53,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":122659.01,"bh1":46924.16,"bh2":137833.42,"level":1,"dd":0.3},{"date":"2025-09-02","portfolio":120260.09,"bh1":46323.65,"bh2":134203.76,"level":2,"dd":3.82},{"date":"2025-09-23","portfolio":130183.39,"bh1":48983.2,"bh2":149981.69,"level":1,"dd":0.67},{"date":"2025-10-14","portfolio":131246.97,"bh1":48958.08,"bh2":149510.78,"level":2,"dd":2.3},{"date":"2025-11-04","portfolio":139864.94,"bh1":50688.78,"bh2":160006.21,"level":1,"dd":2.37},{"date":"2025-11-25","portfolio":137133.52,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":4.79},{"date":"2025-12-17","portfolio":133067.09,"bh1":49129.06,"bh2":149722.12,"level":2,"dd":7.62},{"date":"2026-01-09","portfolio":142024.95,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":1.4},{"date":"2026-02-02","portfolio":140933.75,"bh1":51216.17,"bh2":162393.46,"level":1,"dd":2.15},{"date":"2026-02-24","portfolio":136727.77,"bh1":49712.84,"bh2":152673.48,"level":0,"dd":5.07},{"date":"2026-03-17","portfolio":136219.49,"bh1":49331.1,"bh2":150095.68,"level":0,"dd":5.43},{"date":"2026-04-08","portfolio":135538.13,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":5.9},{"date":"2026-04-29","portfolio":152945.58,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.1},{"date":"2026-05-20","portfolio":169982.64,"bh1":58281.32,"bh2":207903.38,"level":1,"dd":0.16},{"date":"2026-06-11","portfolio":166155.78,"bh1":58595.3,"bh2":209122.53,"level":1,"dd":7.04},{"date":"2026-07-06","portfolio":170765.24,"bh1":59050.5,"bh2":211301.91,"level":1,"dd":4.46},{"date":"2026-07-27","portfolio":156212.71,"bh1":55715.54,"bh2":187633.38,"level":2,"dd":12.61},{"date":"2026-08-17","portfolio":170591.04,"bh1":59605.16,"bh2":214015.86,"level":2,"dd":4.56},{"date":"2026-09-08","portfolio":164499.92,"bh1":58654.71,"bh2":207028.42,"level":1,"dd":7.97},{"date":"2026-09-29","portfolio":168162.99,"bh1":60241.87,"bh2":218026.0,"level":1,"dd":5.92},{"date":"2026-10-20","portfolio":156499.17,"bh1":58574.18,"bh2":205772.62,"level":2,"dd":12.45},{"date":"2026-11-10","portfolio":146865.22,"bh1":55065.18,"bh2":180164.41,"level":1,"dd":17.84},{"date":"2026-12-02","portfolio":141882.15,"bh1":54361.8,"bh2":173581.75,"level":1,"dd":20.62},{"date":"2026-12-11","portfolio":138419.85,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":22.56}],"annual":[{"year":"2016","ladder":-1.1,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":50.7,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":-8.0,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":56.3,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":80.6,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":51.6,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-40.7,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":84.2,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":39.2,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":53.8,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":0.9,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":151.8,"bh1":98.2,"bh2":257.7,"max_dd":32.4},{"name":"COVID crash","ladder":-40.0,"bh1":-28.1,"bh2":-51.6,"max_dd":42.5},{"name":"Recovery 2020","ladder":158.8,"bh1":83.6,"bh2":216.3,"max_dd":31.4},{"name":"2021 bull","ladder":51.1,"bh1":28.4,"bh2":60.4,"max_dd":16.4},{"name":"2022 bear","ladder":-43.0,"bh1":-32.6,"bh2":-58.2,"max_dd":46.8},{"name":"2023 AI rally","ladder":84.2,"bh1":53.3,"bh2":127.7,"max_dd":43.7},{"name":"2024 bull","ladder":39.2,"bh1":24.5,"bh2":49.9,"max_dd":18.7},{"name":"2025-2026","ladder":55.2,"bh1":24.6,"bh2":39.1,"max_dd":32.9}]},{"name":"SMA50 filter","total_return":749.4,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":45.3,"sharpe":0.81,"volatility":33.2,"transitions":600,"level_pct":{"0":78.5,"1":12.1,"2":9.4},"final_value":84936.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10158.62,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10571.09,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":10906.11,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11055.36,"bh1":11055.36,"bh2":12205.61,"level":0,"dd":0.0},{"date":"2017-04-03","portfolio":11111.34,"bh1":11111.34,"bh2":12324.49,"level":0,"dd":0.13},{"date":"2017-04-25","portfolio":11347.0,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":11721.94,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12038.83,"bh1":12038.83,"bh2":14443.08,"level":0,"dd":0.03},{"date":"2017-06-28","portfolio":11834.76,"bh1":11751.32,"bh2":13736.02,"level":0,"dd":1.8},{"date":"2017-07-20","portfolio":12310.05,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":12039.78,"bh1":11831.86,"bh2":13901.26,"level":1,"dd":2.66},{"date":"2017-08-31","portfolio":12657.28,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":12492.28,"bh1":12103.56,"bh2":14523.69,"level":0,"dd":1.44},{"date":"2017-10-13","portfolio":12854.47,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":13279.32,"bh1":12849.58,"bh2":16346.32,"level":0,"dd":0.0},{"date":"2017-11-27","portfolio":13529.9,"bh1":13092.05,"bh2":16962.29,"level":0,"dd":0.05},{"date":"2017-12-18","portfolio":13739.67,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":14043.77,"bh1":13589.29,"bh2":18248.84,"level":0,"dd":0.23},{"date":"2018-02-01","portfolio":14541.69,"bh1":14071.1,"bh2":19548.91,"level":0,"dd":1.74},{"date":"2018-02-23","portfolio":14792.6,"bh1":14086.17,"bh2":19461.87,"level":0,"dd":0.05},{"date":"2018-03-16","portfolio":15040.61,"bh1":14322.34,"bh2":20089.91,"level":0,"dd":1.76},{"date":"2018-04-09","portfolio":14122.21,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":7.76},{"date":"2018-04-30","portfolio":14377.71,"bh1":13473.35,"bh2":17614.57,"level":1,"dd":6.09},{"date":"2018-05-21","portfolio":15470.24,"bh1":14095.37,"bh2":19258.39,"level":0,"dd":0.8},{"date":"2018-06-12","portfolio":16149.93,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":0.02},{"date":"2018-07-03","portfolio":15685.12,"bh1":14291.15,"bh2":19760.17,"level":0,"dd":3.84},{"date":"2018-07-25","portfolio":16785.97,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":0.0},{"date":"2018-08-15","portfolio":16453.41,"bh1":14991.16,"bh2":21694.3,"level":0,"dd":1.98},{"date":"2018-09-06","portfolio":16687.28,"bh1":15204.24,"bh2":22301.21,"level":0,"dd":2.65},{"date":"2018-09-27","portfolio":17053.21,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.51},{"date":"2018-10-18","portfolio":16094.42,"bh1":14477.36,"bh2":20102.14,"level":1,"dd":6.1},{"date":"2018-11-08","portfolio":16222.5,"bh1":14581.76,"bh2":20254.07,"level":1,"dd":5.36},{"date":"2018-11-30","portfolio":14990.35,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":12.55},{"date":"2018-12-24","portfolio":11656.62,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":31.99},{"date":"2019-01-16","portfolio":14541.26,"bh1":13562.3,"bh2":17189.87,"level":1,"dd":15.17},{"date":"2019-02-07","portfolio":15124.07,"bh1":14050.99,"bh2":18409.04,"level":0,"dd":11.77},{"date":"2019-03-01","portfolio":15675.06,"bh1":14562.9,"bh2":19767.43,"level":0,"dd":8.55},{"date":"2019-03-22","portfolio":16047.02,"bh1":14908.47,"bh2":20684.69,"level":0,"dd":6.38},{"date":"2019-04-12","portfolio":16697.4,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":2.59},{"date":"2019-05-06","portfolio":17063.65,"bh1":15852.96,"bh2":23364.27,"level":0,"dd":0.61},{"date":"2019-05-28","portfolio":15702.17,"bh1":14811.19,"bh2":20334.9,"level":2,"dd":8.54},{"date":"2019-06-18","portfolio":16513.05,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":3.82},{"date":"2019-07-10","portfolio":17054.81,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":0.66},{"date":"2019-07-31","portfolio":16922.47,"bh1":15938.39,"bh2":23450.49,"level":0,"dd":2.15},{"date":"2019-08-21","portfolio":17267.98,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":0.15},{"date":"2019-09-12","portfolio":18159.13,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":0.0},{"date":"2019-10-03","portfolio":17698.08,"bh1":15510.55,"bh2":22030.23,"level":1,"dd":2.54},{"date":"2019-10-24","portfolio":18699.56,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":0.0},{"date":"2019-11-14","portfolio":19403.27,"bh1":16784.96,"bh2":25756.05,"level":0,"dd":0.08},{"date":"2019-12-06","portfolio":19743.64,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":0.51},{"date":"2019-12-30","portfolio":20434.4,"bh1":17676.95,"bh2":28537.47,"level":0,"dd":0.74},{"date":"2020-01-22","portfolio":21553.34,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":22550.6,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":20832.57,"bh1":17615.86,"bh2":27925.27,"level":1,"dd":8.67},{"date":"2020-03-26","portfolio":18702.93,"bh1":15973.7,"bh2":21600.64,"level":1,"dd":18.01},{"date":"2020-04-17","portfolio":22385.35,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":1.86},{"date":"2020-05-08","portfolio":23376.26,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":0.0},{"date":"2020-06-01","portfolio":24328.35,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":0.0},{"date":"2020-06-22","portfolio":25641.75,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":27053.39,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.37},{"date":"2020-08-04","portfolio":28088.47,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":29691.32,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":28761.63,"bh1":22825.91,"bh2":42342.27,"level":0,"dd":8.53},{"date":"2020-10-07","portfolio":30087.98,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":4.31},{"date":"2020-10-28","portfolio":29305.67,"bh1":22570.98,"bh2":41054.2,"level":1,"dd":7.43},{"date":"2020-11-18","portfolio":31596.33,"bh1":24101.39,"bh2":46567.02,"level":0,"dd":1.54},{"date":"2020-12-10","portfolio":32942.05,"bh1":25127.9,"bh2":50557.49,"level":0,"dd":1.87},{"date":"2021-01-04","portfolio":33675.43,"bh1":25687.31,"bh2":52800.5,"level":0,"dd":1.41},{"date":"2021-01-26","portfolio":35768.13,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":36342.92,"bh1":27722.05,"bh2":61209.67,"level":0,"dd":0.75},{"date":"2021-03-10","portfolio":34033.49,"bh1":25803.86,"bh2":52664.5,"level":2,"dd":7.06},{"date":"2021-03-31","portfolio":36616.01,"bh1":26483.91,"bh2":55320.44,"level":1,"dd":0.01},{"date":"2021-04-22","portfolio":38775.01,"bh1":27812.58,"bh2":60908.02,"level":0,"dd":2.0},{"date":"2021-05-13","portfolio":36202.07,"bh1":26491.88,"bh2":55138.31,"level":1,"dd":8.5},{"date":"2021-06-04","portfolio":39371.17,"bh1":27835.82,"bh2":60773.81,"level":0,"dd":0.49},{"date":"2021-06-25","portfolio":40989.87,"bh1":28980.26,"bh2":65831.81,"level":0,"dd":0.12},{"date":"2021-07-19","portfolio":41593.56,"bh1":29407.07,"bh2":67745.19,"level":0,"dd":2.32},{"date":"2021-08-09","portfolio":43234.73,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.26},{"date":"2021-08-30","portfolio":44578.71,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":42943.0,"bh1":30342.67,"bh2":71960.3,"level":0,"dd":4.13},{"date":"2021-10-12","portfolio":41226.8,"bh1":29590.73,"bh2":68301.42,"level":2,"dd":7.96},{"date":"2021-11-02","portfolio":45667.54,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":46648.76,"bh1":32921.37,"bh2":84374.31,"level":0,"dd":1.61},{"date":"2021-12-15","portfolio":46589.97,"bh1":32879.88,"bh2":83840.94,"level":0,"dd":1.74},{"date":"2022-01-06","portfolio":46041.93,"bh1":31795.17,"bh2":78155.35,"level":2,"dd":4.87},{"date":"2022-01-28","portfolio":40640.1,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":16.03},{"date":"2022-02-18","portfolio":39318.0,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":18.76},{"date":"2022-03-14","portfolio":34737.21,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":28.22},{"date":"2022-04-04","portfolio":42687.62,"bh1":30554.56,"bh2":70529.63,"level":0,"dd":11.8},{"date":"2022-04-26","portfolio":35143.64,"bh1":26234.3,"bh2":51666.14,"level":2,"dd":27.38},{"date":"2022-05-17","portfolio":34817.12,"bh1":25322.31,"bh2":47538.24,"level":1,"dd":28.06},{"date":"2022-06-08","portfolio":35482.74,"bh1":25439.34,"bh2":47644.55,"level":1,"dd":26.68},{"date":"2022-06-30","portfolio":29386.69,"bh1":23172.73,"bh2":39138.38,"level":2,"dd":39.28},{"date":"2022-07-22","portfolio":32788.72,"bh1":24963.21,"bh2":45264.31,"level":0,"dd":32.25},{"date":"2022-08-12","portfolio":35865.89,"bh1":27305.97,"bh2":53911.97,"level":0,"dd":25.89},{"date":"2022-09-02","portfolio":31727.23,"bh1":24390.73,"bh2":42845.67,"level":2,"dd":34.44},{"date":"2022-09-26","portfolio":28493.91,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":41.12},{"date":"2022-10-17","portfolio":28211.98,"bh1":22249.18,"bh2":35185.99,"level":1,"dd":41.71},{"date":"2022-11-07","portfolio":27962.5,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":42.22},{"date":"2022-11-29","portfolio":30320.69,"bh1":23167.72,"bh2":37695.1,"level":0,"dd":37.35},{"date":"2022-12-20","portfolio":28476.73,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":41.16},{"date":"2023-01-12","portfolio":30249.38,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":37.5},{"date":"2023-02-03","portfolio":33626.22,"bh1":25268.92,"bh2":44280.93,"level":0,"dd":30.52},{"date":"2023-02-27","portfolio":32276.18,"bh1":24254.41,"bh2":40685.97,"level":0,"dd":33.31},{"date":"2023-03-20","portfolio":33714.6,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":30.34},{"date":"2023-04-11","portfolio":34794.87,"bh1":26051.38,"bh2":46750.36,"level":0,"dd":28.11},{"date":"2023-05-02","portfolio":35179.69,"bh1":26339.5,"bh2":47706.63,"level":0,"dd":27.31},{"date":"2023-05-23","portfolio":36713.05,"bh1":27487.55,"bh2":51885.3,"level":0,"dd":24.14},{"date":"2023-06-14","portfolio":40289.54,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":16.75},{"date":"2023-07-07","portfolio":40319.77,"bh1":30187.95,"bh2":62349.68,"level":0,"dd":16.69},{"date":"2023-07-28","portfolio":42210.23,"bh1":31603.36,"bh2":68226.96,"level":0,"dd":12.78},{"date":"2023-08-18","portfolio":38969.43,"bh1":29508.92,"bh2":59404.74,"level":2,"dd":19.48},{"date":"2023-09-11","portfolio":42323.31,"bh1":31055.76,"bh2":65674.05,"level":0,"dd":12.55},{"date":"2023-10-02","portfolio":39262.93,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":18.87},{"date":"2023-10-23","portfolio":38781.42,"bh1":29290.53,"bh2":58235.02,"level":1,"dd":19.87},{"date":"2023-11-13","portfolio":41342.58,"bh1":31058.89,"bh2":65304.3,"level":0,"dd":14.58},{"date":"2023-12-05","portfolio":42439.79,"bh1":31883.17,"bh2":68764.34,"level":0,"dd":12.31},{"date":"2023-12-27","portfolio":45084.74,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":6.84},{"date":"2024-01-19","portfolio":46137.07,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":4.67},{"date":"2024-02-09","portfolio":47866.98,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":1.1},{"date":"2024-03-04","portfolio":48621.68,"bh1":36527.36,"bh2":89761.97,"level":0,"dd":0.36},{"date":"2024-03-25","portfolio":48694.02,"bh1":36581.7,"bh2":89895.88,"level":0,"dd":0.36},{"date":"2024-04-16","portfolio":47466.47,"bh1":35451.82,"bh2":84312.98,"level":0,"dd":3.2},{"date":"2024-05-07","portfolio":49412.15,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":0.0},{"date":"2024-05-29","portfolio":51211.99,"bh1":37522.29,"bh2":94181.08,"level":0,"dd":0.71},{"date":"2024-06-20","portfolio":54010.71,"bh1":39572.88,"bh2":104647.48,"level":0,"dd":0.77},{"date":"2024-07-12","portfolio":55498.4,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.62},{"date":"2024-08-02","portfolio":50701.79,"bh1":36870.36,"bh2":90261.75,"level":2,"dd":10.12},{"date":"2024-08-23","portfolio":54468.23,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":3.45},{"date":"2024-09-16","portfolio":53518.72,"bh1":38868.65,"bh2":99632.47,"level":0,"dd":5.13},{"date":"2024-10-07","portfolio":54510.98,"bh1":39589.29,"bh2":103236.36,"level":0,"dd":3.37},{"date":"2024-10-28","portfolio":56004.82,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":0.72},{"date":"2024-11-18","portfolio":56517.03,"bh1":41046.21,"bh2":110575.26,"level":0,"dd":2.75},{"date":"2024-12-10","portfolio":58832.69,"bh1":42727.99,"bh2":119742.35,"level":0,"dd":1.12},{"date":"2025-01-02","portfolio":57650.48,"bh1":41869.39,"bh2":114655.44,"level":1,"dd":5.2},{"date":"2025-01-27","portfolio":60670.98,"bh1":42188.46,"bh2":116067.27,"level":1,"dd":3.46},{"date":"2025-02-18","portfolio":64479.48,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":54467.89,"bh1":38678.65,"bh2":96971.76,"level":2,"dd":15.55},{"date":"2025-04-01","portfolio":55366.2,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":14.16},{"date":"2025-04-23","portfolio":57329.98,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":11.11},{"date":"2025-05-14","portfolio":66042.14,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":0.0},{"date":"2025-06-05","portfolio":66808.18,"bh1":43010.39,"bh2":116106.95,"level":0,"dd":0.75},{"date":"2025-06-27","portfolio":69761.96,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":71795.86,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":72887.46,"bh1":46924.16,"bh2":137833.42,"level":0,"dd":0.3},{"date":"2025-09-02","portfolio":71954.68,"bh1":46323.65,"bh2":134203.76,"level":0,"dd":2.55},{"date":"2025-09-23","portfolio":76085.77,"bh1":48983.2,"bh2":149981.69,"level":0,"dd":0.67},{"date":"2025-10-14","portfolio":76046.75,"bh1":48958.08,"bh2":149510.78,"level":0,"dd":2.2},{"date":"2025-11-04","portfolio":78735.05,"bh1":50688.78,"bh2":160006.21,"level":0,"dd":2.6},{"date":"2025-11-25","portfolio":77972.38,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":3.55},{"date":"2025-12-17","portfolio":76948.29,"bh1":49129.06,"bh2":149722.12,"level":1,"dd":4.81},{"date":"2026-01-09","portfolio":81780.77,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":0.0},{"date":"2026-02-02","portfolio":82244.01,"bh1":51216.17,"bh2":162393.46,"level":0,"dd":1.12},{"date":"2026-02-24","portfolio":81145.79,"bh1":49712.84,"bh2":152673.48,"level":0,"dd":2.44},{"date":"2026-03-17","portfolio":80844.14,"bh1":49331.1,"bh2":150095.68,"level":0,"dd":2.8},{"date":"2026-04-08","portfolio":80439.76,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":3.29},{"date":"2026-04-29","portfolio":87787.43,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.4},{"date":"2026-05-20","portfolio":94615.06,"bh1":58281.32,"bh2":207903.38,"level":0,"dd":0.93},{"date":"2026-06-11","portfolio":95124.78,"bh1":58595.3,"bh2":209122.53,"level":0,"dd":3.9},{"date":"2026-07-06","portfolio":95863.76,"bh1":59050.5,"bh2":211301.91,"level":0,"dd":3.15},{"date":"2026-07-27","portfolio":87688.91,"bh1":55715.54,"bh2":187633.38,"level":2,"dd":11.41},{"date":"2026-08-17","portfolio":94705.96,"bh1":59605.16,"bh2":214015.86,"level":0,"dd":4.32},{"date":"2026-09-08","portfolio":93752.7,"bh1":58654.71,"bh2":207028.42,"level":0,"dd":5.29},{"date":"2026-09-29","portfolio":97230.12,"bh1":60241.87,"bh2":218026.0,"level":0,"dd":1.77},{"date":"2026-10-20","portfolio":95101.17,"bh1":58574.18,"bh2":205772.62,"level":1,"dd":4.98},{"date":"2026-11-10","portfolio":90117.78,"bh1":55065.18,"bh2":180164.41,"level":1,"dd":9.96},{"date":"2026-12-02","portfolio":87060.13,"bh1":54361.8,"bh2":173581.75,"level":1,"dd":13.02},{"date":"2026-12-11","portfolio":84935.63,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":15.14}],"annual":[{"year":"2016","ladder":-0.4,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":35.5,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":-1.0,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":53.4,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":66.8,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":39.7,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-40.7,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":58.5,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":28.7,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":37.3,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":7.1,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":129.1,"bh1":98.2,"bh2":257.7,"max_dd":32.0},{"name":"COVID crash","ladder":-35.0,"bh1":-28.1,"bh2":-51.6,"max_dd":37.8},{"name":"Recovery 2020","ladder":130.5,"bh1":83.6,"bh2":216.3,"max_dd":25.8},{"name":"2021 bull","ladder":38.8,"bh1":28.4,"bh2":60.4,"max_dd":13.5},{"name":"2022 bear","ladder":-41.9,"bh1":-32.6,"bh2":-58.2,"max_dd":45.3},{"name":"2023 AI rally","ladder":58.5,"bh1":53.3,"bh2":127.7,"max_dd":43.1},{"name":"2024 bull","ladder":28.7,"bh1":24.5,"bh2":49.9,"max_dd":15.5},{"name":"2025-2026","ladder":47.0,"bh1":24.6,"bh2":39.1,"max_dd":27.2}]},{"name":"SMA200 filter","total_return":809.7,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":42.9,"sharpe":0.86,"volatility":31.2,"transitions":342,"level_pct":{"0":87.2,"1":6.8,"2":6.0},"final_value":90968.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10158.62,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10571.09,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":10906.11,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11055.36,"bh1":11055.36,"bh2":12205.61,"level":0,"dd":0.0},{"date":"2017-04-03","portfolio":11111.34,"bh1":11111.34,"bh2":12324.49,"level":0,"dd":0.13},{"date":"2017-04-25","portfolio":11347.0,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":11721.94,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12038.83,"bh1":12038.83,"bh2":14443.08,"level":0,"dd":0.03},{"date":"2017-06-28","portfolio":11751.32,"bh1":11751.32,"bh2":13736.02,"level":0,"dd":2.49},{"date":"2017-07-20","portfolio":12097.46,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":11831.86,"bh1":11831.86,"bh2":13901.26,"level":0,"dd":2.66},{"date":"2017-08-31","portfolio":12263.42,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":12103.56,"bh1":12103.56,"bh2":14523.69,"level":0,"dd":1.44},{"date":"2017-10-13","portfolio":12438.49,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":12849.58,"bh1":12849.58,"bh2":16346.32,"level":0,"dd":0.0},{"date":"2017-11-27","portfolio":13092.05,"bh1":13092.05,"bh2":16962.29,"level":0,"dd":0.05},{"date":"2017-12-18","portfolio":13295.04,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":13589.29,"bh1":13589.29,"bh2":18248.84,"level":0,"dd":0.23},{"date":"2018-02-01","portfolio":14071.1,"bh1":14071.1,"bh2":19548.91,"level":0,"dd":1.74},{"date":"2018-02-23","portfolio":14086.17,"bh1":14086.17,"bh2":19461.87,"level":0,"dd":1.64},{"date":"2018-03-16","portfolio":14322.34,"bh1":14322.34,"bh2":20089.91,"level":0,"dd":1.76},{"date":"2018-04-09","portfolio":13206.98,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":9.41},{"date":"2018-04-30","portfolio":13473.35,"bh1":13473.35,"bh2":17614.57,"level":0,"dd":7.59},{"date":"2018-05-21","portfolio":14095.37,"bh1":14095.37,"bh2":19258.39,"level":0,"dd":3.32},{"date":"2018-06-12","portfolio":14714.65,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":0.02},{"date":"2018-07-03","portfolio":14291.15,"bh1":14291.15,"bh2":19760.17,"level":0,"dd":3.84},{"date":"2018-07-25","portfolio":15294.17,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":0.0},{"date":"2018-08-15","portfolio":14991.16,"bh1":14991.16,"bh2":21694.3,"level":0,"dd":1.98},{"date":"2018-09-06","portfolio":15204.24,"bh1":15204.24,"bh2":22301.21,"level":0,"dd":2.65},{"date":"2018-09-27","portfolio":15537.65,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.51},{"date":"2018-10-18","portfolio":14673.28,"bh1":14477.36,"bh2":20102.14,"level":0,"dd":6.05},{"date":"2018-11-08","portfolio":15611.68,"bh1":14581.76,"bh2":20254.07,"level":0,"dd":0.64},{"date":"2018-11-30","portfolio":14785.14,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":5.9},{"date":"2018-12-24","portfolio":11497.05,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":26.83},{"date":"2019-01-16","portfolio":14342.2,"bh1":13562.3,"bh2":17189.87,"level":2,"dd":8.72},{"date":"2019-02-07","portfolio":15459.7,"bh1":14050.99,"bh2":18409.04,"level":2,"dd":2.31},{"date":"2019-03-01","portfolio":16345.34,"bh1":14562.9,"bh2":19767.43,"level":0,"dd":0.0},{"date":"2019-03-22","portfolio":17107.38,"bh1":14908.47,"bh2":20684.69,"level":0,"dd":2.2},{"date":"2019-04-12","portfolio":17800.73,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":0.0},{"date":"2019-05-06","portfolio":18191.19,"bh1":15852.96,"bh2":23364.27,"level":0,"dd":0.61},{"date":"2019-05-28","portfolio":16995.76,"bh1":14811.19,"bh2":20334.9,"level":0,"dd":7.14},{"date":"2019-06-18","portfolio":18195.53,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":0.59},{"date":"2019-07-10","portfolio":18792.48,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":0.0},{"date":"2019-07-31","portfolio":18646.66,"bh1":15938.39,"bh2":23450.49,"level":0,"dd":2.15},{"date":"2019-08-21","portfolio":18402.36,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":3.43},{"date":"2019-09-12","portfolio":18847.77,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":1.09},{"date":"2019-10-03","portfolio":18146.13,"bh1":15510.55,"bh2":22030.23,"level":0,"dd":4.78},{"date":"2019-10-24","portfolio":18924.89,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":0.69},{"date":"2019-11-14","portfolio":19637.09,"bh1":16784.96,"bh2":25756.05,"level":0,"dd":0.08},{"date":"2019-12-06","portfolio":19981.56,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":0.51},{"date":"2019-12-30","portfolio":20680.64,"bh1":17676.95,"bh2":28537.47,"level":0,"dd":0.74},{"date":"2020-01-22","portfolio":21813.07,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":22822.34,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":20609.17,"bh1":17615.86,"bh2":27925.27,"level":0,"dd":10.73},{"date":"2020-03-26","portfolio":21262.33,"bh1":15973.7,"bh2":21600.64,"level":1,"dd":7.9},{"date":"2020-04-17","portfolio":25448.68,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":0.0},{"date":"2020-05-08","portfolio":26575.18,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":0.0},{"date":"2020-06-01","portfolio":27657.56,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":0.0},{"date":"2020-06-22","portfolio":29150.7,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":30755.52,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.37},{"date":"2020-08-04","portfolio":31932.23,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":33754.44,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":32420.23,"bh1":22825.91,"bh2":42342.27,"level":0,"dd":9.31},{"date":"2020-10-07","portfolio":33041.23,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":7.57},{"date":"2020-10-28","portfolio":32058.13,"bh1":22570.98,"bh2":41054.2,"level":0,"dd":10.32},{"date":"2020-11-18","portfolio":34231.82,"bh1":24101.39,"bh2":46567.02,"level":0,"dd":4.24},{"date":"2020-12-10","portfolio":35689.79,"bh1":25127.9,"bh2":50557.49,"level":0,"dd":1.87},{"date":"2021-01-04","portfolio":36484.34,"bh1":25687.31,"bh2":52800.5,"level":0,"dd":1.41},{"date":"2021-01-26","portfolio":38751.6,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":39374.33,"bh1":27722.05,"bh2":61209.67,"level":0,"dd":0.75},{"date":"2021-03-10","portfolio":36649.89,"bh1":25803.86,"bh2":52664.5,"level":0,"dd":7.62},{"date":"2021-03-31","portfolio":37615.78,"bh1":26483.91,"bh2":55320.44,"level":0,"dd":5.18},{"date":"2021-04-22","portfolio":39502.91,"bh1":27812.58,"bh2":60908.02,"level":0,"dd":2.0},{"date":"2021-05-13","portfolio":37627.09,"bh1":26491.88,"bh2":55138.31,"level":0,"dd":6.65},{"date":"2021-06-04","portfolio":39535.93,"bh1":27835.82,"bh2":60773.81,"level":0,"dd":1.91},{"date":"2021-06-25","portfolio":41161.4,"bh1":28980.26,"bh2":65831.81,"level":0,"dd":0.12},{"date":"2021-07-19","portfolio":41767.61,"bh1":29407.07,"bh2":67745.19,"level":0,"dd":2.32},{"date":"2021-08-09","portfolio":43415.65,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.26},{"date":"2021-08-30","portfolio":44765.26,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":43096.47,"bh1":30342.67,"bh2":71960.3,"level":0,"dd":4.19},{"date":"2021-10-12","portfolio":42028.46,"bh1":29590.73,"bh2":68301.42,"level":0,"dd":6.56},{"date":"2021-11-02","portfolio":45775.52,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":46759.05,"bh1":32921.37,"bh2":84374.31,"level":0,"dd":1.61},{"date":"2021-12-15","portfolio":46700.13,"bh1":32879.88,"bh2":83840.94,"level":0,"dd":1.74},{"date":"2022-01-06","portfolio":45159.48,"bh1":31795.17,"bh2":78155.35,"level":0,"dd":4.98},{"date":"2022-01-28","portfolio":41212.64,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":13.28},{"date":"2022-02-18","portfolio":39871.92,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":16.11},{"date":"2022-03-14","portfolio":35226.6,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":25.88},{"date":"2022-04-04","portfolio":44613.18,"bh1":30554.56,"bh2":70529.63,"level":1,"dd":6.13},{"date":"2022-04-26","portfolio":34903.04,"bh1":26234.3,"bh2":51666.14,"level":2,"dd":26.56},{"date":"2022-05-17","portfolio":34578.76,"bh1":25322.31,"bh2":47538.24,"level":1,"dd":27.24},{"date":"2022-06-08","portfolio":35239.82,"bh1":25439.34,"bh2":47644.55,"level":1,"dd":25.85},{"date":"2022-06-30","portfolio":29185.51,"bh1":23172.73,"bh2":39138.38,"level":2,"dd":38.59},{"date":"2022-07-22","portfolio":32564.24,"bh1":24963.21,"bh2":45264.31,"level":1,"dd":31.48},{"date":"2022-08-12","portfolio":38512.46,"bh1":27305.97,"bh2":53911.97,"level":1,"dd":18.97},{"date":"2022-09-02","portfolio":32555.16,"bh1":24390.73,"bh2":42845.67,"level":2,"dd":31.5},{"date":"2022-09-26","portfolio":29237.47,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":38.48},{"date":"2022-10-17","portfolio":28948.18,"bh1":22249.18,"bh2":35185.99,"level":1,"dd":39.09},{"date":"2022-11-07","portfolio":28692.19,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":39.63},{"date":"2022-11-29","portfolio":31248.44,"bh1":23167.72,"bh2":37695.1,"level":2,"dd":34.25},{"date":"2022-12-20","portfolio":29725.92,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":37.45},{"date":"2023-01-12","portfolio":31576.33,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":33.56},{"date":"2023-02-03","portfolio":36862.23,"bh1":25268.92,"bh2":44280.93,"level":0,"dd":22.44},{"date":"2023-02-27","portfolio":35382.27,"bh1":24254.41,"bh2":40685.97,"level":0,"dd":25.55},{"date":"2023-03-20","portfolio":36959.12,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":22.23},{"date":"2023-04-11","portfolio":38143.34,"bh1":26051.38,"bh2":46750.36,"level":0,"dd":19.74},{"date":"2023-05-02","portfolio":38565.2,"bh1":26339.5,"bh2":47706.63,"level":0,"dd":18.85},{"date":"2023-05-23","portfolio":40246.12,"bh1":27487.55,"bh2":51885.3,"level":0,"dd":15.32},{"date":"2023-06-14","portfolio":44166.79,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":7.07},{"date":"2023-07-07","portfolio":44199.94,"bh1":30187.95,"bh2":62349.68,"level":0,"dd":7.0},{"date":"2023-07-28","portfolio":46272.32,"bh1":31603.36,"bh2":68226.96,"level":0,"dd":2.64},{"date":"2023-08-18","portfolio":43205.73,"bh1":29508.92,"bh2":59404.74,"level":0,"dd":9.09},{"date":"2023-09-11","portfolio":45470.55,"bh1":31055.76,"bh2":65674.05,"level":0,"dd":4.32},{"date":"2023-10-02","portfolio":43567.79,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":8.33},{"date":"2023-10-23","portfolio":42885.97,"bh1":29290.53,"bh2":58235.02,"level":0,"dd":9.76},{"date":"2023-11-13","portfolio":45475.13,"bh1":31058.89,"bh2":65304.3,"level":0,"dd":4.32},{"date":"2023-12-05","portfolio":46682.01,"bh1":31883.17,"bh2":68764.34,"level":0,"dd":1.78},{"date":"2023-12-27","portfolio":49591.35,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":0.0},{"date":"2024-01-19","portfolio":50748.87,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":0.0},{"date":"2024-02-09","portfolio":52651.7,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":0.0},{"date":"2024-03-04","portfolio":53481.84,"bh1":36527.36,"bh2":89761.97,"level":0,"dd":0.36},{"date":"2024-03-25","portfolio":53561.4,"bh1":36581.7,"bh2":89895.88,"level":0,"dd":0.36},{"date":"2024-04-16","portfolio":51907.07,"bh1":35451.82,"bh2":84312.98,"level":0,"dd":3.44},{"date":"2024-05-07","portfolio":53007.76,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":1.39},{"date":"2024-05-29","portfolio":54938.58,"bh1":37522.29,"bh2":94181.08,"level":0,"dd":0.71},{"date":"2024-06-20","portfolio":57940.96,"bh1":39572.88,"bh2":104647.48,"level":0,"dd":0.77},{"date":"2024-07-12","portfolio":59536.9,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.62},{"date":"2024-08-02","portfolio":53984.04,"bh1":36870.36,"bh2":90261.75,"level":0,"dd":10.8},{"date":"2024-08-23","portfolio":57733.11,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":4.6},{"date":"2024-09-16","portfolio":56909.86,"bh1":38868.65,"bh2":99632.47,"level":0,"dd":5.96},{"date":"2024-10-07","portfolio":57964.99,"bh1":39589.29,"bh2":103236.36,"level":0,"dd":4.22},{"date":"2024-10-28","portfolio":59553.49,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":1.59},{"date":"2024-11-18","portfolio":60098.15,"bh1":41046.21,"bh2":110575.26,"level":0,"dd":2.75},{"date":"2024-12-10","portfolio":62560.54,"bh1":42727.99,"bh2":119742.35,"level":0,"dd":1.12},{"date":"2025-01-02","portfolio":61303.42,"bh1":41869.39,"bh2":114655.44,"level":0,"dd":5.2},{"date":"2025-01-27","portfolio":61770.58,"bh1":42188.46,"bh2":116067.27,"level":0,"dd":4.48},{"date":"2025-02-18","portfolio":64781.45,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":56769.61,"bh1":38678.65,"bh2":96971.76,"level":2,"dd":12.39},{"date":"2025-04-01","portfolio":57705.88,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":10.95},{"date":"2025-04-23","portfolio":59752.65,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":7.79},{"date":"2025-05-14","portfolio":70480.17,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":0.0},{"date":"2025-06-05","portfolio":71297.69,"bh1":43010.39,"bh2":116106.95,"level":0,"dd":0.75},{"date":"2025-06-27","portfolio":74449.96,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":76620.53,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":77785.5,"bh1":46924.16,"bh2":137833.42,"level":0,"dd":0.3},{"date":"2025-09-02","portfolio":76790.03,"bh1":46323.65,"bh2":134203.76,"level":0,"dd":2.55},{"date":"2025-09-23","portfolio":81198.73,"bh1":48983.2,"bh2":149981.69,"level":0,"dd":0.67},{"date":"2025-10-14","portfolio":81157.09,"bh1":48958.08,"bh2":149510.78,"level":0,"dd":2.2},{"date":"2025-11-04","portfolio":84026.04,"bh1":50688.78,"bh2":160006.21,"level":0,"dd":2.6},{"date":"2025-11-25","portfolio":82605.52,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":4.25},{"date":"2025-12-17","portfolio":81440.52,"bh1":49129.06,"bh2":149722.12,"level":0,"dd":5.6},{"date":"2026-01-09","portfolio":84984.62,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":1.49},{"date":"2026-02-02","portfolio":84900.29,"bh1":51216.17,"bh2":162393.46,"level":0,"dd":1.59},{"date":"2026-02-24","portfolio":82408.25,"bh1":49712.84,"bh2":152673.48,"level":0,"dd":4.48},{"date":"2026-03-17","portfolio":81775.45,"bh1":49331.1,"bh2":150095.68,"level":0,"dd":5.21},{"date":"2026-04-08","portfolio":84538.48,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":2.01},{"date":"2026-04-29","portfolio":92260.55,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.4},{"date":"2026-05-20","portfolio":99436.07,"bh1":58281.32,"bh2":207903.38,"level":0,"dd":0.93},{"date":"2026-06-11","portfolio":99971.76,"bh1":58595.3,"bh2":209122.53,"level":0,"dd":3.9},{"date":"2026-07-06","portfolio":100748.4,"bh1":59050.5,"bh2":211301.91,"level":0,"dd":3.15},{"date":"2026-07-27","portfolio":95058.49,"bh1":55715.54,"bh2":187633.38,"level":0,"dd":8.62},{"date":"2026-08-17","portfolio":101694.72,"bh1":59605.16,"bh2":214015.86,"level":0,"dd":2.24},{"date":"2026-09-08","portfolio":100073.11,"bh1":58654.71,"bh2":207028.42,"level":0,"dd":3.8},{"date":"2026-09-29","portfolio":102781.04,"bh1":60241.87,"bh2":218026.0,"level":0,"dd":1.28},{"date":"2026-10-20","portfolio":99935.72,"bh1":58574.18,"bh2":205772.62,"level":0,"dd":5.54},{"date":"2026-11-10","portfolio":94596.28,"bh1":55065.18,"bh2":180164.41,"level":1,"dd":10.59},{"date":"2026-12-02","portfolio":93243.49,"bh1":54361.8,"bh2":173581.75,"level":1,"dd":11.87},{"date":"2026-12-11","portfolio":90968.1,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":14.02}],"annual":[{"year":"2016","ladder":-0.4,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":31.1,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":0.9,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":57.4,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":78.6,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":26.4,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-36.8,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":67.0,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":24.5,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":35.6,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":9.2,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":131.8,"bh1":98.2,"bh2":257.7,"max_dd":26.8},{"name":"COVID crash","ladder":-27.0,"bh1":-28.1,"bh2":-51.6,"max_dd":30.1},{"name":"Recovery 2020","ladder":119.7,"bh1":83.6,"bh2":216.3,"max_dd":16.7},{"name":"2021 bull","ladder":28.4,"bh1":28.4,"bh2":60.4,"max_dd":10.9},{"name":"2022 bear","ladder":-39.2,"bh1":-32.6,"bh2":-58.2,"max_dd":42.8},{"name":"2023 AI rally","ladder":67.0,"bh1":53.3,"bh2":127.7,"max_dd":39.5},{"name":"2024 bull","ladder":24.5,"bh1":24.5,"bh2":49.9,"max_dd":13.6},{"name":"2025-2026","ladder":48.1,"bh1":24.6,"bh2":39.1,"max_dd":25.5}]},{"name":"Threshold \u00b10.5%","total_return":1330.9,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":48.0,"sharpe":0.91,"volatility":37.0,"transitions":1010,"level_pct":{"0":48.5,"1":31.2,"2":20.3},"final_value":143089.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10266.86,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10683.72,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":11048.87,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11234.95,"bh1":11055.36,"bh2":12205.61,"level":1,"dd":0.0},{"date":"2017-04-03","portfolio":11350.54,"bh1":11111.34,"bh2":12324.49,"level":0,"dd":0.13},{"date":"2017-04-25","portfolio":11591.27,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":11974.28,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12351.22,"bh1":12038.83,"bh2":14443.08,"level":0,"dd":0.03},{"date":"2017-06-28","portfolio":12344.39,"bh1":11751.32,"bh2":13736.02,"level":1,"dd":0.62},{"date":"2017-07-20","portfolio":12704.37,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":12450.38,"bh1":11831.86,"bh2":13901.26,"level":1,"dd":2.47},{"date":"2017-08-31","portfolio":13037.07,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":12864.44,"bh1":12103.56,"bh2":14523.69,"level":2,"dd":2.59},{"date":"2017-10-13","portfolio":13274.97,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":13870.53,"bh1":12849.58,"bh2":16346.32,"level":0,"dd":0.0},{"date":"2017-11-27","portfolio":14169.82,"bh1":13092.05,"bh2":16962.29,"level":0,"dd":0.05},{"date":"2017-12-18","portfolio":14598.35,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":15118.61,"bh1":13589.29,"bh2":18248.84,"level":0,"dd":0.23},{"date":"2018-02-01","portfolio":15734.44,"bh1":14071.1,"bh2":19548.91,"level":2,"dd":1.96},{"date":"2018-02-23","portfolio":14787.02,"bh1":14086.17,"bh2":19461.87,"level":0,"dd":7.87},{"date":"2018-03-16","portfolio":14922.29,"bh1":14322.34,"bh2":20089.91,"level":1,"dd":7.02},{"date":"2018-04-09","portfolio":13295.82,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":17.16},{"date":"2018-04-30","portfolio":13502.7,"bh1":13473.35,"bh2":17614.57,"level":2,"dd":15.87},{"date":"2018-05-21","portfolio":14654.36,"bh1":14095.37,"bh2":19258.39,"level":0,"dd":8.69},{"date":"2018-06-12","portfolio":15359.0,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":4.3},{"date":"2018-07-03","portfolio":14776.89,"bh1":14291.15,"bh2":19760.17,"level":1,"dd":7.93},{"date":"2018-07-25","portfolio":16212.76,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":0.0},{"date":"2018-08-15","portfolio":15849.4,"bh1":14991.16,"bh2":21694.3,"level":1,"dd":2.24},{"date":"2018-09-06","portfolio":16145.08,"bh1":15204.24,"bh2":22301.21,"level":2,"dd":3.09},{"date":"2018-09-27","portfolio":16842.71,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.0},{"date":"2018-10-18","portfolio":15195.06,"bh1":14477.36,"bh2":20102.14,"level":2,"dd":9.95},{"date":"2018-11-08","portfolio":15401.94,"bh1":14581.76,"bh2":20254.07,"level":1,"dd":8.72},{"date":"2018-11-30","portfolio":14595.71,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":13.5},{"date":"2018-12-24","portfolio":11349.74,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":32.73},{"date":"2019-01-16","portfolio":14085.99,"bh1":13562.3,"bh2":17189.87,"level":0,"dd":16.52},{"date":"2019-02-07","portfolio":15051.51,"bh1":14050.99,"bh2":18409.04,"level":1,"dd":10.8},{"date":"2019-03-01","portfolio":15721.15,"bh1":14562.9,"bh2":19767.43,"level":0,"dd":6.83},{"date":"2019-03-22","portfolio":16339.24,"bh1":14908.47,"bh2":20684.69,"level":1,"dd":3.16},{"date":"2019-04-12","portfolio":17247.62,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":0.0},{"date":"2019-05-06","portfolio":17696.64,"bh1":15852.96,"bh2":23364.27,"level":1,"dd":0.61},{"date":"2019-05-28","portfolio":15753.07,"bh1":14811.19,"bh2":20334.9,"level":2,"dd":11.53},{"date":"2019-06-18","portfolio":16382.14,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":8.0},{"date":"2019-07-10","portfolio":17157.29,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":3.64},{"date":"2019-07-31","portfolio":17204.71,"bh1":15938.39,"bh2":23450.49,"level":1,"dd":3.38},{"date":"2019-08-21","portfolio":16904.06,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":5.06},{"date":"2019-09-12","portfolio":17565.91,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":1.35},{"date":"2019-10-03","portfolio":16805.44,"bh1":15510.55,"bh2":22030.23,"level":1,"dd":5.62},{"date":"2019-10-24","portfolio":17919.68,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":0.0},{"date":"2019-11-14","portfolio":18726.71,"bh1":16784.96,"bh2":25756.05,"level":0,"dd":0.08},{"date":"2019-12-06","portfolio":19291.59,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":0.0},{"date":"2019-12-30","portfolio":19966.53,"bh1":17676.95,"bh2":28537.47,"level":1,"dd":0.74},{"date":"2020-01-22","portfolio":21320.42,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":22866.01,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":19732.86,"bh1":17615.86,"bh2":27925.27,"level":2,"dd":14.69},{"date":"2020-03-26","portfolio":17562.19,"bh1":15973.7,"bh2":21600.64,"level":1,"dd":24.07},{"date":"2020-04-17","portfolio":20977.29,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":9.3},{"date":"2020-05-08","portfolio":22763.76,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":1.58},{"date":"2020-06-01","portfolio":23954.33,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":0.0},{"date":"2020-06-22","portfolio":25593.18,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":27548.95,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.02},{"date":"2020-08-04","portfolio":29112.91,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":31566.93,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":29605.68,"bh1":22825.91,"bh2":42342.27,"level":1,"dd":11.44},{"date":"2020-10-07","portfolio":31391.27,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":6.1},{"date":"2020-10-28","portfolio":28955.25,"bh1":22570.98,"bh2":41054.2,"level":2,"dd":13.39},{"date":"2020-11-18","portfolio":32782.82,"bh1":24101.39,"bh2":46567.02,"level":1,"dd":1.94},{"date":"2020-12-10","portfolio":34618.34,"bh1":25127.9,"bh2":50557.49,"level":1,"dd":1.68},{"date":"2021-01-04","portfolio":35731.55,"bh1":25687.31,"bh2":52800.5,"level":1,"dd":1.41},{"date":"2021-01-26","portfolio":39497.16,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":40740.05,"bh1":27722.05,"bh2":61209.67,"level":0,"dd":0.75},{"date":"2021-03-10","portfolio":38807.81,"bh1":25803.86,"bh2":52664.5,"level":1,"dd":5.46},{"date":"2021-03-31","portfolio":41486.32,"bh1":26483.91,"bh2":55320.44,"level":0,"dd":0.0},{"date":"2021-04-22","portfolio":43832.56,"bh1":27812.58,"bh2":60908.02,"level":2,"dd":2.13},{"date":"2021-05-13","portfolio":41583.92,"bh1":26491.88,"bh2":55138.31,"level":1,"dd":8.35},{"date":"2021-06-04","portfolio":46094.55,"bh1":27835.82,"bh2":60773.81,"level":1,"dd":0.0},{"date":"2021-06-25","portfolio":48659.75,"bh1":28980.26,"bh2":65831.81,"level":0,"dd":0.12},{"date":"2021-07-19","portfolio":48918.68,"bh1":29407.07,"bh2":67745.19,"level":2,"dd":3.52},{"date":"2021-08-09","portfolio":52151.88,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.26},{"date":"2021-08-30","portfolio":54626.23,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":52166.91,"bh1":30342.67,"bh2":71960.3,"level":2,"dd":4.96},{"date":"2021-10-12","portfolio":51062.84,"bh1":29590.73,"bh2":68301.42,"level":1,"dd":6.97},{"date":"2021-11-02","portfolio":56118.55,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":57710.25,"bh1":32921.37,"bh2":84374.31,"level":1,"dd":1.84},{"date":"2021-12-15","portfolio":59434.97,"bh1":32879.88,"bh2":83840.94,"level":1,"dd":0.0},{"date":"2022-01-06","portfolio":56686.54,"bh1":31795.17,"bh2":78155.35,"level":2,"dd":5.98},{"date":"2022-01-28","portfolio":48503.05,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":19.56},{"date":"2022-02-18","portfolio":47481.01,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":21.25},{"date":"2022-03-14","portfolio":41949.19,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":30.43},{"date":"2022-04-04","portfolio":52222.75,"bh1":30554.56,"bh2":70529.63,"level":1,"dd":13.39},{"date":"2022-04-26","portfolio":40264.35,"bh1":26234.3,"bh2":51666.14,"level":2,"dd":33.22},{"date":"2022-05-17","portfolio":40542.37,"bh1":25322.31,"bh2":47538.24,"level":1,"dd":32.76},{"date":"2022-06-08","portfolio":41420.06,"bh1":25439.34,"bh2":47644.55,"level":1,"dd":31.3},{"date":"2022-06-30","portfolio":34109.0,"bh1":23172.73,"bh2":39138.38,"level":2,"dd":43.43},{"date":"2022-07-22","portfolio":39093.68,"bh1":24963.21,"bh2":45264.31,"level":1,"dd":35.16},{"date":"2022-08-12","portfolio":45265.13,"bh1":27305.97,"bh2":53911.97,"level":1,"dd":24.93},{"date":"2022-09-02","portfolio":37479.09,"bh1":24390.73,"bh2":42845.67,"level":2,"dd":37.84},{"date":"2022-09-26","portfolio":33659.6,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":44.17},{"date":"2022-10-17","portfolio":33671.77,"bh1":22249.18,"bh2":35185.99,"level":1,"dd":44.15},{"date":"2022-11-07","portfolio":32906.62,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":45.42},{"date":"2022-11-29","portfolio":35837.93,"bh1":23167.72,"bh2":37695.1,"level":2,"dd":40.56},{"date":"2022-12-20","portfolio":34023.42,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":43.57},{"date":"2023-01-12","portfolio":35714.45,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":40.77},{"date":"2023-02-03","portfolio":40756.31,"bh1":25268.92,"bh2":44280.93,"level":1,"dd":32.4},{"date":"2023-02-27","portfolio":38735.16,"bh1":24254.41,"bh2":40685.97,"level":1,"dd":35.76},{"date":"2023-03-20","portfolio":40769.66,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":32.38},{"date":"2023-04-11","portfolio":43309.86,"bh1":26051.38,"bh2":46750.36,"level":1,"dd":28.17},{"date":"2023-05-02","portfolio":44166.21,"bh1":26339.5,"bh2":47706.63,"level":1,"dd":26.75},{"date":"2023-05-23","portfolio":47255.31,"bh1":27487.55,"bh2":51885.3,"level":1,"dd":21.62},{"date":"2023-06-14","portfolio":54248.31,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":10.03},{"date":"2023-07-07","portfolio":54676.37,"bh1":30187.95,"bh2":62349.68,"level":1,"dd":9.32},{"date":"2023-07-28","portfolio":57899.27,"bh1":31603.36,"bh2":68226.96,"level":0,"dd":3.97},{"date":"2023-08-18","portfolio":52637.69,"bh1":29508.92,"bh2":59404.74,"level":2,"dd":12.7},{"date":"2023-09-11","portfolio":57421.39,"bh1":31055.76,"bh2":65674.05,"level":1,"dd":4.76},{"date":"2023-10-02","portfolio":53169.05,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":11.82},{"date":"2023-10-23","portfolio":52088.11,"bh1":29290.53,"bh2":58235.02,"level":2,"dd":13.61},{"date":"2023-11-13","portfolio":56062.74,"bh1":31058.89,"bh2":65304.3,"level":0,"dd":7.02},{"date":"2023-12-05","portfolio":57528.67,"bh1":31883.17,"bh2":68764.34,"level":2,"dd":4.59},{"date":"2023-12-27","portfolio":62347.73,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":0.0},{"date":"2024-01-19","portfolio":65218.51,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":0.0},{"date":"2024-02-09","portfolio":68675.08,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":0.0},{"date":"2024-03-04","portfolio":72469.6,"bh1":36527.36,"bh2":89761.97,"level":0,"dd":0.36},{"date":"2024-03-25","portfolio":73757.67,"bh1":36581.7,"bh2":89895.88,"level":0,"dd":0.36},{"date":"2024-04-16","portfolio":70986.9,"bh1":35451.82,"bh2":84312.98,"level":2,"dd":5.59},{"date":"2024-05-07","portfolio":72224.15,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":3.95},{"date":"2024-05-29","portfolio":74854.92,"bh1":37522.29,"bh2":94181.08,"level":1,"dd":0.71},{"date":"2024-06-20","portfolio":79674.26,"bh1":39572.88,"bh2":104647.48,"level":1,"dd":0.77},{"date":"2024-07-12","portfolio":83261.37,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.33},{"date":"2024-08-02","portfolio":73352.57,"bh1":36870.36,"bh2":90261.75,"level":2,"dd":13.08},{"date":"2024-08-23","portfolio":79223.92,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":6.12},{"date":"2024-09-16","portfolio":76371.83,"bh1":38868.65,"bh2":99632.47,"level":0,"dd":9.5},{"date":"2024-10-07","portfolio":77875.85,"bh1":39589.29,"bh2":103236.36,"level":2,"dd":7.72},{"date":"2024-10-28","portfolio":82128.57,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":2.68},{"date":"2024-11-18","portfolio":82355.15,"bh1":41046.21,"bh2":110575.26,"level":1,"dd":3.28},{"date":"2024-12-10","portfolio":86247.78,"bh1":42727.99,"bh2":119742.35,"level":1,"dd":1.29},{"date":"2025-01-02","portfolio":84282.04,"bh1":41869.39,"bh2":114655.44,"level":2,"dd":6.64},{"date":"2025-01-27","portfolio":87723.2,"bh1":42188.46,"bh2":116067.27,"level":2,"dd":4.91},{"date":"2025-02-18","portfolio":95149.33,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":78230.97,"bh1":38678.65,"bh2":96971.76,"level":2,"dd":17.8},{"date":"2025-04-01","portfolio":79391.22,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":16.58},{"date":"2025-04-23","portfolio":82506.63,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":13.31},{"date":"2025-05-14","portfolio":96837.92,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":0.0},{"date":"2025-06-05","portfolio":100019.99,"bh1":43010.39,"bh2":116106.95,"level":1,"dd":0.75},{"date":"2025-06-27","portfolio":105916.86,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":109795.15,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":113272.94,"bh1":46924.16,"bh2":137833.42,"level":0,"dd":0.3},{"date":"2025-09-02","portfolio":112671.32,"bh1":46323.65,"bh2":134203.76,"level":2,"dd":2.4},{"date":"2025-09-23","portfolio":120606.49,"bh1":48983.2,"bh2":149981.69,"level":1,"dd":0.67},{"date":"2025-10-14","portfolio":123440.35,"bh1":48958.08,"bh2":149510.78,"level":1,"dd":1.19},{"date":"2025-11-04","portfolio":128058.59,"bh1":50688.78,"bh2":160006.21,"level":2,"dd":3.15},{"date":"2025-11-25","portfolio":125398.3,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":5.16},{"date":"2025-12-17","portfolio":121224.44,"bh1":49129.06,"bh2":149722.12,"level":2,"dd":8.32},{"date":"2026-01-09","portfolio":130149.26,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":1.57},{"date":"2026-02-02","portfolio":131058.9,"bh1":51216.17,"bh2":162393.46,"level":1,"dd":1.05},{"date":"2026-02-24","portfolio":126358.9,"bh1":49712.84,"bh2":152673.48,"level":0,"dd":4.6},{"date":"2026-03-17","portfolio":126774.54,"bh1":49331.1,"bh2":150095.68,"level":1,"dd":4.29},{"date":"2026-04-08","portfolio":125048.44,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":5.59},{"date":"2026-04-29","portfolio":138168.43,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.1},{"date":"2026-05-20","portfolio":151327.97,"bh1":58281.32,"bh2":207903.38,"level":1,"dd":0.0},{"date":"2026-06-11","portfolio":158553.42,"bh1":58595.3,"bh2":209122.53,"level":1,"dd":1.02},{"date":"2026-07-06","portfolio":165825.16,"bh1":59050.5,"bh2":211301.91,"level":1,"dd":1.34},{"date":"2026-07-27","portfolio":151779.59,"bh1":55715.54,"bh2":187633.38,"level":2,"dd":9.81},{"date":"2026-08-17","portfolio":163620.4,"bh1":59605.16,"bh2":214015.86,"level":0,"dd":2.77},{"date":"2026-09-08","portfolio":162658.97,"bh1":58654.71,"bh2":207028.42,"level":1,"dd":3.34},{"date":"2026-09-29","portfolio":168740.2,"bh1":60241.87,"bh2":218026.0,"level":2,"dd":1.41},{"date":"2026-10-20","portfolio":160692.24,"bh1":58574.18,"bh2":205772.62,"level":1,"dd":9.31},{"date":"2026-11-10","portfolio":150504.5,"bh1":55065.18,"bh2":180164.41,"level":1,"dd":15.06},{"date":"2026-12-02","portfolio":146668.39,"bh1":54361.8,"bh2":173581.75,"level":1,"dd":17.22},{"date":"2026-12-11","portfolio":143089.3,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":19.24}],"annual":[{"year":"2016","ladder":-0.5,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":42.8,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":-8.6,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":54.1,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":81.0,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":64.0,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-43.5,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":84.8,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":36.4,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":49.6,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":13.0,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":132.5,"bh1":98.2,"bh2":257.7,"max_dd":32.7},{"name":"COVID crash","ladder":-39.8,"bh1":-28.1,"bh2":-51.6,"max_dd":42.4},{"name":"Recovery 2020","ladder":160.5,"bh1":83.6,"bh2":216.3,"max_dd":31.3},{"name":"2021 bull","ladder":62.2,"bh1":28.4,"bh2":60.4,"max_dd":12.0},{"name":"2022 bear","ladder":-44.3,"bh1":-32.6,"bh2":-58.2,"max_dd":47.6},{"name":"2023 AI rally","ladder":84.8,"bh1":53.3,"bh2":127.7,"max_dd":46.1},{"name":"2024 bull","ladder":36.4,"bh1":24.5,"bh2":49.9,"max_dd":18.3},{"name":"2025-2026","ladder":69.1,"bh1":24.6,"bh2":39.1,"max_dd":30.1}]},{"name":"2 jours cons\u00e9cutifs","total_return":1061.6,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":37.1,"sharpe":0.96,"volatility":30.6,"transitions":792,"level_pct":{"0":72.8,"1":18.5,"2":8.7},"final_value":116157.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10226.18,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10641.38,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":11016.2,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11176.72,"bh1":11055.36,"bh2":12205.61,"level":0,"dd":0.0},{"date":"2017-04-03","portfolio":11238.36,"bh1":11111.34,"bh2":12324.49,"level":1,"dd":0.13},{"date":"2017-04-25","portfolio":11557.07,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":11938.95,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12285.57,"bh1":12038.83,"bh2":14443.08,"level":0,"dd":0.0},{"date":"2017-06-28","portfolio":12292.72,"bh1":11751.32,"bh2":13736.02,"level":0,"dd":0.16},{"date":"2017-07-20","portfolio":12654.8,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":12259.61,"bh1":11831.86,"bh2":13901.26,"level":2,"dd":3.59},{"date":"2017-08-31","portfolio":13063.49,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":12906.33,"bh1":12103.56,"bh2":14523.69,"level":2,"dd":1.49},{"date":"2017-10-13","portfolio":13214.55,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":13928.86,"bh1":12849.58,"bh2":16346.32,"level":0,"dd":0.0},{"date":"2017-11-27","portfolio":14366.53,"bh1":13092.05,"bh2":16962.29,"level":0,"dd":0.05},{"date":"2017-12-18","portfolio":14593.97,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":14918.69,"bh1":13589.29,"bh2":18248.84,"level":0,"dd":0.23},{"date":"2018-02-01","portfolio":15596.19,"bh1":14071.1,"bh2":19548.91,"level":0,"dd":1.54},{"date":"2018-02-23","portfolio":15790.86,"bh1":14086.17,"bh2":19461.87,"level":0,"dd":0.31},{"date":"2018-03-16","portfolio":16099.39,"bh1":14322.34,"bh2":20089.91,"level":2,"dd":2.1},{"date":"2018-04-09","portfolio":14234.89,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":13.44},{"date":"2018-04-30","portfolio":14352.6,"bh1":13473.35,"bh2":17614.57,"level":0,"dd":12.72},{"date":"2018-05-21","portfolio":15197.12,"bh1":14095.37,"bh2":19258.39,"level":0,"dd":7.59},{"date":"2018-06-12","portfolio":15864.81,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":3.53},{"date":"2018-07-03","portfolio":15074.64,"bh1":14291.15,"bh2":19760.17,"level":0,"dd":8.33},{"date":"2018-07-25","portfolio":16214.87,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":1.4},{"date":"2018-08-15","portfolio":15919.97,"bh1":14991.16,"bh2":21694.3,"level":1,"dd":3.19},{"date":"2018-09-06","portfolio":16099.61,"bh1":15204.24,"bh2":22301.21,"level":2,"dd":3.09},{"date":"2018-09-27","portfolio":16574.06,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.23},{"date":"2018-10-18","portfolio":15522.5,"bh1":14477.36,"bh2":20102.14,"level":0,"dd":6.56},{"date":"2018-11-08","portfolio":16125.72,"bh1":14581.76,"bh2":20254.07,"level":0,"dd":2.93},{"date":"2018-11-30","portfolio":15585.48,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":6.18},{"date":"2018-12-24","portfolio":12662.04,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":23.78},{"date":"2019-01-16","portfolio":15338.92,"bh1":13562.3,"bh2":17189.87,"level":0,"dd":7.66},{"date":"2019-02-07","portfolio":16088.66,"bh1":14050.99,"bh2":18409.04,"level":1,"dd":3.15},{"date":"2019-03-01","portfolio":16809.76,"bh1":14562.9,"bh2":19767.43,"level":0,"dd":0.0},{"date":"2019-03-22","portfolio":17593.46,"bh1":14908.47,"bh2":20684.69,"level":0,"dd":2.2},{"date":"2019-04-12","portfolio":18348.83,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":0.0},{"date":"2019-05-06","portfolio":18945.18,"bh1":15852.96,"bh2":23364.27,"level":1,"dd":0.92},{"date":"2019-05-28","portfolio":17204.89,"bh1":14811.19,"bh2":20334.9,"level":2,"dd":10.02},{"date":"2019-06-18","portfolio":18193.88,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":4.85},{"date":"2019-07-10","portfolio":18794.67,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":1.71},{"date":"2019-07-31","portfolio":18528.43,"bh1":15938.39,"bh2":23450.49,"level":2,"dd":3.1},{"date":"2019-08-21","portfolio":17878.43,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":6.5},{"date":"2019-09-12","portfolio":18762.52,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":1.88},{"date":"2019-10-03","portfolio":18167.74,"bh1":15510.55,"bh2":22030.23,"level":1,"dd":4.99},{"date":"2019-10-24","portfolio":19176.95,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":0.0},{"date":"2019-11-14","portfolio":19898.63,"bh1":16784.96,"bh2":25756.05,"level":0,"dd":0.08},{"date":"2019-12-06","portfolio":20295.3,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":0.31},{"date":"2019-12-30","portfolio":21060.57,"bh1":17676.95,"bh2":28537.47,"level":1,"dd":0.74},{"date":"2020-01-22","portfolio":22234.57,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":23439.17,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":19737.98,"bh1":17615.86,"bh2":27925.27,"level":0,"dd":16.75},{"date":"2020-03-26","portfolio":18115.76,"bh1":15973.7,"bh2":21600.64,"level":0,"dd":23.59},{"date":"2020-04-17","portfolio":20522.21,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":13.44},{"date":"2020-05-08","portfolio":21864.45,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":7.78},{"date":"2020-06-01","portfolio":22882.54,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":3.49},{"date":"2020-06-22","portfolio":24117.89,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":25445.65,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.37},{"date":"2020-08-04","portfolio":26650.62,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":28615.84,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":27836.96,"bh1":22825.91,"bh2":42342.27,"level":0,"dd":8.15},{"date":"2020-10-07","portfolio":28511.23,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":5.92},{"date":"2020-10-28","portfolio":26958.44,"bh1":22570.98,"bh2":41054.2,"level":0,"dd":11.04},{"date":"2020-11-18","portfolio":29101.11,"bh1":24101.39,"bh2":46567.02,"level":1,"dd":3.97},{"date":"2020-12-10","portfolio":30458.16,"bh1":25127.9,"bh2":50557.49,"level":0,"dd":1.87},{"date":"2021-01-04","portfolio":31178.27,"bh1":25687.31,"bh2":52800.5,"level":0,"dd":1.41},{"date":"2021-01-26","portfolio":33465.38,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":34095.96,"bh1":27722.05,"bh2":61209.67,"level":1,"dd":0.75},{"date":"2021-03-10","portfolio":30671.1,"bh1":25803.86,"bh2":52664.5,"level":0,"dd":10.72},{"date":"2021-03-31","portfolio":32310.14,"bh1":26483.91,"bh2":55320.44,"level":1,"dd":5.95},{"date":"2021-04-22","portfolio":34360.27,"bh1":27812.58,"bh2":60908.02,"level":0,"dd":1.58},{"date":"2021-05-13","portfolio":32561.68,"bh1":26491.88,"bh2":55138.31,"level":1,"dd":7.02},{"date":"2021-06-04","portfolio":34602.48,"bh1":27835.82,"bh2":60773.81,"level":0,"dd":1.19},{"date":"2021-06-25","portfolio":36250.76,"bh1":28980.26,"bh2":65831.81,"level":0,"dd":0.12},{"date":"2021-07-19","portfolio":36632.48,"bh1":29407.07,"bh2":67745.19,"level":2,"dd":2.72},{"date":"2021-08-09","portfolio":38662.02,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.26},{"date":"2021-08-30","portfolio":40030.98,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":38572.6,"bh1":30342.67,"bh2":71960.3,"level":0,"dd":4.1},{"date":"2021-10-12","portfolio":37454.9,"bh1":29590.73,"bh2":68301.42,"level":2,"dd":6.88},{"date":"2021-11-02","portfolio":41489.35,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":42399.63,"bh1":32921.37,"bh2":84374.31,"level":1,"dd":1.61},{"date":"2021-12-15","portfolio":43039.55,"bh1":32879.88,"bh2":83840.94,"level":0,"dd":0.13},{"date":"2022-01-06","portfolio":41637.72,"bh1":31795.17,"bh2":78155.35,"level":2,"dd":6.87},{"date":"2022-01-28","portfolio":37119.57,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":16.97},{"date":"2022-02-18","portfolio":36396.41,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":18.59},{"date":"2022-03-14","portfolio":33124.06,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":25.91},{"date":"2022-04-04","portfolio":41090.36,"bh1":30554.56,"bh2":70529.63,"level":1,"dd":8.09},{"date":"2022-04-26","portfolio":33350.29,"bh1":26234.3,"bh2":51666.14,"level":1,"dd":25.41},{"date":"2022-05-17","portfolio":33301.82,"bh1":25322.31,"bh2":47538.24,"level":0,"dd":25.51},{"date":"2022-06-08","portfolio":34262.35,"bh1":25439.34,"bh2":47644.55,"level":0,"dd":23.37},{"date":"2022-06-30","portfolio":29565.77,"bh1":23172.73,"bh2":39138.38,"level":0,"dd":33.87},{"date":"2022-07-22","portfolio":32214.22,"bh1":24963.21,"bh2":45264.31,"level":0,"dd":27.95},{"date":"2022-08-12","portfolio":37993.75,"bh1":27305.97,"bh2":53911.97,"level":0,"dd":15.02},{"date":"2022-09-02","portfolio":33733.95,"bh1":24390.73,"bh2":42845.67,"level":1,"dd":24.55},{"date":"2022-09-26","portfolio":31174.97,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":30.27},{"date":"2022-10-17","portfolio":30592.53,"bh1":22249.18,"bh2":35185.99,"level":0,"dd":31.57},{"date":"2022-11-07","portfolio":30667.36,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":31.41},{"date":"2022-11-29","portfolio":32026.79,"bh1":23167.72,"bh2":37695.1,"level":2,"dd":28.37},{"date":"2022-12-20","portfolio":31403.16,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":29.76},{"date":"2023-01-12","portfolio":33058.05,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":26.06},{"date":"2023-02-03","portfolio":37099.61,"bh1":25268.92,"bh2":44280.93,"level":0,"dd":17.02},{"date":"2023-02-27","portfolio":36289.78,"bh1":24254.41,"bh2":40685.97,"level":0,"dd":18.83},{"date":"2023-03-20","portfolio":38062.42,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":14.87},{"date":"2023-04-11","portfolio":39559.41,"bh1":26051.38,"bh2":46750.36,"level":2,"dd":11.52},{"date":"2023-05-02","portfolio":40521.74,"bh1":26339.5,"bh2":47706.63,"level":1,"dd":9.37},{"date":"2023-05-23","portfolio":42924.91,"bh1":27487.55,"bh2":51885.3,"level":0,"dd":3.99},{"date":"2023-06-14","portfolio":47957.73,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":0.0},{"date":"2023-07-07","portfolio":48419.93,"bh1":30187.95,"bh2":62349.68,"level":2,"dd":1.26},{"date":"2023-07-28","portfolio":51460.82,"bh1":31603.36,"bh2":68226.96,"level":0,"dd":0.0},{"date":"2023-08-18","portfolio":47584.51,"bh1":29508.92,"bh2":59404.74,"level":2,"dd":7.58},{"date":"2023-09-11","portfolio":51265.36,"bh1":31055.76,"bh2":65674.05,"level":0,"dd":0.43},{"date":"2023-10-02","portfolio":47564.17,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":7.62},{"date":"2023-10-23","portfolio":46286.72,"bh1":29290.53,"bh2":58235.02,"level":1,"dd":10.1},{"date":"2023-11-13","portfolio":49434.88,"bh1":31058.89,"bh2":65304.3,"level":0,"dd":3.99},{"date":"2023-12-05","portfolio":50884.9,"bh1":31883.17,"bh2":68764.34,"level":0,"dd":1.17},{"date":"2023-12-27","portfolio":54056.17,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":0.0},{"date":"2024-01-19","portfolio":54964.7,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":0.0},{"date":"2024-02-09","portfolio":57648.88,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":0.0},{"date":"2024-03-04","portfolio":60556.75,"bh1":36527.36,"bh2":89761.97,"level":0,"dd":0.36},{"date":"2024-03-25","portfolio":61467.25,"bh1":36581.7,"bh2":89895.88,"level":0,"dd":0.36},{"date":"2024-04-16","portfolio":59671.9,"bh1":35451.82,"bh2":84312.98,"level":0,"dd":3.27},{"date":"2024-05-07","portfolio":61726.26,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":0.0},{"date":"2024-05-29","portfolio":64496.08,"bh1":37522.29,"bh2":94181.08,"level":0,"dd":0.71},{"date":"2024-06-20","portfolio":68549.14,"bh1":39572.88,"bh2":104647.48,"level":0,"dd":0.77},{"date":"2024-07-12","portfolio":70837.5,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.62},{"date":"2024-08-02","portfolio":63551.67,"bh1":36870.36,"bh2":90261.75,"level":1,"dd":11.74},{"date":"2024-08-23","portfolio":68179.49,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":5.31},{"date":"2024-09-16","portfolio":67633.83,"bh1":38868.65,"bh2":99632.47,"level":0,"dd":6.07},{"date":"2024-10-07","portfolio":68887.79,"bh1":39589.29,"bh2":103236.36,"level":0,"dd":4.33},{"date":"2024-10-28","portfolio":70775.62,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":1.71},{"date":"2024-11-18","portfolio":69876.84,"bh1":41046.21,"bh2":110575.26,"level":1,"dd":5.21},{"date":"2024-12-10","portfolio":72987.98,"bh1":42727.99,"bh2":119742.35,"level":1,"dd":1.12},{"date":"2025-01-02","portfolio":71647.69,"bh1":41869.39,"bh2":114655.44,"level":2,"dd":5.86},{"date":"2025-01-27","portfolio":75750.16,"bh1":42188.46,"bh2":116067.27,"level":1,"dd":3.46},{"date":"2025-02-18","portfolio":80505.21,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":69211.59,"bh1":38678.65,"bh2":96971.76,"level":1,"dd":14.05},{"date":"2025-04-01","portfolio":69349.29,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":13.88},{"date":"2025-04-23","portfolio":68590.02,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":14.82},{"date":"2025-05-14","portfolio":78403.99,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":2.64},{"date":"2025-06-05","portfolio":79387.02,"bh1":43010.39,"bh2":116106.95,"level":0,"dd":1.42},{"date":"2025-06-27","portfolio":84103.7,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":86711.61,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":88826.93,"bh1":46924.16,"bh2":137833.42,"level":0,"dd":0.3},{"date":"2025-09-02","portfolio":86892.43,"bh1":46323.65,"bh2":134203.76,"level":1,"dd":3.44},{"date":"2025-09-23","portfolio":92650.81,"bh1":48983.2,"bh2":149981.69,"level":0,"dd":0.67},{"date":"2025-10-14","portfolio":93958.45,"bh1":48958.08,"bh2":149510.78,"level":0,"dd":1.19},{"date":"2025-11-04","portfolio":97684.85,"bh1":50688.78,"bh2":160006.21,"level":0,"dd":2.6},{"date":"2025-11-25","portfolio":94881.04,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":5.4},{"date":"2025-12-17","portfolio":92606.4,"bh1":49129.06,"bh2":149722.12,"level":1,"dd":7.67},{"date":"2026-01-09","portfolio":97391.43,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":2.9},{"date":"2026-02-02","portfolio":98452.13,"bh1":51216.17,"bh2":162393.46,"level":0,"dd":1.84},{"date":"2026-02-24","portfolio":97193.96,"bh1":49712.84,"bh2":152673.48,"level":0,"dd":3.09},{"date":"2026-03-17","portfolio":98166.22,"bh1":49331.1,"bh2":150095.68,"level":0,"dd":2.12},{"date":"2026-04-08","portfolio":102092.42,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":0.0},{"date":"2026-04-29","portfolio":112334.0,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.4},{"date":"2026-05-20","portfolio":122659.82,"bh1":58281.32,"bh2":207903.38,"level":1,"dd":0.0},{"date":"2026-06-11","portfolio":124149.28,"bh1":58595.3,"bh2":209122.53,"level":1,"dd":3.35},{"date":"2026-07-06","portfolio":129310.79,"bh1":59050.5,"bh2":211301.91,"level":0,"dd":1.15},{"date":"2026-07-27","portfolio":121235.29,"bh1":55715.54,"bh2":187633.38,"level":2,"dd":7.33},{"date":"2026-08-17","portfolio":131410.96,"bh1":59605.16,"bh2":214015.86,"level":1,"dd":0.3},{"date":"2026-09-08","portfolio":127208.94,"bh1":58654.71,"bh2":207028.42,"level":0,"dd":3.49},{"date":"2026-09-29","portfolio":131550.66,"bh1":60241.87,"bh2":218026.0,"level":0,"dd":1.06},{"date":"2026-10-20","portfolio":124922.5,"bh1":58574.18,"bh2":205772.62,"level":1,"dd":7.75},{"date":"2026-11-10","portfolio":119167.23,"bh1":55065.18,"bh2":180164.41,"level":0,"dd":12.0},{"date":"2026-12-02","portfolio":120264.09,"bh1":54361.8,"bh2":173581.75,"level":0,"dd":11.19},{"date":"2026-12-11","portfolio":116157.42,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":14.22}],"annual":[{"year":"2016","ladder":-0.9,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":44.6,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":0.8,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":46.3,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":49.7,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":38.3,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-28.0,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":70.9,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":33.7,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":31.4,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":22.9,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":139.3,"bh1":98.2,"bh2":257.7,"max_dd":23.8},{"name":"COVID crash","ladder":-34.5,"bh1":-28.1,"bh2":-51.6,"max_dd":37.1},{"name":"Recovery 2020","ladder":103.6,"bh1":83.6,"bh2":216.3,"max_dd":27.4},{"name":"2021 bull","ladder":36.3,"bh1":28.4,"bh2":60.4,"max_dd":15.5},{"name":"2022 bear","ladder":-30.2,"bh1":-32.6,"bh2":-58.2,"max_dd":36.0},{"name":"2023 AI rally","ladder":70.9,"bh1":53.3,"bh2":127.7,"max_dd":30.7},{"name":"2024 bull","ladder":33.7,"bh1":24.5,"bh2":49.9,"max_dd":15.7},{"name":"2025-2026","ladder":61.5,"bh1":24.6,"bh2":39.1,"max_dd":25.2}]},{"name":"Hybride (SMA50+seuil)","total_return":761.2,"bh1_return":422.8,"bh2_return":1501.6,"max_drawdown":43.6,"sharpe":0.81,"volatility":33.4,"transitions":528,"level_pct":{"0":77.8,"1":12.2,"2":10.0},"final_value":86118.0,"history":[{"date":"2016-12-13","portfolio":10125.97,"bh1":10125.97,"bh2":10251.95,"level":0,"dd":0.0},{"date":"2017-01-05","portfolio":10158.62,"bh1":10158.62,"bh2":10313.74,"level":0,"dd":0.0},{"date":"2017-01-27","portfolio":10571.09,"bh1":10571.09,"bh2":11165.15,"level":0,"dd":0.0},{"date":"2017-02-17","portfolio":10906.11,"bh1":10906.11,"bh2":11880.99,"level":0,"dd":0.0},{"date":"2017-03-13","portfolio":11055.36,"bh1":11055.36,"bh2":12205.61,"level":0,"dd":0.0},{"date":"2017-04-03","portfolio":11111.34,"bh1":11111.34,"bh2":12324.49,"level":0,"dd":0.13},{"date":"2017-04-25","portfolio":11347.0,"bh1":11347.0,"bh2":12847.59,"level":0,"dd":0.0},{"date":"2017-05-16","portfolio":11721.94,"bh1":11721.94,"bh2":13708.0,"level":0,"dd":0.0},{"date":"2017-06-07","portfolio":12038.83,"bh1":12038.83,"bh2":14443.08,"level":0,"dd":0.03},{"date":"2017-06-28","portfolio":11834.76,"bh1":11751.32,"bh2":13736.02,"level":0,"dd":1.8},{"date":"2017-07-20","portfolio":12352.5,"bh1":12097.46,"bh2":14541.86,"level":0,"dd":0.0},{"date":"2017-08-10","portfolio":12081.31,"bh1":11831.86,"bh2":13901.26,"level":1,"dd":2.66},{"date":"2017-08-31","portfolio":12650.6,"bh1":12263.42,"bh2":14916.18,"level":0,"dd":0.0},{"date":"2017-09-22","portfolio":12485.7,"bh1":12103.56,"bh2":14523.69,"level":0,"dd":1.44},{"date":"2017-10-13","portfolio":12904.99,"bh1":12438.49,"bh2":15332.75,"level":0,"dd":0.0},{"date":"2017-11-03","portfolio":13331.5,"bh1":12849.58,"bh2":16346.32,"level":0,"dd":0.0},{"date":"2017-11-27","portfolio":13583.06,"bh1":13092.05,"bh2":16962.29,"level":0,"dd":0.05},{"date":"2017-12-18","portfolio":13793.67,"bh1":13295.04,"bh2":17477.93,"level":0,"dd":0.0},{"date":"2018-01-10","portfolio":14098.95,"bh1":13589.29,"bh2":18248.84,"level":0,"dd":0.23},{"date":"2018-02-01","portfolio":14598.83,"bh1":14071.1,"bh2":19548.91,"level":0,"dd":1.74},{"date":"2018-02-23","portfolio":14850.73,"bh1":14086.17,"bh2":19461.87,"level":0,"dd":0.05},{"date":"2018-03-16","portfolio":15099.71,"bh1":14322.34,"bh2":20089.91,"level":0,"dd":1.76},{"date":"2018-04-09","portfolio":14177.71,"bh1":13206.98,"bh2":16966.84,"level":0,"dd":7.76},{"date":"2018-04-30","portfolio":14694.5,"bh1":13473.35,"bh2":17614.57,"level":2,"dd":4.4},{"date":"2018-05-21","portfolio":15851.54,"bh1":14095.37,"bh2":19258.39,"level":0,"dd":0.8},{"date":"2018-06-12","portfolio":16547.98,"bh1":14714.65,"bh2":20975.08,"level":0,"dd":0.02},{"date":"2018-07-03","portfolio":16071.71,"bh1":14291.15,"bh2":19760.17,"level":0,"dd":3.84},{"date":"2018-07-25","portfolio":17199.7,"bh1":15294.17,"bh2":22607.13,"level":0,"dd":0.0},{"date":"2018-08-15","portfolio":16858.94,"bh1":14991.16,"bh2":21694.3,"level":0,"dd":1.98},{"date":"2018-09-06","portfolio":17098.57,"bh1":15204.24,"bh2":22301.21,"level":0,"dd":2.65},{"date":"2018-09-27","portfolio":17473.52,"bh1":15537.65,"bh2":23273.29,"level":0,"dd":0.51},{"date":"2018-10-18","portfolio":16295.31,"bh1":14477.36,"bh2":20102.14,"level":2,"dd":7.22},{"date":"2018-11-08","portfolio":16111.22,"bh1":14581.76,"bh2":20254.07,"level":1,"dd":8.27},{"date":"2018-11-30","portfolio":14829.99,"bh1":14153.79,"bh2":18991.94,"level":0,"dd":15.56},{"date":"2018-12-24","portfolio":11531.92,"bh1":11989.74,"bh2":13530.85,"level":2,"dd":34.34},{"date":"2019-01-16","portfolio":14325.88,"bh1":13562.3,"bh2":17189.87,"level":1,"dd":18.43},{"date":"2019-02-07","portfolio":14900.06,"bh1":14050.99,"bh2":18409.04,"level":0,"dd":15.16},{"date":"2019-03-01","portfolio":15442.89,"bh1":14562.9,"bh2":19767.43,"level":0,"dd":12.07},{"date":"2019-03-22","portfolio":15809.34,"bh1":14908.47,"bh2":20684.69,"level":0,"dd":9.99},{"date":"2019-04-12","portfolio":16450.09,"bh1":15512.69,"bh2":22385.4,"level":0,"dd":6.34},{"date":"2019-05-06","portfolio":16810.91,"bh1":15852.96,"bh2":23364.27,"level":0,"dd":4.28},{"date":"2019-05-28","portfolio":15469.6,"bh1":14811.19,"bh2":20334.9,"level":2,"dd":11.92},{"date":"2019-06-18","portfolio":16268.47,"bh1":15552.78,"bh2":22365.24,"level":0,"dd":7.37},{"date":"2019-07-10","portfolio":16802.2,"bh1":16063.03,"bh2":23836.01,"level":0,"dd":4.33},{"date":"2019-07-31","portfolio":16671.83,"bh1":15938.39,"bh2":23450.49,"level":0,"dd":5.08},{"date":"2019-08-21","portfolio":17012.21,"bh1":15729.57,"bh2":22736.73,"level":0,"dd":3.14},{"date":"2019-09-12","portfolio":17530.11,"bh1":16110.29,"bh2":23796.13,"level":0,"dd":0.19},{"date":"2019-10-03","portfolio":17085.02,"bh1":15510.55,"bh2":22030.23,"level":1,"dd":2.72},{"date":"2019-10-24","portfolio":18051.81,"bh1":16176.21,"bh2":23931.36,"level":0,"dd":0.0},{"date":"2019-11-14","portfolio":18731.15,"bh1":16784.96,"bh2":25756.05,"level":0,"dd":0.08},{"date":"2019-12-06","portfolio":19059.73,"bh1":17079.4,"bh2":26651.12,"level":0,"dd":0.51},{"date":"2019-12-30","portfolio":19726.56,"bh1":17676.95,"bh2":28537.47,"level":0,"dd":0.74},{"date":"2020-01-22","portfolio":20806.74,"bh1":18644.9,"bh2":31722.99,"level":0,"dd":0.0},{"date":"2020-02-12","portfolio":21769.46,"bh1":19507.58,"bh2":34653.96,"level":0,"dd":0.0},{"date":"2020-03-05","portfolio":20604.27,"bh1":17615.86,"bh2":27925.27,"level":1,"dd":6.43},{"date":"2020-03-26","portfolio":18497.96,"bh1":15973.7,"bh2":21600.64,"level":1,"dd":16.0},{"date":"2020-04-17","portfolio":21899.01,"bh1":17917.5,"bh2":26841.48,"level":0,"dd":0.55},{"date":"2020-05-08","portfolio":22868.38,"bh1":18710.63,"bh2":29101.8,"level":0,"dd":0.0},{"date":"2020-06-01","portfolio":23799.79,"bh1":19472.69,"bh2":31458.4,"level":0,"dd":0.0},{"date":"2020-06-22","portfolio":25084.66,"bh1":20523.96,"bh2":34804.58,"level":0,"dd":0.0},{"date":"2020-07-14","portfolio":26465.63,"bh1":21653.85,"bh2":38616.47,"level":0,"dd":1.37},{"date":"2020-08-04","portfolio":27478.22,"bh1":22482.34,"bh2":41508.35,"level":0,"dd":0.0},{"date":"2020-08-25","portfolio":29046.25,"bh1":23765.28,"bh2":46292.13,"level":0,"dd":0.0},{"date":"2020-09-16","portfolio":28136.75,"bh1":22825.91,"bh2":42342.27,"level":0,"dd":8.53},{"date":"2020-10-07","portfolio":29632.32,"bh1":23263.14,"bh2":43764.65,"level":0,"dd":3.67},{"date":"2020-10-28","portfolio":28861.87,"bh1":22570.98,"bh2":41054.2,"level":1,"dd":7.43},{"date":"2020-11-18","portfolio":31382.21,"bh1":24101.39,"bh2":46567.02,"level":0,"dd":1.54},{"date":"2020-12-10","portfolio":32718.81,"bh1":25127.9,"bh2":50557.49,"level":0,"dd":1.87},{"date":"2021-01-04","portfolio":33447.22,"bh1":25687.31,"bh2":52800.5,"level":0,"dd":1.41},{"date":"2021-01-26","portfolio":35525.74,"bh1":27283.6,"bh2":59435.81,"level":0,"dd":0.0},{"date":"2021-02-17","portfolio":36096.64,"bh1":27722.05,"bh2":61209.67,"level":0,"dd":0.75},{"date":"2021-03-10","portfolio":33802.86,"bh1":25803.86,"bh2":52664.5,"level":1,"dd":7.06},{"date":"2021-03-31","portfolio":35920.67,"bh1":26483.91,"bh2":55320.44,"level":1,"dd":1.24},{"date":"2021-04-22","portfolio":38038.67,"bh1":27812.58,"bh2":60908.02,"level":0,"dd":2.0},{"date":"2021-05-13","portfolio":35999.52,"bh1":26491.88,"bh2":55138.31,"level":1,"dd":7.25},{"date":"2021-06-04","portfolio":39827.47,"bh1":27835.82,"bh2":60773.81,"level":0,"dd":0.0},{"date":"2021-06-25","portfolio":41464.92,"bh1":28980.26,"bh2":65831.81,"level":0,"dd":0.12},{"date":"2021-07-19","portfolio":42075.61,"bh1":29407.07,"bh2":67745.19,"level":0,"dd":2.32},{"date":"2021-08-09","portfolio":43735.8,"bh1":30567.4,"bh2":73150.14,"level":0,"dd":0.26},{"date":"2021-08-30","portfolio":45095.36,"bh1":31517.6,"bh2":77703.36,"level":0,"dd":0.0},{"date":"2021-09-21","portfolio":43440.69,"bh1":30342.67,"bh2":71960.3,"level":1,"dd":4.13},{"date":"2021-10-12","portfolio":41897.32,"bh1":29590.73,"bh2":68301.42,"level":2,"dd":7.54},{"date":"2021-11-02","portfolio":46410.29,"bh1":32228.9,"bh2":80943.45,"level":0,"dd":0.0},{"date":"2021-11-23","portfolio":47407.46,"bh1":32921.37,"bh2":84374.31,"level":0,"dd":1.61},{"date":"2021-12-15","portfolio":47347.72,"bh1":32879.88,"bh2":83840.94,"level":0,"dd":1.74},{"date":"2022-01-06","portfolio":46790.76,"bh1":31795.17,"bh2":78155.35,"level":1,"dd":4.87},{"date":"2022-01-28","portfolio":41917.19,"bh1":29122.26,"bh2":65277.26,"level":1,"dd":14.78},{"date":"2022-02-18","portfolio":41033.92,"bh1":28265.39,"bh2":61069.06,"level":2,"dd":16.57},{"date":"2022-03-14","portfolio":36253.22,"bh1":26328.91,"bh2":52634.52,"level":2,"dd":26.29},{"date":"2022-04-04","portfolio":44550.6,"bh1":30554.56,"bh2":70529.63,"level":0,"dd":9.42},{"date":"2022-04-26","portfolio":36406.05,"bh1":26234.3,"bh2":51666.14,"level":2,"dd":25.98},{"date":"2022-05-17","portfolio":36657.43,"bh1":25322.31,"bh2":47538.24,"level":1,"dd":25.47},{"date":"2022-06-08","portfolio":37291.78,"bh1":25439.34,"bh2":47644.55,"level":1,"dd":24.18},{"date":"2022-06-30","portfolio":30709.4,"bh1":23172.73,"bh2":39138.38,"level":2,"dd":37.56},{"date":"2022-07-22","portfolio":34264.55,"bh1":24963.21,"bh2":45264.31,"level":0,"dd":30.33},{"date":"2022-08-12","portfolio":37480.23,"bh1":27305.97,"bh2":53911.97,"level":0,"dd":23.8},{"date":"2022-09-02","portfolio":32915.8,"bh1":24390.73,"bh2":42845.67,"level":2,"dd":33.08},{"date":"2022-09-26","portfolio":29561.35,"bh1":22667.9,"bh2":36796.08,"level":2,"dd":39.9},{"date":"2022-10-17","portfolio":29572.04,"bh1":22249.18,"bh2":35185.99,"level":1,"dd":39.87},{"date":"2022-11-07","portfolio":29310.53,"bh1":22099.85,"bh2":34536.44,"level":0,"dd":40.41},{"date":"2022-11-29","portfolio":31782.41,"bh1":23167.72,"bh2":37695.1,"level":0,"dd":35.38},{"date":"2022-12-20","portfolio":29849.55,"bh1":22252.95,"bh2":34612.04,"level":2,"dd":39.31},{"date":"2023-01-12","portfolio":31586.51,"bh1":23033.98,"bh2":36963.49,"level":0,"dd":35.78},{"date":"2023-02-03","portfolio":35112.61,"bh1":25268.92,"bh2":44280.93,"level":0,"dd":28.61},{"date":"2023-02-27","portfolio":33702.89,"bh1":24254.41,"bh2":40685.97,"level":0,"dd":31.48},{"date":"2023-03-20","portfolio":35204.9,"bh1":25242.57,"bh2":43958.19,"level":0,"dd":28.42},{"date":"2023-04-11","portfolio":36332.91,"bh1":26051.38,"bh2":46750.36,"level":0,"dd":26.13},{"date":"2023-05-02","portfolio":36734.75,"bh1":26339.5,"bh2":47706.63,"level":0,"dd":25.31},{"date":"2023-05-23","portfolio":38335.89,"bh1":27487.55,"bh2":51885.3,"level":0,"dd":22.06},{"date":"2023-06-14","portfolio":42070.47,"bh1":30165.31,"bh2":62343.31,"level":0,"dd":14.46},{"date":"2023-07-07","portfolio":42102.04,"bh1":30187.95,"bh2":62349.68,"level":0,"dd":14.4},{"date":"2023-07-28","portfolio":44076.06,"bh1":31603.36,"bh2":68226.96,"level":0,"dd":10.39},{"date":"2023-08-18","portfolio":40347.34,"bh1":29508.92,"bh2":59404.74,"level":2,"dd":17.97},{"date":"2023-09-11","portfolio":43889.11,"bh1":31055.76,"bh2":65674.05,"level":0,"dd":10.77},{"date":"2023-10-02","portfolio":41415.94,"bh1":29756.2,"bh2":60203.74,"level":0,"dd":15.79},{"date":"2023-10-23","portfolio":40573.94,"bh1":29290.53,"bh2":58235.02,"level":1,"dd":17.51},{"date":"2023-11-13","portfolio":43253.49,"bh1":31058.89,"bh2":65304.3,"level":0,"dd":12.06},{"date":"2023-12-05","portfolio":44401.41,"bh1":31883.17,"bh2":68764.34,"level":0,"dd":9.72},{"date":"2023-12-27","portfolio":47168.61,"bh1":33870.21,"bh2":77524.71,"level":0,"dd":4.1},{"date":"2024-01-19","portfolio":48269.59,"bh1":34660.78,"bh2":81062.05,"level":0,"dd":1.86},{"date":"2024-02-09","portfolio":50079.45,"bh1":35960.39,"bh2":87145.66,"level":0,"dd":0.0},{"date":"2024-03-04","portfolio":50869.04,"bh1":36527.36,"bh2":89761.97,"level":0,"dd":0.36},{"date":"2024-03-25","portfolio":50944.72,"bh1":36581.7,"bh2":89895.88,"level":0,"dd":0.36},{"date":"2024-04-16","portfolio":49660.43,"bh1":35451.82,"bh2":84312.98,"level":1,"dd":3.2},{"date":"2024-05-07","portfolio":51228.28,"bh1":36203.57,"bh2":87723.19,"level":0,"dd":0.15},{"date":"2024-05-29","portfolio":53094.28,"bh1":37522.29,"bh2":94181.08,"level":0,"dd":0.71},{"date":"2024-06-20","portfolio":55995.87,"bh1":39572.88,"bh2":104647.48,"level":0,"dd":0.77},{"date":"2024-07-12","portfolio":57538.24,"bh1":40662.89,"bh2":110346.97,"level":0,"dd":1.62},{"date":"2024-08-02","portfolio":51637.3,"bh1":36870.36,"bh2":90261.75,"level":2,"dd":11.71},{"date":"2024-08-23","portfolio":55473.24,"bh1":39430.92,"bh2":102839.36,"level":0,"dd":5.15},{"date":"2024-09-16","portfolio":55098.34,"bh1":38868.65,"bh2":99632.47,"level":0,"dd":5.79},{"date":"2024-10-07","portfolio":56119.88,"bh1":39589.29,"bh2":103236.36,"level":0,"dd":4.05},{"date":"2024-10-28","portfolio":57657.82,"bh1":40674.21,"bh2":108871.43,"level":0,"dd":1.42},{"date":"2024-11-18","portfolio":58185.14,"bh1":41046.21,"bh2":110575.26,"level":0,"dd":2.75},{"date":"2024-12-10","portfolio":60569.15,"bh1":42727.99,"bh2":119742.35,"level":0,"dd":1.12},{"date":"2025-01-02","portfolio":59352.04,"bh1":41869.39,"bh2":114655.44,"level":0,"dd":5.2},{"date":"2025-01-27","portfolio":61963.2,"bh1":42188.46,"bh2":116067.27,"level":1,"dd":3.46},{"date":"2025-02-18","portfolio":65852.81,"bh1":44244.84,"bh2":127526.44,"level":0,"dd":0.0},{"date":"2025-03-11","portfolio":54821.62,"bh1":38678.65,"bh2":96971.76,"level":2,"dd":16.77},{"date":"2025-04-01","portfolio":55725.77,"bh1":38761.95,"bh2":97081.74,"level":1,"dd":15.4},{"date":"2025-04-23","portfolio":57912.52,"bh1":37267.77,"bh2":87555.99,"level":0,"dd":12.08},{"date":"2025-05-14","portfolio":66069.93,"bh1":42517.22,"bh2":113580.21,"level":0,"dd":0.0},{"date":"2025-06-05","portfolio":66836.3,"bh1":43010.39,"bh2":116106.95,"level":0,"dd":0.75},{"date":"2025-06-27","portfolio":69791.32,"bh1":44912.0,"bh2":126470.17,"level":0,"dd":0.0},{"date":"2025-07-21","portfolio":71826.07,"bh1":46221.4,"bh2":133888.19,"level":0,"dd":0.0},{"date":"2025-08-11","portfolio":72918.13,"bh1":46924.16,"bh2":137833.42,"level":0,"dd":0.3},{"date":"2025-09-02","portfolio":71984.96,"bh1":46323.65,"bh2":134203.76,"level":0,"dd":2.55},{"date":"2025-09-23","portfolio":76117.79,"bh1":48983.2,"bh2":149981.69,"level":0,"dd":0.67},{"date":"2025-10-14","portfolio":76078.75,"bh1":48958.08,"bh2":149510.78,"level":0,"dd":2.2},{"date":"2025-11-04","portfolio":78768.18,"bh1":50688.78,"bh2":160006.21,"level":0,"dd":2.6},{"date":"2025-11-25","portfolio":78005.2,"bh1":49831.85,"bh2":154195.85,"level":0,"dd":3.55},{"date":"2025-12-17","portfolio":76253.23,"bh1":49129.06,"bh2":149722.12,"level":2,"dd":5.71},{"date":"2026-01-09","portfolio":81465.93,"bh1":51267.04,"bh2":162909.28,"level":0,"dd":0.0},{"date":"2026-02-02","portfolio":81927.39,"bh1":51216.17,"bh2":162393.46,"level":0,"dd":1.12},{"date":"2026-02-24","portfolio":80410.96,"bh1":49712.84,"bh2":152673.48,"level":1,"dd":2.95},{"date":"2026-03-17","portfolio":80238.63,"bh1":49331.1,"bh2":150095.68,"level":0,"dd":3.16},{"date":"2026-04-08","portfolio":79837.28,"bh1":49549.57,"bh2":150837.99,"level":0,"dd":3.64},{"date":"2026-04-29","portfolio":87129.92,"bh1":54075.61,"bh2":179353.19,"level":0,"dd":0.4},{"date":"2026-05-20","portfolio":93906.41,"bh1":58281.32,"bh2":207903.38,"level":0,"dd":0.93},{"date":"2026-06-11","portfolio":94412.32,"bh1":58595.3,"bh2":209122.53,"level":0,"dd":3.9},{"date":"2026-07-06","portfolio":95145.76,"bh1":59050.5,"bh2":211301.91,"level":0,"dd":3.15},{"date":"2026-07-27","portfolio":88865.43,"bh1":55715.54,"bh2":187633.38,"level":2,"dd":9.55},{"date":"2026-08-17","portfolio":95976.63,"bh1":59605.16,"bh2":214015.86,"level":0,"dd":2.31},{"date":"2026-09-08","portfolio":95568.04,"bh1":58654.71,"bh2":207028.42,"level":0,"dd":2.72},{"date":"2026-09-29","portfolio":100261.63,"bh1":60241.87,"bh2":218026.0,"level":0,"dd":1.28},{"date":"2026-10-20","portfolio":98066.31,"bh1":58574.18,"bh2":205772.62,"level":0,"dd":4.98},{"date":"2026-11-10","portfolio":91372.63,"bh1":55065.18,"bh2":180164.41,"level":1,"dd":11.47},{"date":"2026-12-02","portfolio":88272.4,"bh1":54361.8,"bh2":173581.75,"level":1,"dd":14.47},{"date":"2026-12-11","portfolio":86118.33,"bh1":52281.7,"bh2":160158.53,"level":0,"dd":16.56}],"annual":[{"year":"2016","ladder":-0.4,"bh1":-0.4,"bh2":-0.8},{"year":"2017","ladder":36.0,"bh1":31.5,"bh2":71.0},{"year":"2018","ladder":-2.9,"bh1":-1.0,"bh2":-7.0},{"year":"2019","ladder":50.3,"bh1":37.8,"bh2":85.0},{"year":"2020","ladder":71.7,"bh1":47.6,"bh2":90.8},{"year":"2021","ladder":42.9,"bh1":26.8,"bh2":55.5},{"year":"2022","ladder":-39.3,"bh1":-33.1,"bh2":-59.6},{"year":"2023","ladder":59.3,"bh1":53.8,"bh2":129.1},{"year":"2024","ladder":26.7,"bh1":24.8,"bh2":50.8},{"year":"2025","ladder":33.9,"bh1":20.2,"bh2":36.9},{"year":"2026","ladder":8.1,"bh1":4.3,"bh2":2.8}],"periods":[{"name":"Pre-COVID","ladder":121.1,"bh1":98.2,"bh2":257.7,"max_dd":34.3},{"name":"COVID crash","ladder":-33.4,"bh1":-28.1,"bh2":-51.6,"max_dd":36.2},{"name":"Recovery 2020","ladder":131.5,"bh1":83.6,"bh2":216.3,"max_dd":24.0},{"name":"2021 bull","ladder":42.0,"bh1":28.4,"bh2":60.4,"max_dd":13.5},{"name":"2022 bear","ladder":-40.1,"bh1":-32.6,"bh2":-58.2,"max_dd":43.6},{"name":"2023 AI rally","ladder":59.3,"bh1":53.3,"bh2":127.7,"max_dd":41.6},{"name":"2024 bull","ladder":26.7,"bh1":24.5,"bh2":49.9,"max_dd":17.0},{"name":"2025-2026","ladder":44.8,"bh1":24.6,"bh2":39.1,"max_dd":28.9}]}]};
+
+const COLORS = {
+  series: [
+    getComputedStyle(document.documentElement).getPropertyValue('--s1').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--s2').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--s3').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--s4').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--s5').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--s6').trim(),
+  ],
+};
+
+function getColor(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+}
+
+// === TABS ===
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// === KPIs ===
+const base = DATA.variants[0];
+function renderKPIs() {
+  const kpis = [
+    { label: 'Rendement Ladder', value: `+${base.total_return.toFixed(0)}%`, cls: 'positive', sub: `${base.final_value.toLocaleString('fr')} € (base 10k)` },
+    { label: 'B&H Nasdaq ×1', value: `+${base.bh1_return.toFixed(0)}%`, cls: 'positive', sub: `Surperf. +${(base.total_return - base.bh1_return).toFixed(0)}%` },
+    { label: 'B&H Nasdaq ×2', value: `+${base.bh2_return.toFixed(0)}%`, cls: 'positive', sub: `LQQ pur sur 10 ans` },
+    { label: 'Max Drawdown', value: `${base.max_drawdown.toFixed(1)}%`, cls: 'negative', sub: `vs ${(base.bh1_return > 0 ? '~33%' : '')} B&H ×1` },
+    { label: 'Sharpe Ratio', value: base.sharpe.toFixed(2), cls: '', sub: `Vol. ann. ${base.volatility.toFixed(0)}%` },
+    { label: 'Transitions', value: base.transitions.toLocaleString('fr'), cls: '', sub: `~${(base.transitions / (DATA.bars / 252)).toFixed(0)}/an` },
+  ];
+  document.getElementById('kpis').innerHTML = '<div class="kpi-grid">' +
+    kpis.map(k => `<div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-value ${k.cls}">${k.value}</div><div class="kpi-sub">${k.sub}</div></div>`).join('') +
+    '</div>';
+}
+renderKPIs();
+
+// === CHART HELPERS ===
+const tooltip = document.getElementById('tooltip');
+
+function showTooltip(evt, html) {
+  tooltip.innerHTML = html;
+  tooltip.classList.add('visible');
+  const rect = evt.currentTarget.closest('.chart-wrap').getBoundingClientRect();
+  let x = evt.clientX - rect.left + 12;
+  let y = evt.clientY - rect.top - 10;
+  if (x + 180 > rect.width) x = x - 190;
+  if (y < 0) y = 10;
+  tooltip.style.left = (evt.clientX - rect.left + 12) + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTooltip() { tooltip.classList.remove('visible'); }
+
+function makeLineChart(container, datasets, { height = 360, yLabel = '', logScale = false, areaFill = false, showZero = false } = {}) {
+  const wrap = document.getElementById(container);
+  const width = wrap.clientWidth;
+  const margin = { top: 10, right: 60, bottom: 30, left: 55 };
+  const W = width - margin.left - margin.right;
+  const H = height - margin.top - margin.bottom;
+
+  const svg = d3.select(`#${container}`).html('').append('svg')
+    .attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('preserveAspectRatio', 'xMidYMid meet');
+
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const allDates = datasets[0].data.map(d => new Date(d.date));
+  const xScale = d3.scaleTime().domain(d3.extent(allDates)).range([0, W]);
+
+  let allVals = datasets.flatMap(ds => ds.data.map(d => d.value));
+  let yScale;
+  if (logScale) {
+    yScale = d3.scaleLog().domain([Math.max(1, d3.min(allVals) * 0.8), d3.max(allVals) * 1.1]).range([H, 0]).clamp(true);
+  } else {
+    const ext = d3.extent(allVals);
+    const lo = showZero ? Math.min(0, ext[0]) : ext[0] * (ext[0] > 0 ? 0.9 : 1.1);
+    const hi = ext[1] * (ext[1] > 0 ? 1.1 : 0.9);
+    yScale = d3.scaleLinear().domain([lo, hi]).range([H, 0]);
+  }
+
+  // Grid
+  g.append('g').attr('class', 'grid')
+    .selectAll('line').data(yScale.ticks(5)).join('line')
+    .attr('x1', 0).attr('x2', W)
+    .attr('y1', d => yScale(d)).attr('y2', d => yScale(d))
+    .attr('stroke', getColor('border')).attr('stroke-dasharray', '3,3');
+
+  // Axes
+  g.append('g').attr('transform', `translate(0,${H})`)
+    .call(d3.axisBottom(xScale).ticks(8).tickFormat(d3.timeFormat('%b %Y')))
+    .selectAll('text').style('fill', getColor('text-muted')).style('font-size', '10px');
+
+  const fmt = logScale ? d => d >= 1000 ? `${(d/1000).toFixed(0)}k` : d.toFixed(0) : d => d.toFixed(showZero ? 1 : 0);
+  g.append('g')
+    .call(d3.axisLeft(yScale).ticks(5).tickFormat(fmt))
+    .selectAll('text').style('fill', getColor('text-muted')).style('font-size', '10px');
+
+  if (yLabel) {
+    g.append('text').attr('transform', 'rotate(-90)').attr('x', -H/2).attr('y', -40)
+      .attr('text-anchor', 'middle').attr('fill', getColor('text-muted'))
+      .style('font-size', '10px').text(yLabel);
+  }
+
+  // Lines
+  const line = d3.line()
+    .x((d, i) => xScale(new Date(d.date)))
+    .y(d => yScale(d.value))
+    .curve(d3.curveMonotoneX);
+
+  datasets.forEach((ds, idx) => {
+    if (areaFill && idx === 0) {
+      const area = d3.area()
+        .x(d => xScale(new Date(d.date)))
+        .y0(H)
+        .y1(d => yScale(d.value))
+        .curve(d3.curveMonotoneX);
+      g.append('path').datum(ds.data)
+        .attr('d', area)
+        .attr('fill', ds.color).attr('fill-opacity', 0.08);
+    }
+    g.append('path').datum(ds.data)
+      .attr('d', line)
+      .attr('fill', 'none')
+      .attr('stroke', ds.color)
+      .attr('stroke-width', ds.width || 2)
+      .attr('stroke-dasharray', ds.dash || null);
+  });
+
+  // End labels
+  datasets.forEach(ds => {
+    const last = ds.data[ds.data.length - 1];
+    const y = yScale(last.value);
+    g.append('text')
+      .attr('x', W + 4).attr('y', y + 4)
+      .attr('fill', ds.color).style('font-size', '10px').style('font-weight', '600')
+      .style('font-family', 'JetBrains Mono, monospace')
+      .text(typeof last.value === 'number' ? (last.value >= 1000 ? `${(last.value/1000).toFixed(0)}k` : last.value.toFixed(0)) : last.value);
+  });
+
+  // Hover overlay
+  const hoverLine = g.append('line').attr('y1', 0).attr('y2', H)
+    .attr('stroke', getColor('text-muted')).attr('stroke-width', 1).attr('opacity', 0);
+
+  const hoverDots = datasets.map(ds =>
+    g.append('circle').attr('r', 4).attr('fill', ds.color).attr('stroke', getColor('bg-card')).attr('stroke-width', 2).attr('opacity', 0)
+  );
+
+  const bisect = d3.bisector(d => new Date(d.date)).left;
+
+  g.append('rect').attr('width', W).attr('height', H).attr('fill', 'none').attr('pointer-events', 'all')
+    .on('mousemove', function(event) {
+      const [mx] = d3.pointer(event);
+      const x0 = xScale.invert(mx);
+      const i = Math.min(bisect(datasets[0].data, x0), datasets[0].data.length - 1);
+      const pt = datasets[0].data[i];
+
+      hoverLine.attr('x1', xScale(new Date(pt.date))).attr('x2', xScale(new Date(pt.date))).attr('opacity', 0.5);
+
+      let html = `<div class="tooltip-title">${pt.date}</div>`;
+      datasets.forEach((ds, idx) => {
+        const v = ds.data[Math.min(i, ds.data.length - 1)];
+        hoverDots[idx].attr('cx', xScale(new Date(v.date))).attr('cy', yScale(v.value)).attr('opacity', 1);
+        const val = typeof v.value === 'number' ? v.value.toLocaleString('fr', { maximumFractionDigits: 0 }) : v.value;
+        html += `<div class="tooltip-row"><span class="tooltip-label" style="color:${ds.color}">${ds.label}</span><span class="tooltip-val">${val}${ds.unit || ''}</span></div>`;
+      });
+
+      showTooltip(event, html);
+    })
+    .on('mouseleave', () => {
+      hoverLine.attr('opacity', 0);
+      hoverDots.forEach(d => d.attr('opacity', 0));
+      hideTooltip();
+    });
+}
+
+// === EQUITY CHART ===
+function renderEquity() {
+  const h = base.history;
+  const legendEl = document.getElementById('equity-legend');
+  const items = [
+    { color: getColor('s1'), label: 'Ladder (Base)' },
+    { color: getColor('text-muted'), label: 'B&H ×1 (PUST)' },
+    { color: getColor('s2'), label: 'B&H ×2 (LQQ)' },
+  ];
+  legendEl.innerHTML = items.map(i => `<div class="legend-item"><div class="legend-line" style="background:${i.color}"></div>${i.label}</div>`).join('');
+
+  makeLineChart('equity-chart', [
+    { data: h.map(p => ({date: p.date, value: p.portfolio})), color: getColor('s1'), label: 'Ladder', unit: ' €', width: 2.5 },
+    { data: h.map(p => ({date: p.date, value: p.bh1})), color: getColor('text-muted'), label: 'B&H ×1', unit: ' €', dash: '5,3' },
+    { data: h.map(p => ({date: p.date, value: p.bh2})), color: getColor('s2'), label: 'B&H ×2', unit: ' €', dash: '5,3' },
+  ], { logScale: true, yLabel: 'Valeur du portefeuille (€)', areaFill: true });
+}
+renderEquity();
+
+// === VARIANTS CHART ===
+function renderVariants() {
+  const legendEl = document.getElementById('variants-legend');
+  const colors = COLORS.series;
+  legendEl.innerHTML = DATA.variants.map((v, i) =>
+    `<div class="legend-item"><div class="legend-line" style="background:${colors[i]}"></div>${v.name}</div>`
+  ).join('');
+
+  const datasets = DATA.variants.map((v, i) => ({
+    data: v.history.map(p => ({date: p.date, value: p.portfolio})),
+    color: colors[i],
+    label: v.name,
+    unit: ' €',
+    width: i === 0 ? 2.5 : 1.5,
+  }));
+
+  makeLineChart('variants-chart', datasets, { logScale: true, yLabel: 'Valeur (€)' });
+
+  // Variants comparison table
+  const maxRet = Math.max(...DATA.variants.map(v => v.total_return));
+  const tableEl = document.getElementById('variants-table');
+
+  let html = '<table><thead><tr><th>Variante</th><th style="text-align:right">Rendement</th><th style="text-align:right">Max DD</th><th style="text-align:right">Sharpe</th><th style="text-align:right">Volatilité</th><th style="text-align:right">Transitions</th></tr></thead><tbody>';
+
+  // Sort by Sharpe
+  const sorted = [...DATA.variants].sort((a, b) => b.sharpe - a.sharpe);
+  sorted.forEach((v, i) => {
+    const best = i === 0 ? ' class="row-highlight"' : '';
+    html += `<tr${best}>
+      <td style="font-weight:500;">${v.name}${i === 0 ? ' ⭐' : ''}</td>
+      <td class="num positive">+${v.total_return.toFixed(0)}%</td>
+      <td class="num negative">${v.max_drawdown.toFixed(1)}%</td>
+      <td class="num" style="color:var(--accent)">${v.sharpe.toFixed(2)}</td>
+      <td class="num">${v.volatility.toFixed(0)}%</td>
+      <td class="num">${v.transitions.toLocaleString('fr')}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  tableEl.innerHTML = html;
+}
+
+// === ANNUAL CHART ===
+function renderAnnual() {
+  const annual = base.annual;
+  const legendEl = document.getElementById('annual-legend');
+  legendEl.innerHTML = [
+    { color: getColor('s1'), label: 'Ladder' },
+    { color: getColor('text-muted'), label: 'B&H ×1' },
+    { color: getColor('s2'), label: 'B&H ×2' },
+  ].map(i => `<div class="legend-item"><div class="legend-dot" style="background:${i.color}"></div>${i.label}</div>`).join('');
+
+  const wrap = document.getElementById('annual-chart');
+  const width = wrap.clientWidth;
+  const height = 320;
+  const margin = { top: 10, right: 10, bottom: 30, left: 50 };
+  const W = width - margin.left - margin.right;
+  const H = height - margin.top - margin.bottom;
+
+  const svg = d3.select('#annual-chart').html('').append('svg')
+    .attr('viewBox', `0 0 ${width} ${height}`);
+  const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const years = annual.map(a => a.year);
+  const x0 = d3.scaleBand().domain(years).range([0, W]).padding(0.25);
+  const x1 = d3.scaleBand().domain(['ladder','bh1','bh2']).range([0, x0.bandwidth()]).padding(0.08);
+
+  const allVals = annual.flatMap(a => [a.ladder, a.bh1, a.bh2]);
+  const yMin = Math.min(0, d3.min(allVals)) * 1.15;
+  const yMax = d3.max(allVals) * 1.1;
+  const y = d3.scaleLinear().domain([yMin, yMax]).range([H, 0]);
+
+  // Zero line
+  g.append('line').attr('x1', 0).attr('x2', W).attr('y1', y(0)).attr('y2', y(0))
+    .attr('stroke', getColor('text-muted')).attr('stroke-width', 1);
+
+  // Grid
+  g.append('g').selectAll('line').data(y.ticks(5)).join('line')
+    .attr('x1', 0).attr('x2', W).attr('y1', d => y(d)).attr('y2', d => y(d))
+    .attr('stroke', getColor('border')).attr('stroke-dasharray', '3,3');
+
+  const barColors = { ladder: getColor('s1'), bh1: getColor('text-muted'), bh2: getColor('s2') };
+  const barLabels = { ladder: 'Ladder', bh1: 'B&H ×1', bh2: 'B&H ×2' };
+
+  ['ladder', 'bh1', 'bh2'].forEach(key => {
+    g.selectAll(`.bar-${key}`).data(annual).join('rect')
+      .attr('x', d => x0(d.year) + x1(key))
+      .attr('y', d => d[key] >= 0 ? y(d[key]) : y(0))
+      .attr('width', x1.bandwidth())
+      .attr('height', d => Math.abs(y(0) - y(d[key])))
+      .attr('fill', barColors[key])
+      .attr('rx', 2)
+      .on('mousemove', function(event, d) {
+        showTooltip(event, `<div class="tooltip-title">${d.year}</div>
+          <div class="tooltip-row"><span class="tooltip-label" style="color:${barColors.ladder}">Ladder</span><span class="tooltip-val">${d.ladder > 0 ? '+' : ''}${d.ladder.toFixed(1)}%</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">B&H ×1</span><span class="tooltip-val">${d.bh1 > 0 ? '+' : ''}${d.bh1.toFixed(1)}%</span></div>
+          <div class="tooltip-row"><span class="tooltip-label" style="color:${barColors.bh2}">B&H ×2</span><span class="tooltip-val">${d.bh2 > 0 ? '+' : ''}${d.bh2.toFixed(1)}%</span></div>
+          <div class="tooltip-row"><span class="tooltip-label">Excès</span><span class="tooltip-val ${d.ladder > d.bh1 ? 'positive' : 'negative'}">${(d.ladder - d.bh1) > 0 ? '+' : ''}${(d.ladder - d.bh1).toFixed(1)}%</span></div>`);
+      })
+      .on('mouseleave', hideTooltip);
+  });
+
+  g.append('g').attr('transform', `translate(0,${H})`).call(d3.axisBottom(x0).tickSize(0))
+    .selectAll('text').style('fill', getColor('text-dim')).style('font-size', '10px');
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d => `${d > 0 ? '+' : ''}${d}%`))
+    .selectAll('text').style('fill', getColor('text-muted')).style('font-size', '10px');
+
+  // Annual table
+  let tableHtml = '<table><thead><tr><th>Année</th><th style="text-align:right">Ladder</th><th style="text-align:right">B&H ×1</th><th style="text-align:right">B&H ×2</th><th style="text-align:right">Excès vs ×1</th><th style="text-align:right">Ladder gagne?</th></tr></thead><tbody>';
+  annual.forEach(a => {
+    const excess = a.ladder - a.bh1;
+    const wins = a.ladder > a.bh1;
+    tableHtml += `<tr>
+      <td style="font-weight:500">${a.year}</td>
+      <td class="num ${a.ladder >= 0 ? 'positive' : 'negative'}">${a.ladder > 0 ? '+' : ''}${a.ladder.toFixed(1)}%</td>
+      <td class="num ${a.bh1 >= 0 ? 'positive' : 'negative'}">${a.bh1 > 0 ? '+' : ''}${a.bh1.toFixed(1)}%</td>
+      <td class="num ${a.bh2 >= 0 ? 'positive' : 'negative'}">${a.bh2 > 0 ? '+' : ''}${a.bh2.toFixed(1)}%</td>
+      <td class="num ${excess >= 0 ? 'positive' : 'negative'}">${excess > 0 ? '+' : ''}${excess.toFixed(1)}%</td>
+      <td style="text-align:center">${wins ? '✅' : '❌'}</td>
+    </tr>`;
+  });
+  tableHtml += '</tbody></table>';
+  document.getElementById('annual-table').innerHTML = tableHtml;
+}
+
+// === PERIODS ===
+function renderPeriods() {
+  const periods = base.periods;
+  const container = document.getElementById('periods-bars');
+
+  const maxAbs = Math.max(...periods.flatMap(p => [Math.abs(p.ladder), Math.abs(p.bh1), Math.abs(p.bh2)]));
+
+  let html = '<div style="margin-bottom:8px;">';
+  html += '<div class="legend" style="margin-bottom:16px;">';
+  html += `<div class="legend-item"><div class="legend-dot" style="background:var(--s1)"></div>Ladder</div>`;
+  html += `<div class="legend-item"><div class="legend-dot" style="background:var(--text-muted)"></div>B&H ×1</div>`;
+  html += `<div class="legend-item"><div class="legend-dot" style="background:var(--s2)"></div>B&H ×2</div>`;
+  html += '</div>';
+
+  periods.forEach(p => {
+    const items = [
+      { val: p.ladder, color: 'var(--s1)', label: 'Ladder' },
+      { val: p.bh1, color: 'var(--text-muted)', label: 'B&H ×1' },
+      { val: p.bh2, color: 'var(--s2)', label: 'B&H ×2' },
+    ];
+
+    html += `<div style="margin-bottom:14px;">`;
+    html += `<div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">${p.name} <span style="color:var(--text-muted);font-weight:400;font-size:0.75rem;">MaxDD: ${p.max_dd.toFixed(1)}%</span></div>`;
+
+    items.forEach(item => {
+      const pct = Math.abs(item.val) / maxAbs * 100;
+      const cls = item.val >= 0 ? 'positive' : 'negative';
+      const dir = item.val >= 0 ? 'left' : 'right';
+      html += `<div class="period-bar-wrap">
+        <span class="period-label" style="width:60px;font-size:0.72rem;">${item.label}</span>
+        <div class="period-bar-bg" style="background:var(--border);">
+          <div class="period-bar" style="width:${pct}%;background:${item.color};opacity:0.8;${item.val < 0 ? 'right:0;' : ''}"></div>
+        </div>
+        <span class="period-val ${cls}" style="text-align:right;">${item.val > 0 ? '+' : ''}${item.val.toFixed(1)}%</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// === LEVELS DONUT ===
+function renderLevels() {
+  const levels = base.level_pct;
+  const wrap = document.getElementById('levels-chart');
+  const size = Math.min(wrap.clientWidth, 200);
+  const radius = size / 2 - 10;
+
+  const svg = d3.select('#levels-chart').html('').append('svg')
+    .attr('viewBox', `0 0 ${size} ${size}`)
+    .attr('style', `max-width:${size}px`);
+  const g = svg.append('g').attr('transform', `translate(${size/2},${size/2})`);
+
+  const data = [
+    { label: 'Nv 0', pct: parseFloat(levels['0']), color: getColor('s1') },
+    { label: 'Nv 1', pct: parseFloat(levels['1']), color: getColor('s4') },
+    { label: 'Nv 2', pct: parseFloat(levels['2']), color: getColor('s2') },
+  ];
+
+  const pie = d3.pie().value(d => d.pct).sort(null).padAngle(0.03);
+  const arc = d3.arc().innerRadius(radius * 0.55).outerRadius(radius);
+
+  g.selectAll('path').data(pie(data)).join('path')
+    .attr('d', arc).attr('fill', d => d.data.color);
+
+  // Center text
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em')
+    .attr('fill', getColor('text')).style('font-size', '1.1rem').style('font-weight', '700')
+    .text(`${data[0].pct.toFixed(0)}%`);
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '1em')
+    .attr('fill', getColor('text-dim')).style('font-size', '0.65rem')
+    .text('×1 (sans levier)');
+}
+
+// === DRAWDOWN ===
+function renderDrawdown() {
+  const h = base.history;
+  const legendEl = document.getElementById('dd-legend');
+  legendEl.innerHTML = [
+    { color: getColor('s1'), label: 'Ladder' },
+    { color: getColor('text-muted'), label: 'B&H ×1' },
+  ].map(i => `<div class="legend-item"><div class="legend-line" style="background:${i.color}"></div>${i.label}</div>`).join('');
+
+  // Compute B&H drawdown
+  let bh1Peak = 0;
+  const bh1DD = h.map(p => {
+    if (p.bh1 > bh1Peak) bh1Peak = p.bh1;
+    return { date: p.date, value: -((bh1Peak - p.bh1) / bh1Peak) * 100 };
+  });
+
+  makeLineChart('dd-chart', [
+    { data: h.map(p => ({date: p.date, value: -p.dd})), color: getColor('s1'), label: 'Ladder DD', unit: '%', width: 2 },
+    { data: bh1DD, color: getColor('text-muted'), label: 'B&H ×1 DD', unit: '%', dash: '4,3' },
+  ], { height: 300, yLabel: 'Drawdown (%)', showZero: true, areaFill: true });
+}
+
+// === THESIS ===
+function renderThesis() {
+  const container = document.getElementById('thesis-content');
+
+  // Find the "2 jours consécutifs" variant — best Sharpe
+  const bestSharpe = DATA.variants.reduce((a, b) => a.sharpe > b.sharpe ? a : b);
+  const bestReturn = DATA.variants.reduce((a, b) => a.total_return > b.total_return ? a : b);
+
+  let html = '';
+
+  // Key findings
+  html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px;">`;
+
+  const findings = [
+    { icon: '✅', title: 'Surperformance massive', desc: `+${(base.total_return - base.bh1_return).toFixed(0)}% d'excès sur 10 ans vs B&H ×1 simple` },
+    { icon: '✅', title: 'Rebonds capturés à ×2', desc: 'Pendant COVID et bear 2022, les gros rebonds arrivent quand la Ladder est en Level 2 (×2)' },
+    { icon: '✅', title: '8 ans sur 10 gagnants', desc: 'La Ladder bat le B&H ×1 dans 8 années sur 10 (sauf 2018 et 2026)' },
+    { icon: '⚠️', title: 'Drawdown amplifié', desc: `MaxDD ${base.max_drawdown.toFixed(0)}% vs ~33% B&H ×1. Le levier amplifie les pertes aussi.` },
+    { icon: '⭐', title: 'Meilleur Sharpe', desc: `Variante "${bestSharpe.name}" : Sharpe ${bestSharpe.sharpe} avec seulement ${bestSharpe.max_drawdown.toFixed(0)}% de MaxDD` },
+    { icon: '💡', title: 'Volatility decay limité', desc: 'Le switch dynamique réduit l\'exposition au beta slippage vs B&H ×2 pur' },
+  ];
+
+  findings.forEach(f => {
+    html += `<div style="background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
+      <div style="font-size:1.2rem;margin-bottom:4px;">${f.icon}</div>
+      <div style="font-size:0.82rem;font-weight:600;margin-bottom:4px;">${f.title}</div>
+      <div style="font-size:0.75rem;color:var(--text-dim);">${f.desc}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  container.innerHTML = html;
+
+  // Recommendation
+  const recEl = document.getElementById('recommendation');
+  recEl.innerHTML = `
+    <div style="font-size:0.88rem;line-height:1.7;">
+      <p><strong>La stratégie Base (originale)</strong> offre le meilleur rendement absolu (+${base.total_return.toFixed(0)}%) mais avec beaucoup de transitions (${base.transitions}).</p>
+      <p style="margin-top:8px;"><strong>La variante "2 jours consécutifs"</strong> est le meilleur compromis risque/rendement :</p>
+      <ul style="margin:8px 0 8px 20px;color:var(--text-dim);">
+        <li>Rendement +${bestSharpe.total_return.toFixed(0)}% (vs +${base.bh1_return.toFixed(0)}% B&H ×1)</li>
+        <li>Sharpe ${bestSharpe.sharpe} (meilleur de toutes les variantes)</li>
+        <li>MaxDD ${bestSharpe.max_drawdown.toFixed(0)}% (le plus bas !)</li>
+        <li>Seulement ${bestSharpe.transitions} transitions (moins de frais)</li>
+      </ul>
+      <p style="margin-top:8px;"><strong>Variante "Threshold ±0.5%"</strong> est une alternative si tu veux maximiser le rendement (+${bestReturn.total_return.toFixed(0)}%) avec un filtrage minimal.</p>
+      <p style="margin-top:12px;padding:10px;background:var(--bg);border-radius:8px;border-left:3px solid var(--yellow);font-size:0.82rem;">
+        ⚠️ <strong>Rappel :</strong> Le backtest ne prend pas en compte les frais de transaction (spread bid-ask sur les ETF), ni le slippage d'exécution. Avec ~${(bestSharpe.transitions / 10).toFixed(0)} transitions/an pour la variante recommandée, l'impact reste limité sur des ETF liquides comme PUST et LQQ.
+      </p>
+    </div>
+  `;
+}
+
+// === RENDER ALL ON TAB SWITCH (lazy) ===
+let rendered = { equity: true };
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const t = tab.dataset.tab;
+    if (!rendered[t]) {
+      rendered[t] = true;
+      if (t === 'variants') renderVariants();
+      if (t === 'annual') renderAnnual();
+      if (t === 'periods') renderPeriods();
+      if (t === 'drawdown') renderDrawdown();
+      if (t === 'thesis') renderThesis();
+    }
+  });
+});
+
+// Render levels (always visible in periods tab)
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    if (tab.dataset.tab === 'periods' && !rendered.levels) {
+      rendered.levels = true;
+      setTimeout(renderLevels, 50);
+    }
+  });
+});
+</script>

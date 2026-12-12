@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RKLB Position</title>
+<title>RKLB + PEA Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{--bg:#f7f7f5;--surface:#fff;--fg:#0d0d0b;--fg2:#52514e;--muted:#8a8882;--border:#e4e3dd;--accent:#2a78d6;--accent-wash:rgba(42,120,214,.08);--up:#0ca30c;--up-wash:rgba(12,163,12,.08);--down:#d03b3b;--down-wash:rgba(208,59,59,.08);--warn:#eda100;--warn-wash:rgba(237,161,0,.08);--buy:#2a78d6;--sell:#e34948;--radius:10px;--radius-sm:6px}
@@ -109,6 +109,15 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 .event-dot.green{background:var(--up)}
 .event-date{color:var(--muted);font-size:12px;margin-left:auto;flex-shrink:0}
 .footer{font-size:11px;color:var(--muted);text-align:center;padding:8px 0 20px;border-top:1px solid var(--border)}
+.ladder-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:6px;transition:border-color .2s,background .2s}
+.ladder-step.active{border-color:var(--accent);border-width:2px;background:var(--accent-wash)}
+.ladder-step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--border);color:var(--fg2);flex-shrink:0}
+.ladder-step.active .ladder-step-num{background:var(--accent);color:#fff}
+.ladder-step-info{flex:1;min-width:0}
+.ladder-step-name{font-size:14px;font-weight:600}
+.ladder-step-detail{font-size:11px;color:var(--fg2);margin-top:2px}
+.ladder-step-alloc{display:flex;gap:4px;height:6px;border-radius:3px;overflow:hidden;margin-top:6px}
+.ladder-step-alloc span{border-radius:3px}
 @media(max-width:440px){.stats{grid-template-columns:repeat(2,1fr)}.swing-cards{grid-template-columns:1fr}.hero-value{font-size:28px}.stat-value{font-size:17px}.algo-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -122,6 +131,7 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 <div class="tabs">
   <div class="tab active" data-tab="position">📊 Position</div>
   <div class="tab" data-tab="analyse">📈 Analyse & Signaux</div>
+  <div class="tab" data-tab="pea">🏦 PEA Nasdaq</div>
 </div>
 
 <!-- ═══════════ TAB 1: POSITION ═══════════ -->
@@ -249,11 +259,54 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
 </div>
 
+<!-- ═══════════ TAB 3: PEA NASDAQ ═══════════ -->
+<div class="tab-content" id="tab-pea">
+
+  <div class="swing-banner" id="peaBanner" style="border:1px solid var(--accent);background:var(--accent-wash)"></div>
+
+  <div class="section-title"><span class="dot"></span> Stratégie Leverage Ladder</div>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="stat-label">Niveau actuel</div><div class="stat-value" id="peaLevel">—</div><div class="stat-sub" id="peaLevelSub">—</div></div>
+    <div class="stat"><div class="stat-label">Levier effectif</div><div class="stat-value" id="peaLeverage">—</div><div class="stat-sub" id="peaLeverageSub">—</div></div>
+    <div class="stat"><div class="stat-label">Action requise</div><div class="stat-value" id="peaAction" style="font-size:14px;line-height:1.3">—</div><div class="stat-sub" id="peaActionSub">—</div></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Échelle des niveaux</div>
+  <div id="peaLadder" style="margin-bottom:12px"></div>
+
+  <div class="section-title"><span class="dot"></span> Backtest 10 ans — Courbe d'équité</div>
+  <div class="chart-card">
+    <svg id="peaEquityChart" width="100%" viewBox="0 0 650 300" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Ladder</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--muted)"></span>B&H ×1 (PUST)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--warn)"></span>B&H ×2 (LQQ)</span>
+    </div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Métriques Backtest</div>
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="stat-label">Return Ladder</div><div class="stat-value" id="peaReturn" style="color:var(--up)">—</div><div class="stat-sub">vs B&H ×1 : <span id="peaBhx1">—</span></div></div>
+    <div class="stat"><div class="stat-label">Max Drawdown</div><div class="stat-value" id="peaDD" style="color:var(--down)">—</div><div class="stat-sub">vs B&H ×2 : <span id="peaDDbh2">—</span></div></div>
+    <div class="stat"><div class="stat-label">Sharpe</div><div class="stat-value" id="peaSharpe">—</div><div class="stat-sub">Volatilité : <span id="peaVol">—</span></div></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> ETFs utilisés</div>
+  <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+    <div class="stat" id="peaEtf1"></div>
+    <div class="stat" id="peaEtf2"></div>
+  </div>
+
+  <div class="section-title"><span class="dot"></span> Règles de transition</div>
+  <div class="checklist" id="peaRules"></div>
+
+</div>
+
 <div class="footer" id="footer"></div>
 
-<script src="js/data.js?v=20261211f"></script>
+<script src="js/data.js?v=20261212a"></script>
 <script src="js/indicators.js?v=20261211c"></script>
 <script src="js/charts.js?v=20261211e"></script>
-<script src="js/app.js?v=20261211c"></script>
+<script src="js/app.js?v=20261212a"></script>
 </body>
 </html>

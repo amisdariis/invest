@@ -210,4 +210,190 @@ function init() {
   drawToriChart();
 }
 
+// ── PEA Tab Rendering ──
+function renderPEA() {
+  const pea = DATA.pea;
+  if (!pea) return;
+
+  // Banner
+  const banner = document.getElementById('peaBanner');
+  const levelColors = ['var(--up)', 'var(--accent)', 'var(--warn)'];
+  const levelEmoji = ['🟢', '🔵', '🟠'];
+  banner.innerHTML = `<div style="font-size:18px">${levelEmoji[pea.currentLevel]}</div><div>
+    <div class="swing-banner-title" style="color:${levelColors[pea.currentLevel]}">LADDER NIVEAU ${pea.currentLevel} — ${pea.currentLevelName}</div>
+    <div class="swing-banner-sub">Dernière séance Nasdaq : ${pea.lastNasdaqRet >= 0 ? '+' : ''}${pea.lastNasdaqRet.toFixed(2)}% (${pea.lastNasdaqDate})</div>
+  </div>`;
+  banner.style.borderColor = levelColors[pea.currentLevel];
+
+  // Level & leverage
+  document.getElementById('peaLevel').textContent = 'Niv. ' + pea.currentLevel;
+  document.getElementById('peaLevelSub').textContent = pea.currentLevelName;
+  document.getElementById('peaLeverage').textContent = pea.effectiveLeverage;
+  document.getElementById('peaLeverageSub').textContent = pea.lastNasdaqRet >= 0 ? '↓ descente si positif' : '↑ montée si négatif';
+
+  // Action
+  const actionEl = document.getElementById('peaAction');
+  if (pea.currentLevel === 0) {
+    actionEl.innerHTML = '<span style="color:var(--up)">✅ Pas d\'action</span>';
+    document.getElementById('peaActionSub').textContent = '100% PUST — position de base';
+  } else if (pea.currentLevel === 1) {
+    actionEl.innerHTML = '<span style="color:var(--accent)">🔄 50% → LQQ</span>';
+    document.getElementById('peaActionSub').textContent = 'Convertir la moitié en LQQ';
+  } else {
+    actionEl.innerHTML = '<span style="color:var(--warn)">⚡ 100% LQQ</span>';
+    document.getElementById('peaActionSub').textContent = 'Tout en levier ×2';
+  }
+
+  // Ladder visualization
+  const ladderEl = document.getElementById('peaLadder');
+  ladderEl.innerHTML = '';
+  pea.levels.forEach(lv => {
+    const isActive = lv.id === pea.currentLevel;
+    const step = document.createElement('div');
+    step.className = 'ladder-step' + (isActive ? ' active' : '');
+    const pBar = lv.pust > 0 ? `<span style="width:${lv.pust}%;background:var(--accent)"></span>` : '';
+    const lBar = lv.lqq > 0 ? `<span style="width:${lv.lqq}%;background:var(--warn)"></span>` : '';
+    step.innerHTML = `
+      <div class="ladder-step-num">${lv.id}</div>
+      <div class="ladder-step-info">
+        <div class="ladder-step-name">${lv.name}</div>
+        <div class="ladder-step-detail">Levier effectif : ${lv.leverage}${isActive ? ' — POSITION ACTUELLE' : ''}</div>
+        <div class="ladder-step-alloc">${pBar}${lBar}</div>
+      </div>`;
+    ladderEl.appendChild(step);
+  });
+
+  // Metrics
+  const m = pea.metrics;
+  document.getElementById('peaReturn').textContent = '+' + m.totalReturn + '%';
+  document.getElementById('peaBhx1').textContent = '+' + m.bhX1Return + '%';
+  document.getElementById('peaDD').textContent = '-' + m.maxDrawdown + '%';
+  document.getElementById('peaDDbh2').textContent = '-63.1%';
+  document.getElementById('peaSharpe').textContent = m.sharpe.toFixed(2);
+  document.getElementById('peaVol').textContent = m.volatility + '%';
+
+  // ETFs
+  const e1 = pea.etfs.pust;
+  document.getElementById('peaEtf1').innerHTML = `
+    <div class="stat-label" style="color:var(--accent)">PUST — ${e1.leverage}</div>
+    <div class="stat-value" style="font-size:14px">${e1.name}</div>
+    <div class="stat-sub">${e1.isin} · TER ${e1.ter}%</div>`;
+  const e2 = pea.etfs.lqq;
+  document.getElementById('peaEtf2').innerHTML = `
+    <div class="stat-label" style="color:var(--warn)">LQQ — ${e2.leverage}</div>
+    <div class="stat-value" style="font-size:14px">${e2.name}</div>
+    <div class="stat-sub">${e2.isin} · TER ${e2.ter}%</div>`;
+
+  // Rules checklist
+  document.getElementById('peaRules').innerHTML = `
+    <div class="checklist-title">📏 Règles du Leverage Ladder</div>
+    <ul style="columns:1">
+      <li class="checked">Jour négatif → monter d'un niveau (plus de levier)</li>
+      <li class="checked">Jour positif → descendre d'un niveau (moins de levier)</li>
+      <li class="checked">Jour flat → rester au même niveau</li>
+      <li class="checked">Niveau 0 = plancher (100% PUST, pas de levier)</li>
+      <li class="checked">Niveau 2 = plafond (100% LQQ, levier ×2 max)</li>
+      <li class="warn">Attention : beta slippage sur LQQ en marchés latéraux</li>
+    </ul>`;
+
+  // Draw equity chart
+  drawPEAChart();
+}
+
+function drawPEAChart() {
+  const svg = document.getElementById('peaEquityChart');
+  if (!svg || !DATA.pea) return;
+  svg.innerHTML = '';
+
+  const eq = DATA.pea.equity;
+  const n = eq.length;
+  if (n < 2) return;
+
+  const pad = { l: 55, r: 10, t: 10, b: 25 };
+  const W = 650, H = 300;
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Find max value across all series
+  let maxVal = 0;
+  eq.forEach(d => { maxVal = Math.max(maxVal, d[1], d[2], d[3]); });
+  maxVal = Math.ceil(maxVal / 10000) * 10000;
+
+  const xS = i => pad.l + (i / (n - 1)) * plotW;
+  const yS = v => pad.t + plotH - (v / maxVal) * plotH;
+
+  // Grid lines
+  const gridSteps = [0, 25000, 50000, 75000, 100000, 125000, 150000, 175000];
+  gridSteps.filter(v => v <= maxVal).forEach(v => {
+    const y = yS(v);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
+    const label = v >= 1000 ? (v / 1000) + 'k' : v;
+    const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = label;
+    svg.appendChild(t);
+  });
+
+  // X labels (years)
+  const years = {};
+  eq.forEach((d, i) => {
+    const yr = d[0].slice(0, 4);
+    if (!years[yr]) years[yr] = i;
+  });
+  Object.entries(years).forEach(([yr, i]) => {
+    if (parseInt(yr) % 2 === 1) return; // Show every 2 years
+    const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = yr;
+    svg.appendChild(t);
+  });
+
+  // B&H ×1 line (muted)
+  const ptsX1 = eq.map((d, i) => [xS(i), yS(d[2])]);
+  polyline(svg, ptsX1, 'var(--muted)', 1.5, '4 2');
+
+  // B&H ×2 line (warn)
+  const ptsX2 = eq.map((d, i) => [xS(i), yS(d[3])]);
+  polyline(svg, ptsX2, 'var(--warn)', 1.5);
+
+  // Ladder line (accent, thicker)
+  const ptsLadder = eq.map((d, i) => [xS(i), yS(d[1])]);
+  polyline(svg, ptsLadder, 'var(--accent)', 2.5);
+
+  // Level coloring strip at bottom
+  const stripH = 4;
+  const stripY = H - pad.b + 12;
+  const levelColors = ['var(--up)', 'var(--accent)', 'var(--warn)'];
+  for (let i = 0; i < n - 1; i++) {
+    const lv = eq[i][4];
+    const x1 = xS(i), x2 = xS(i + 1);
+    svg.appendChild(el('rect', {
+      x: x1, y: stripY, width: Math.max(x2 - x1, 1), height: stripH,
+      fill: levelColors[lv], opacity: 0.6, rx: 0
+    }));
+  }
+}
+
+// ── Init ──
+function init() {
+  computeIndicators();
+  renderFromData();
+  renderPEA();
+  initTabs();
+
+  // Restore saved price
+  try {
+    const p = localStorage.getItem('rklb_p'), r = localStorage.getItem('rklb_r');
+    if (p) document.getElementById('priceInput').value = p;
+    if (r) document.getElementById('rateInput').value = r;
+  } catch (e) { }
+
+  document.getElementById('priceInput').addEventListener('input', updateSimulator);
+  document.getElementById('rateInput').addEventListener('input', updateSimulator);
+  updateSimulator();
+
+  drawSwingChart();
+  drawMRChart();
+  drawMTChart();
+  drawToriChart();
+}
+
 document.addEventListener('DOMContentLoaded', init);
