@@ -216,11 +216,11 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         x=[dates[h['idx']] for h in highs],
         y=[h['price'] for h in highs],
         mode='markers+text',
-        marker=dict(size=9, color='#f87171', symbol='triangle-down'),
+        marker=dict(size=8, color='#f87171', symbol='triangle-down'),
         text=[f"H{i+1}" for i in range(len(highs))],
         textposition='top center',
-        textfont=dict(size=9, color='#f87171'),
-        name='Swing Highs',
+        textfont=dict(size=8, color='#f87171'),
+        showlegend=False,
         hovertemplate='%{x}<br>High: $%{y:.2f}<extra>Swing High</extra>',
     ), row=1, col=1)
 
@@ -228,11 +228,11 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         x=[dates[l['idx']] for l in lows],
         y=[l['price'] for l in lows],
         mode='markers+text',
-        marker=dict(size=9, color='#4ade80', symbol='triangle-up'),
+        marker=dict(size=8, color='#4ade80', symbol='triangle-up'),
         text=[f"L{i+1}" for i in range(len(lows))],
         textposition='bottom center',
-        textfont=dict(size=9, color='#4ade80'),
-        name='Swing Lows',
+        textfont=dict(size=8, color='#4ade80'),
+        showlegend=False,
         hovertemplate='%{x}<br>Low: $%{y:.2f}<extra>Swing Low</extra>',
     ), row=1, col=1)
 
@@ -242,8 +242,8 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             x=[dates[h['idx']] for h in micro_highs],
             y=[h['price'] for h in micro_highs],
             mode='markers',
-            marker=dict(size=6, color='#fbbf24', symbol='diamond'),
-            name='Micro Highs',
+            marker=dict(size=5, color='#fbbf24', symbol='diamond'),
+            showlegend=False,
             hovertemplate='%{x}<br>$%{y:.2f}<extra>Micro High</extra>',
         ), row=1, col=1)
 
@@ -252,8 +252,8 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             x=[dates[l['idx']] for l in micro_lows],
             y=[l['price'] for l in micro_lows],
             mode='markers',
-            marker=dict(size=6, color='#a78bfa', symbol='diamond'),
-            name='Micro Lows',
+            marker=dict(size=5, color='#a78bfa', symbol='diamond'),
+            showlegend=False,
             hovertemplate='%{x}<br>$%{y:.2f}<extra>Micro Low</extra>',
         ), row=1, col=1)
 
@@ -274,7 +274,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 width=2 if not line['broken'] else 1,
                 dash='solid' if not line['broken'] else 'dot'
             ),
-            name=line['label'],
+            showlegend=False,
             hovertemplate=f"{line['label']}: $%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
         ), row=1, col=1)
 
@@ -294,11 +294,11 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
                 width=2 if not line['broken'] else 1,
                 dash='solid' if not line['broken'] else 'dot'
             ),
-            name=line['label'],
+            showlegend=False,
             hovertemplate=f"{line['label']}: $%{{y:.2f}}<br>{'BROKEN' if line['broken'] else 'Active'}<extra></extra>",
         ), row=1, col=1)
 
-    # ── Micro cascade trendlines ──
+    # ── Micro cascade trendlines (all visible) ──
     for line in mr_lines:
         ext_idx = min(n - 1, line['p2_idx'] + 8) if not line['broken'] else min(n - 1, line['break_idx'] if line['break_idx'] else line['p2_idx'] + 3)
         x_vals = [dates[line['p1_idx']], dates[line['p2_idx']], dates[ext_idx]]
@@ -310,10 +310,9 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         fig.add_trace(go.Scatter(
             x=x_vals, y=y_vals,
             mode='lines',
-            line=dict(color='rgba(251,191,36,0.6)', width=1.5, dash='dash'),
-            name=f"micro {line['label']}",
+            line=dict(color='rgba(251,191,36,0.5)', width=1.5, dash='dash'),
+            showlegend=False,
             hovertemplate=f"micro {line['label']}: $%{{y:.2f}}<extra></extra>",
-            visible='legendonly',
         ), row=1, col=1)
 
     for line in ms_lines:
@@ -327,11 +326,59 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         fig.add_trace(go.Scatter(
             x=x_vals, y=y_vals,
             mode='lines',
-            line=dict(color='rgba(167,139,250,0.6)', width=1.5, dash='dash'),
-            name=f"micro {line['label']}",
+            line=dict(color='rgba(167,139,250,0.5)', width=1.5, dash='dash'),
+            showlegend=False,
             hovertemplate=f"micro {line['label']}: $%{{y:.2f}}<extra></extra>",
-            visible='legendonly',
         ), row=1, col=1)
+
+    # ── Annotations: S/R levels on the right edge ──
+    annotations = []
+    last_close = data[-1]['close']
+
+    # Collect all active levels near price (within 30%) for annotation
+    all_levels = []
+    for line in r_lines:
+        if not line['broken'] and abs(line['distance_pct']) < 30:
+            all_levels.append((line['current_line_price'], line['label'], '#f87171', 'resistance'))
+    for line in s_lines:
+        if not line['broken'] and abs(line['distance_pct']) < 30:
+            all_levels.append((line['current_line_price'], line['label'], '#4ade80', 'support'))
+    for line in mr_lines:
+        if not line['broken'] and abs(line['distance_pct']) < 20:
+            all_levels.append((line['current_line_price'], f"m{line['label']}", '#fbbf24', 'micro_r'))
+    for line in ms_lines:
+        if not line['broken'] and abs(line['distance_pct']) < 20:
+            all_levels.append((line['current_line_price'], f"m{line['label']}", '#a78bfa', 'micro_s'))
+
+    # Add current price
+    all_levels.append((last_close, f"Prix ${last_close:.2f}", '#818cf8', 'price'))
+
+    # Sort by price descending
+    all_levels.sort(key=lambda x: -x[0])
+
+    # Add as y-axis annotations on the right
+    for price, label, color, kind in all_levels:
+        is_price = kind == 'price'
+        annotations.append(dict(
+            x=1.0, xref='paper',
+            y=price, yref='y',
+            text=f"<b>{label}</b> ${price:.0f}" if not is_price else f"<b>▶ ${price:.2f}</b>",
+            showarrow=False,
+            font=dict(size=10 if not is_price else 11, color=color),
+            xanchor='left',
+            bgcolor='rgba(15,17,23,0.8)' if not is_price else 'rgba(129,140,248,0.15)',
+            bordercolor=color if is_price else 'rgba(0,0,0,0)',
+            borderwidth=1 if is_price else 0,
+            borderpad=2,
+        ))
+
+        # Add horizontal line across chart for active levels near price
+        if abs((price - last_close) / last_close * 100) < 15 and not is_price:
+            fig.add_hline(
+                y=price, row=1, col=1,
+                line=dict(color=color, width=0.5, dash='dot'),
+                opacity=0.3,
+            )
 
     # ── Layout ──
     fig.update_layout(
@@ -346,15 +393,10 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
         xaxis_rangeslider_visible=False,
         xaxis2_rangeslider_visible=False,
         height=750,
-        margin=dict(l=50, r=20, t=50, b=30),
-        legend=dict(
-            orientation='h',
-            yanchor='bottom', y=1.02,
-            xanchor='left', x=0,
-            font=dict(size=10),
-            bgcolor='rgba(0,0,0,0)',
-        ),
+        margin=dict(l=50, r=120, t=50, b=30),
+        showlegend=False,
         hovermode='x unified',
+        annotations=annotations,
     )
 
     # Zoom buttons
@@ -364,7 +406,7 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             dict(
                 type='buttons',
                 direction='right',
-                x=0.5, y=1.08,
+                x=0.5, y=1.05,
                 xanchor='center',
                 buttons=[
                     dict(label='Vue complète',
