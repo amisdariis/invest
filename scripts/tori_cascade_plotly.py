@@ -15,6 +15,7 @@ Usage:
 
 import csv
 import json
+import re
 import argparse
 import os
 from datetime import datetime
@@ -492,6 +493,128 @@ def build_setup_json(r_lines, s_lines, mr_lines, ms_lines, data):
 
 
 # ──────────────────────────────────────────────
+# Update data.js (dashboard SVG chart)
+# ──────────────────────────────────────────────
+def update_data_js(data_js_path, highs, lows, r_lines, s_lines, data, setup, eur_rate=1.0):
+    """Update the zigzag_pivots section in data.js with cascade trendlines.
+    Prices in highs/lows/lines are in EUR; data.js OHLCV is in USD,
+    so we convert back to USD by multiplying by eur_rate."""
+    with open(data_js_path, 'r') as f:
+        content = f.read()
+
+    r = eur_rate  # multiply EUR prices by this to get USD
+
+    # Build new zigzag_pivots JSON block (back to USD for data.js compatibility)
+    swing_highs_json = json.dumps(
+        [{"idx": h['idx'], "price": round(h['price'] * r, 2), "date": h['date']} for h in highs],
+        indent=12
+    )
+    swing_lows_json = json.dumps(
+        [{"idx": l['idx'], "price": round(l['price'] * r, 2), "date": l['date']} for l in lows],
+        indent=12
+    )
+
+    # Build trendlines for the dashboard (keep only the most relevant ones near price)
+    dashboard_trendlines = []
+    for line in r_lines:
+        if abs(line['distance_pct']) < 50:  # Only lines within 50% of current price
+            name = line['label']
+            if line['broken']:
+                name += " (cassé)"
+            dashboard_trendlines.append({
+                "type": "resistance",
+                "label": name,
+                "from_idx": line['p1_idx'],
+                "from_price": round(line['p1_price'] * r, 2),
+                "to_idx": line['p2_idx'],
+                "to_price": round(line['p2_price'] * r, 2),
+                "touches": 2,
+                "grade": "A" if not line['broken'] else "B",
+                "broken": line['broken'],
+                "extend": not line['broken'],
+                "current_price": round(line['current_line_price'] * r, 2),
+                "distance_pct": line['distance_pct'],
+                "note": f"Cascade {name}"
+            })
+
+    for line in s_lines:
+        if abs(line['distance_pct']) < 50:
+            name = line['label']
+            if line['broken']:
+                name += " (cassé)"
+            dashboard_trendlines.append({
+                "type": "support",
+                "label": name,
+                "from_idx": line['p1_idx'],
+                "from_price": round(line['p1_price'] * r, 2),
+                "to_idx": line['p2_idx'],
+                "to_price": round(line['p2_price'] * r, 2),
+                "touches": 2,
+                "grade": "A" if not line['broken'] else "B",
+                "broken": line['broken'],
+                "extend": not line['broken'],
+                "current_price": round(line['current_line_price'] * r, 2),
+                "distance_pct": line['distance_pct'],
+                "note": f"Cascade {name}"
+            })
+
+    trendlines_json = json.dumps(dashboard_trendlines, indent=10)
+
+    # Build setup block
+    conv = setup.get('convergence')
+    last_close = data[-1]['close']
+
+    # Find nearest active resistance and support for setup
+    active_r = [l for l in r_lines if not l['broken'] and abs(l['distance_pct']) < 20]
+    active_s = [l for l in s_lines if not l['broken'] and abs(l['distance_pct']) < 50]
+    nearest_r = min(active_r, key=lambda x: abs(x['distance_pct'])) if active_r else None
+    nearest_s = min(active_s, key=lambda x: abs(x['distance_pct'])) if active_s else None
+
+    # Convert setup prices to USD for data.js
+    r_price_usd = round(nearest_r['current_line_price'] * r, 2) if nearest_r else 0
+    s_price_usd = round(nearest_s['current_line_price'] * r, 2) if nearest_s else 0
+    last_close_usd = round(last_close * r, 2)
+
+    setup_obj = {
+        "type": "cascade_pennant" if conv else "cascade_trend",
+        "bias": "bearish" if (nearest_r and nearest_r['distance_pct'] < 0 and abs(nearest_r['distance_pct']) < 10) else "neutral",
+        "action_line": nearest_r['label'] if nearest_r else "—",
+        "action_line_price": r_price_usd,
+        "safety_line_price": s_price_usd,
+    }
+    if conv:
+        setup_obj["apex_idx"] = conv['apex_idx']
+        setup_obj["apex_price"] = round(conv['apex_price'] * r, 2)
+        trigger_up_usd = round(r_price_usd * 1.01, 2)
+        trigger_down_usd = round(s_price_usd * 0.99, 2)
+        setup_obj["break_up"] = {"trigger": f"Close > €{round(r_price_usd/r*1.01,2)}", "stop": s_price_usd, "target_1r": round(trigger_up_usd * 1.1, 2)}
+        setup_obj["bounce_down"] = {"trigger": f"Rejet à {nearest_r['label']} ~€{nearest_r['current_line_price']:.0f}" if nearest_r else "—", "entry": last_close_usd, "stop": trigger_up_usd, "target": s_price_usd}
+
+    setup_json = json.dumps(setup_obj, indent=10)
+
+    # Replace the zigzag_pivots block in data.js
+    # Pattern: from "zigzag_pivots": { ... to the closing of the setup block
+    pattern = r'("zigzag_pivots"\s*:\s*\{)(.*?)(\},\s*"checklist")'
+    replacement_block = f'''"zigzag_pivots": {{
+          "swing_highs": {swing_highs_json},
+          "swing_lows": {swing_lows_json},
+          "trendlines": {trendlines_json},
+          "setup": {setup_json}
+        }},
+        "checklist"'''
+
+    new_content = re.sub(pattern, lambda m: replacement_block, content, flags=re.DOTALL)
+
+    if new_content == content:
+        print("⚠️  Could not find zigzag_pivots block in data.js — skipping update")
+        return False
+
+    with open(data_js_path, 'w') as f:
+        f.write(new_content)
+    return True
+
+
+# ──────────────────────────────────────────────
 # Main
 # ──────────────────────────────────────────────
 def main():
@@ -572,6 +695,15 @@ def main():
     with open(json_path, 'w') as f:
         json.dump(setup, f, indent=2)
     print(f"✅ Setup JSON saved to {json_path}")
+
+    # ── Update data.js for dashboard SVG chart ──
+    data_js_path = os.path.join(repo_root, 'docs', 'js', 'data.js')
+    if os.path.exists(data_js_path):
+        ok = update_data_js(data_js_path, highs, lows, r_lines, s_lines, data, setup, eur_rate=eur_rate)
+        if ok:
+            print(f"✅ data.js updated (tori zigzag_pivots section)")
+    else:
+        print(f"⚠️  data.js not found at {data_js_path}")
 
     # ── Summary ──
     print(f"\n{'='*60}")
