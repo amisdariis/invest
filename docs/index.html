@@ -132,6 +132,7 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
   <div class="tab active" data-tab="position">📊 Position</div>
   <div class="tab" data-tab="analyse">📈 Analyse & Signaux</div>
   <div class="tab" data-tab="pea">🏦 PEA Nasdaq</div>
+  <div class="tab" data-tab="tori">📐 Tori Cascade</div>
 </div>
 
 <!-- ═══════════ TAB 1: POSITION ═══════════ -->
@@ -303,11 +304,19 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
 </div>
 
+<!-- ═══════════ TAB 4: TORI CASCADE ═══════════ -->
+<div class="tab-content" id="tab-tori">
+  <iframe id="toriFrame" src="tori_cascade.html" style="width:100%;height:800px;border:none;border-radius:var(--radius);background:var(--surface);" loading="lazy"></iframe>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">
+    Généré par <code>scripts/tori_cascade_plotly.py</code> — relancer pour mettre à jour
+  </div>
+</div>
+
 <div class="footer" id="footer"></div>
 
-<script src="js/data.js?v=20261212b"></script>
+<script src="js/data.js?v=20261212c"></script>
 <script src="js/indicators.js?v=20261211c"></script>
 <script src="js/charts.js?v=20261211e"></script>
-<script src="js/app.js?v=20261212b"></script>
+<script src="js/app.js?v=20261212c"></script>
 </body>
 </html>

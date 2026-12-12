@@ -1,0 +1,146 @@
+{
+  "last_close": 56.67,
+  "last_date": "2026-12-10",
+  "major_resistances": [
+    {
+      "label": "R1",
+      "price": 8.49,
+      "dist": 567.64,
+      "broken": true
+    },
+    {
+      "label": "R2",
+      "price": 113.55,
+      "dist": -50.09,
+      "broken": false
+    },
+    {
+      "label": "R3",
+      "price": 94.5,
+      "dist": -40.03,
+      "broken": false
+    },
+    {
+      "label": "R4",
+      "price": 31.87,
+      "dist": 77.79,
+      "broken": true
+    },
+    {
+      "label": "R5",
+      "price": 84.1,
+      "dist": -32.62,
+      "broken": false
+    },
+    {
+      "label": "R6",
+      "price": 59.17,
+      "dist": -4.22,
+      "broken": false
+    }
+  ],
+  "major_supports": [
+    {
+      "label": "S1",
+      "price": 52.18,
+      "dist": 8.6,
+      "broken": true
+    },
+    {
+      "label": "S2",
+      "price": 33.66,
+      "dist": 68.36,
+      "broken": false
+    },
+    {
+      "label": "S3",
+      "price": 33.17,
+      "dist": 70.85,
+      "broken": false
+    },
+    {
+      "label": "S4",
+      "price": 40.86,
+      "dist": 38.71,
+      "broken": false
+    }
+  ],
+  "micro_resistances": [
+    {
+      "label": "R1",
+      "price": 18.94,
+      "dist": 199.29,
+      "broken": true
+    },
+    {
+      "label": "R2",
+      "price": 120.06,
+      "dist": -52.8,
+      "broken": false
+    },
+    {
+      "label": "R3",
+      "price": 30.16,
+      "dist": 87.9,
+      "broken": true
+    },
+    {
+      "label": "R4",
+      "price": 24.56,
+      "dist": 130.74,
+      "broken": true
+    },
+    {
+      "label": "R5",
+      "price": 68.03,
+      "dist": -16.69,
+      "broken": false
+    },
+    {
+      "label": "R6",
+      "price": 59.82,
+      "dist": -5.27,
+      "broken": false
+    }
+  ],
+  "micro_supports": [
+    {
+      "label": "S1",
+      "price": -10.43,
+      "dist": -643.34,
+      "broken": false
+    },
+    {
+      "label": "S2",
+      "price": 46.55,
+      "dist": 21.74,
+      "broken": false
+    },
+    {
+      "label": "S3",
+      "price": 32.15,
+      "dist": 76.25,
+      "broken": false
+    },
+    {
+      "label": "S4",
+      "price": 57.53,
+      "dist": -1.5,
+      "broken": true
+    },
+    {
+      "label": "S5",
+      "price": 56.03,
+      "dist": 1.14,
+      "broken": false
+    }
+  ],
+  "convergence": {
+    "type": "pennant",
+    "apex_idx": 93.8,
+    "apex_price": 58.92,
+    "bars_away": 2.8,
+    "r_label": "R6",
+    "s_label": "S5"
+  }
+}
