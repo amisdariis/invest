@@ -220,9 +220,7 @@ function drawToriChart() {
     svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: pYS(v), y2: pYS(v), stroke: 'var(--border)', 'stroke-width': '1' }));
     const t = el('text', { x: mg.l - 4, y: pYS(v) + 3.5, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '9' }); t.textContent = '$' + v; svg.appendChild(t);
   }
-  const S50 = sma(closes, 50);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), SMA20[i] !== null ? pYS(SMA20[i]) : null]), 'var(--accent)', 1.5);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), S50[i] !== null ? pYS(S50[i]) : null]), 'var(--warn)', 1.5);
+  // Close line only (no SMA — keep chart clean like Plotly cascade)
   polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(closes[i])]), 'var(--fg)', 1.5);
 
   // ── ZIGZAG PIVOTS & TRENDLINES ──
@@ -325,23 +323,7 @@ function drawToriChart() {
     }
   }
 
-  // ── BACKTEST TRADES ──
-  const trades = DATA.algo.strategies.tori_trendline.trades_chart || [];
-  function findIdx(price) {
-    let best = -1, bestD = 999;
-    for (let i = 0; i < N; i++) { const d = Math.abs(closes[i] - price); if (d < bestD) { bestD = d; best = i; } }
-    return best;
-  }
-  trades.forEach(tr => {
-    const ei = findIdx(tr.entryP), xi = findIdx(tr.exitP);
-    if (ei < 0 || xi < 0) return;
-    const col = tr.win ? 'var(--up)' : 'var(--down)';
-    svg.appendChild(el('line', { x1: xS(ei), y1: pYS(tr.entryP), x2: xS(xi), y2: pYS(tr.exitP), stroke: col, 'stroke-width': '1.5', 'stroke-dasharray': '4 2', opacity: '0.6' }));
-    svg.appendChild(el('circle', { cx: xS(ei), cy: pYS(tr.entryP), r: '5', fill: tr.dir === 'long' ? 'var(--up)' : 'var(--down)', stroke: 'var(--surface)', 'stroke-width': '2' }));
-    svg.appendChild(el('circle', { cx: xS(xi), cy: pYS(tr.exitP), r: '4', fill: col, stroke: 'var(--surface)', 'stroke-width': '2' }));
-    const lbl = el('text', { x: xS(xi) + 8, y: pYS(tr.exitP) + 3, fill: col, 'font-size': '9', 'font-weight': '600' }); lbl.textContent = tr.pnl; svg.appendChild(lbl);
-    svg.appendChild(el('line', { x1: xS(ei) - 10, y1: pYS(tr.sl), x2: xS(ei) + 10, y2: pYS(tr.sl), stroke: 'var(--down)', 'stroke-width': '1', 'stroke-dasharray': '2 2', opacity: '0.5' }));
-  });
+  // (backtest trades removed — cascade method has no simulated trades)
 
   const lc = closes[N - 1];
   svg.appendChild(el('circle', { cx: xS(N - 1), cy: pYS(lc), r: '4', fill: 'var(--fg)', stroke: 'var(--surface)', 'stroke-width': '2' }));
