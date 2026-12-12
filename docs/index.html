@@ -306,7 +306,9 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
 <!-- ═══════════ TAB 4: TORI CASCADE ═══════════ -->
 <div class="tab-content" id="tab-tori">
-  <iframe id="toriFrame" src="tori_cascade.html" style="width:100%;height:800px;border:none;border-radius:var(--radius);background:var(--surface);" loading="lazy"></iframe>
+  <div style="width:100vw;position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;">
+    <iframe id="toriFrame" src="tori_cascade.html" style="width:100%;height:90vh;border:none;background:var(--surface);display:block;" loading="lazy"></iframe>
+  </div>
   <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">
     Généré par <code>scripts/tori_cascade_plotly.py</code> — relancer pour mettre à jour
   </div>
