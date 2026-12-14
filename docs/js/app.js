@@ -449,7 +449,7 @@ function renderPEA() {
     const container = document.getElementById('peaLadder').parentElement;
     container.insertBefore(statusEl, document.getElementById('peaEquityChart')?.parentElement || null);
   }
-  const m = pea.metrics || {};
+  const ms = pea.metrics || {};
   const entryP = pea.entryPrice || 0;
   const descentHigh = (entryP * 1.02).toFixed(2);
   const descentLow = (entryP * 0.98).toFixed(2);
@@ -496,12 +496,12 @@ function renderPEA() {
     <div style="margin-top:12px;padding:8px;background:var(--bg);border-radius:6px;font-size:12px;line-height:1.6">
       <div style="font-weight:600;margin-bottom:4px">📈 Backtest 10 ans (QQQ)</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
-        <div>Return: <b style="color:var(--up)">+${m.totalReturn || 0}%</b></div>
-        <div>Sharpe: <b>${(m.sharpe || 0).toFixed(2)}</b></div>
-        <div>Ann.: <b>~${m.annualized || 0}%</b></div>
-        <div>MaxDD: <b style="color:var(--down)">-${m.maxDrawdown || 0}%</b></div>
-        <div>Trans.: <b>${m.transitions || 0}</b></div>
-        <div>B&H ×2: +${m.bhX2Return || 0}%</div>
+        <div>Return: <b style="color:var(--up)">+${ms.totalReturn || 0}%</b></div>
+        <div>Sharpe: <b>${(ms.sharpe || 0).toFixed(2)}</b></div>
+        <div>Ann.: <b>~${ms.annualized || 0}%</b></div>
+        <div>MaxDD: <b style="color:var(--down)">-${ms.maxDrawdown || 0}%</b></div>
+        <div>Trans.: <b>${ms.transitions || 0}</b></div>
+        <div>B&H ×2: +${ms.bhX2Return || 0}%</div>
       </div>
       <div style="margin-top:6px;color:var(--text-dim)">
         Filtre: ${(pea.metrics.transitions || 658) < 800 ? '✅' : '⚠️'} bloque ~76% des descentes → smart protection crashes
