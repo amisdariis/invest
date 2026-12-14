@@ -16,7 +16,16 @@ function renderFromData() {
 
   // Banner
   const banner = document.getElementById('swingBanner');
-  if (pos.status === 'closed') {
+  if (pos.status === 'open' && pos.last_swing) {
+    const sw = pos.last_swing;
+    banner.style.background = 'var(--warn-wash)';
+    banner.style.border = '1px solid var(--warn)';
+    const daysLeft = Math.ceil((new Date(sw.deadline) - new Date()) / 86400000);
+    banner.innerHTML = `<div style="font-size:18px">⏳</div><div>
+      <div class="swing-banner-title" style="color:var(--warn)">SWING #${sw.id} OUVERT — ${sw.sell_shares} parts vendues @ €${sw.sell_price_eur.toFixed(2).replace('.',',')}</div>
+      <div class="swing-banner-sub">Target rachat ≤€${sw.target_rebuy_eur.toFixed(2).replace('.',',')} · Deadline ${sw.deadline.slice(5).replace('-','/')} (${daysLeft}j)</div>
+    </div>`;
+  } else if (pos.status === 'closed') {
     banner.style.background = 'var(--up-wash)';
     banner.style.border = '1px solid var(--up)';
     banner.innerHTML = `<div style="font-size:18px">✅</div><div>
@@ -26,7 +35,28 @@ function renderFromData() {
   }
 
   // Hero
-  if (pos.last_swing) {
+  if (pos.status === 'open' && pos.last_swing) {
+    const sw = pos.last_swing;
+    document.getElementById('heroLabel').textContent = 'S#' + sw.id + ' ouvert — Cash swing';
+    document.getElementById('heroValue').textContent = sw.sell_total ? sw.sell_total.toLocaleString('fr-FR', { minimumFractionDigits: 0 }) + ' €' : '';
+    document.getElementById('heroBadge').textContent = '⏳ Vendu ' + sw.sell_shares + ' × €' + sw.sell_price_eur.toFixed(2).replace('.',',') + ' le ' + sw.sell_date.slice(5).replace('-','/');
+
+    // Render paliers below hero if container exists
+    let paliersEl = document.getElementById('paliersInfo');
+    if (!paliersEl) {
+      paliersEl = document.createElement('div');
+      paliersEl.id = 'paliersInfo';
+      paliersEl.style.cssText = 'margin-top:12px;padding:12px;border-radius:8px;background:var(--wash);font-size:13px;line-height:1.8;';
+      document.getElementById('heroBadge').parentElement.appendChild(paliersEl);
+    }
+    const paliers = sw.paliers || [];
+    paliersEl.innerHTML = `
+      <div style="font-weight:500;margin-bottom:4px;">Paliers de rachat</div>
+      ${paliers.map(p => `<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">${p.label}</span><span style="font-weight:500">€${p.price_eur.toFixed(2).replace('.',',')}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);">
+        <span style="color:var(--down)">Stop rachat (+5%)</span><span style="font-weight:500;color:var(--down)">€${sw.stop_rachat_eur.toFixed(2).replace('.',',')}</span>
+      </div>`;
+  } else if (pos.last_swing && pos.last_swing.gain_eur !== undefined) {
     document.getElementById('heroLabel').textContent = 'Bilan S#' + pos.last_swing.id + ' (clôturé ' + pos.last_swing.buy_date.slice(5).replace('-', ' ') + ')';
     document.getElementById('heroValue').textContent = '+' + pos.last_swing.gain_eur.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
     document.getElementById('heroBadge').textContent = '✅ +' + pos.last_swing.bonus_parts + ' parts bonus (' + pos.last_swing.sell_shares + '→' + pos.last_swing.buy_shares + ')';
@@ -306,19 +336,53 @@ function renderPEA() {
   document.getElementById('peaLevel').textContent = 'Niv. ' + pea.currentLevel;
   document.getElementById('peaLevelSub').textContent = pea.currentLevelName;
   document.getElementById('peaLeverage').textContent = pea.effectiveLeverage;
-  document.getElementById('peaLeverageSub').textContent = pea.lastNasdaqRet >= 0 ? '↓ descente si positif' : '↑ montée si négatif';
-
-  // Action
-  const actionEl = document.getElementById('peaAction');
-  if (pea.currentLevel === 0) {
-    actionEl.innerHTML = '<span style="color:var(--up)">✅ Pas d\'action</span>';
-    document.getElementById('peaActionSub').textContent = '100% PUST — position de base';
-  } else if (pea.currentLevel === 1) {
-    actionEl.innerHTML = '<span style="color:var(--accent)">🔄 50% → LQQ</span>';
-    document.getElementById('peaActionSub').textContent = 'Convertir la moitié en LQQ';
+  // Show cost change vs entry if available
+  if (pea.costChange !== undefined) {
+    document.getElementById('peaLeverageSub').textContent = '|Cost|: ' + Math.abs(pea.costChange).toFixed(1) + '% vs entry';
   } else {
-    actionEl.innerHTML = '<span style="color:var(--warn)">⚡ 100% LQQ</span>';
-    document.getElementById('peaActionSub').textContent = 'Tout en levier ×2';
+    document.getElementById('peaLeverageSub').textContent = pea.lastNasdaqRet >= 0 ? '↓ descente si |cost| ≥2%' : '↑ montée immédiate';
+  }
+
+  // Action — show the action from data.js (direction-aware)
+  const actionEl = document.getElementById('peaAction');
+  if (pea.action) {
+    const isNoAction = pea.action.toLowerCase().includes('pas d\'action') || pea.action.toLowerCase().includes('pas d\'action') || pea.action.toLowerCase().includes('rester');
+    const isDescend = pea.action.toLowerCase().includes('descendre');
+    const isMontee = pea.action.toLowerCase().includes('monter');
+    if (isNoAction || pea.currentLevel === 0) {
+      actionEl.innerHTML = '<span style="color:var(--up)">✅ ' + pea.action + '</span>';
+      document.getElementById('peaActionSub').textContent = pea.actionDetail || pea.currentLevelName;
+    } else if (isDescend) {
+      actionEl.innerHTML = '<span style="color:var(--up)">↓ Descendre un échelon</span>';
+      document.getElementById('peaActionSub').textContent = pea.actionDetail || pea.action;
+    } else if (isMontee) {
+      actionEl.innerHTML = '<span style="color:var(--warn)">↑ Monter un échelon</span>';
+      document.getElementById('peaActionSub').textContent = pea.actionDetail || pea.action;
+    } else {
+      actionEl.innerHTML = '<span style="color:var(--accent)">🔄 ' + pea.action + '</span>';
+      document.getElementById('peaActionSub').textContent = pea.actionDetail || pea.currentLevelName;
+    }
+  } else {
+    actionEl.innerHTML = '<span style="color:var(--up)">✅ Pas d\'action</span>';
+    document.getElementById('peaActionSub').textContent = pea.currentLevelName;
+  }
+
+  // PEA Holdings summary
+  if (pea.holdings && pea.holdings.length > 0) {
+    let holdingsEl = document.getElementById('peaHoldings');
+    if (!holdingsEl) {
+      holdingsEl = document.createElement('div');
+      holdingsEl.id = 'peaHoldings';
+      holdingsEl.style.cssText = 'margin:12px 0;padding:12px;border-radius:8px;background:var(--wash);font-size:13px;';
+      const container = document.getElementById('peaLadder');
+      if (container) container.parentElement.insertBefore(holdingsEl, container);
+    }
+    holdingsEl.innerHTML = `
+      <div style="font-weight:500;margin-bottom:8px;">💼 Positions PEA — ${pea.totalValue ? pea.totalValue.toLocaleString('fr-FR') + ' €' : ''} ${pea.pnl ? '<span style="color:var(--down)">' + pea.pnl.toLocaleString('fr-FR') + ' €</span>' : ''}</div>
+      ${pea.holdings.map(h => `<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);">
+        <span>${h.name}</span>
+        <span style="font-weight:500">${h.value.toLocaleString('fr-FR')} € <span style="color:${h.pct_change >= 0 ? 'var(--up)' : 'var(--down)'};font-size:12px">${h.pct_change >= 0 ? '+' : ''}${h.pct_change}%</span></span>
+      </div>`).join('')}`;
   }
 
   // Ladder visualization
@@ -361,17 +425,88 @@ function renderPEA() {
     <div class="stat-value" style="font-size:14px">${e2.name}</div>
     <div class="stat-sub">${e2.isin} · TER ${e2.ter}%</div>`;
 
-  // Rules checklist
+  // Rules checklist — asymmetric strategy
+  const rulesData = pea.rules || {};
   document.getElementById('peaRules').innerHTML = `
-    <div class="checklist-title">📏 Règles du Leverage Ladder</div>
+    <div class="checklist-title">📏 Règles Ladder Asymétrique</div>
     <ul style="columns:1">
-      <li class="checked">Jour négatif → monter d'un niveau (plus de levier)</li>
-      <li class="checked">Jour positif → descendre d'un niveau (moins de levier)</li>
-      <li class="checked">Jour flat → rester au même niveau</li>
-      <li class="checked">Niveau 0 = plancher (100% PUST, pas de levier)</li>
+      <li class="checked">⬆ MONTER : ${rulesData.up || 'jour négatif → monter immédiatement'}</li>
+      <li class="checked">⬇ DESCENDRE : ${rulesData.down || 'seulement si prix ≥ +2% vs prix d\'entrée du niveau'}</li>
+      <li class="checked">Niveau 0 = plancher (100% L8IN, pas de levier)</li>
       <li class="checked">Niveau 2 = plafond (100% LQQ, levier ×2 max)</li>
-      <li class="warn">Attention : beta slippage sur LQQ en marchés latéraux</li>
+      <li class="checked">Weekend fermé — pas d'action sam/dim, lundi suit vendredi</li>
+      ${pea.entryPrice ? '<li class="checked">Entry : $' + pea.entryPrice + ' (' + pea.entryDate + ') · Descente si ≥$' + (pea.entryPrice * 1.02).toFixed(2) + ' ou ≤$' + (pea.entryPrice * 0.98).toFixed(2) + '</li>' : ''}
+      <li class="warn">Backtest 10 ans : +${(pea.metrics || {}).totalReturn || 3002}%, Sharpe ${((pea.metrics || {}).sharpe || 1.02).toFixed(2)}, ${(pea.metrics || {}).transitions || 658} transitions</li>
     </ul>`;
+
+  // Strategy status dashboard
+  let statusEl = document.getElementById('peaStratStatus');
+  if (!statusEl) {
+    statusEl = document.createElement('div');
+    statusEl.id = 'peaStratStatus';
+    statusEl.className = 'card';
+    statusEl.style.marginTop = '12px';
+    const container = document.getElementById('peaLadder').parentElement;
+    container.insertBefore(statusEl, document.getElementById('peaEquityChart')?.parentElement || null);
+  }
+  const m = pea.metrics || {};
+  const entryP = pea.entryPrice || 0;
+  const descentHigh = (entryP * 1.02).toFixed(2);
+  const descentLow = (entryP * 0.98).toFixed(2);
+  const absCost = Math.abs(pea.costChange || 0);
+  const canDescend = absCost >= 2;
+  const nextAction = pea.lastNasdaqRet < 0
+    ? (pea.currentLevel < 2 ? '⬆ Monter au niveau ' + (pea.currentLevel + 1) : '— Déjà au plafond')
+    : (canDescend && pea.currentLevel > 0 ? '⬇ Descendre au niveau ' + (pea.currentLevel - 1) : '— Pas de descente (abs(cost) < 2%)');
+
+  statusEl.innerHTML = `
+    <div class="checklist-title">📊 Statut Stratégie Ladder</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <div class="stat-box">
+        <div class="stat-label">Niveau actuel</div>
+        <div class="stat-value" style="color:${levelColors[pea.currentLevel]}">${pea.currentLevel}/2</div>
+        <div class="stat-sub">${pea.currentLevelName}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Levier effectif</div>
+        <div class="stat-value">${pea.effectiveLeverage}</div>
+        <div class="stat-sub">${['100% L8IN','50/50','100% LQQ'][pea.currentLevel]}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Entry price</div>
+        <div class="stat-value">$${entryP}</div>
+        <div class="stat-sub">Depuis ${pea.entryDate || '—'}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">|Cost| vs entry</div>
+        <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(1)}%</div>
+        <div class="stat-sub">${canDescend ? '✅ Descente autorisée' : '🔒 < 2% — bloqué'}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Seuils descente</div>
+        <div class="stat-value" style="font-size:14px">≥$${descentHigh} ou ≤$${descentLow}</div>
+        <div class="stat-sub">|Δ| ≥ 2% du prix d'entrée</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Prochaine action</div>
+        <div class="stat-value" style="font-size:13px">${nextAction}</div>
+        <div class="stat-sub">Selon dernière séance ${pea.lastNasdaqRet >= 0 ? '(↑)' : '(↓)'}</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:8px;background:var(--bg);border-radius:6px;font-size:12px;line-height:1.6">
+      <div style="font-weight:600;margin-bottom:4px">📈 Backtest 10 ans (QQQ)</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+        <div>Return: <b style="color:var(--up)">+${m.totalReturn || 0}%</b></div>
+        <div>Sharpe: <b>${(m.sharpe || 0).toFixed(2)}</b></div>
+        <div>Ann.: <b>~${m.annualized || 0}%</b></div>
+        <div>MaxDD: <b style="color:var(--down)">-${m.maxDrawdown || 0}%</b></div>
+        <div>Trans.: <b>${m.transitions || 0}</b></div>
+        <div>B&H ×2: +${m.bhX2Return || 0}%</div>
+      </div>
+      <div style="margin-top:6px;color:var(--text-dim)">
+        Filtre: ${(pea.metrics.transitions || 658) < 800 ? '✅' : '⚠️'} bloque ~76% des descentes → smart protection crashes
+      </div>
+    </div>`;
 
   // Draw equity chart
   drawPEAChart();

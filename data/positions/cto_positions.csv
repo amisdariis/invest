@@ -1,0 +1,2 @@
+ticker,name,broker,shares_total,shares_held,shares_swing,pru_eur,pmp_eur,last_price_eur,last_price_usd,last_date,swing_id,swing_status,swing_sell_date,swing_sell_price_eur,swing_sell_shares,swing_cash_eur,swing_target_rebuy_eur,swing_stop_rachat_eur,swing_deadline,p1_eur,p2_eur,p3_eur,cumul_gains_eur,cumul_bonus_parts,win_rate
+RKLB,Rocket Lab USA,Trade Republic,888,8,880,43.79,50.50,51.33,55.37,2026-12-11,6,open,2026-12-08,51.47,880,45296.00,48.90,54.04,2026-12-29,47.87,46.32,44.78,9209.00,179.6,100%

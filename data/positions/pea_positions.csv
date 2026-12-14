@@ -1,0 +1,5 @@
+ticker,name,isin,broker,type,value_eur,pct_change,leverage,pea_total_eur,pea_pnl_eur,ladder_level,ladder_level_name,ladder_effective_leverage,ladder_action_today,last_nasdaq_ret_pct,last_nasdaq_date,notes
+LQQ,Nasdaq 100 2x Lev EUR (Acc),FR0010342592,Trade Republic,ETF Nasdaq x2,3242.81,-17.73%,x2,5639.21,-827.68,2,100% LQQ,2x,"Pas d'action — rester 100% LQQ",+1.10%,2026-12-11,"Stratégie asymétrique cost≥2%: entry $757.73 (7 oct), cost -15.4%, descente si abs(cost) ≥2% vs entry"
+L8IN,Amundi PEA Nasdaq-100 UCITS ETF Acc,FR0011871110,Trade Republic,ETF Nasdaq x1,0.00,0.00%,x1,,,,,,,,Pas détenu — achat si descente ladder
+PMSE,PEA MSCI Europe EUR (Acc),,Trade Republic,ETF Europe,1577.40,-2.86%,x1,,,,,,,,Hors ladder — Buy & Hold Europe
+PMER,PEA MSCI Emerging Markets ES,,Trade Republic,ETF Emerging,819.00,-9.15%,x1,,,,,,,,Hors ladder — Buy & Hold Emerging
