@@ -71,7 +71,34 @@ def compute_from_transactions(transactions, current_shares):
         print(f"  {date:<12} {typ:<6} {sign}€{amount:>10,.2f}  {label}")
 
     cash_net = total_buys - total_sells
-    pru = cash_net / current_shares if current_shares > 0 else 0
+
+    # PRU = cash net investi / parts
+    # Quand swing ouvert (0 parts) : exclure la vente ouverte, PRU = cash avant vente / parts avant vente
+    if current_shares > 0:
+        pru = cash_net / current_shares
+        pru_shares = current_shares
+    else:
+        # Trouver le swing ouvert (vente sans rachat)
+        open_ids = [sid for sid in swing_sells if sid not in swing_buys or swing_buys[sid] == 0]
+        if open_ids:
+            last_open = max(open_ids)
+            open_sell_amount = swing_sells[last_open]
+            cash_net_before = total_buys - (total_sells - open_sell_amount)
+            # Lire le nombre de parts vendues depuis swings.json
+            swings_data = []
+            if SWINGS_PATH.exists():
+                swings_data = load_json(SWINGS_PATH)
+            shares_before = 0
+            for s in swings_data:
+                if s.get("id") == last_open:
+                    shares_before = s.get("shares_sold", 0)
+                    break
+            pru = cash_net_before / shares_before if shares_before > 0 else 0
+            pru_shares = shares_before
+            print(f"\n  ⚠️  Swing #{last_open} ouvert — PRU calculé avant vente : €{cash_net_before:,.2f} / {shares_before} = €{pru:.2f}")
+        else:
+            pru = 0
+            pru_shares = 0
 
     print(f"\n  {'═'*55}")
     print(f"  Total achats:  €{total_buys:>12,.2f}")
