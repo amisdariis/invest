@@ -11,7 +11,7 @@
     "fees": 1.0,
     "gain_eur": 1224.0,
     "bonus_parts": 20,
-    "pru_after": null,
+    "pru_after": 54.08,
     "duration_days": 5,
     "catalyst": "Hausse post-été, volumes déclinants, 0 catalyseur"
   },
@@ -27,7 +27,7 @@
     "fees": 1.0,
     "gain_eur": 863.0,
     "bonus_parts": 13,
-    "pru_after": null,
+    "pru_after": 53.09,
     "duration_days": 6,
     "catalyst": "Rebond technique rapide, RSI élevé"
   },
@@ -43,7 +43,7 @@
     "fees": 1.0,
     "gain_eur": 62.75,
     "bonus_parts": 29.6,
-    "pru_after": null,
+    "pru_after": 50.96,
     "duration_days": 1,
     "catalyst": "Rally post-earnings, volumes déclinants, RSI >70",
     "emoji": "⚡"
@@ -60,7 +60,7 @@
     "fees": 1.0,
     "gain_eur": 2890.77,
     "bonus_parts": 62,
-    "pru_after": 46.48,
+    "pru_after": 47.11,
     "duration_days": 2,
     "catalyst": "Fed hawkish + correction tech + Neutron delay",
     "emoji": "🏆"
@@ -77,7 +77,7 @@
     "fees": 1.0,
     "gain_eur": 3002.0,
     "bonus_parts": 55,
-    "pru_after": 50.5,
+    "pru_after": 43.91,
     "duration_days": 5,
     "catalyst": "Rejet MA50 + NFP catastrophique",
     "emoji": "🎯"
@@ -94,7 +94,7 @@
     "fees": 1.0,
     "gain_eur": 430.2,
     "bonus_parts": 8,
-    "pru_after": 50.98,
+    "pru_after": 43.49,
     "duration_days": 3,
     "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste",
     "emoji": "✅"
