@@ -1,26 +1,37 @@
 {
   "last_updated": "2026-12-15",
-  "status": "holding",
-  "shares": 888,
-  "pru_eur": 50.98,
-  "pmp_eur": 50.5,
+  "status": "open",
+  "shares": 0.0,
+  "pru_eur": 0,
+  "cash_net_investi": -8833.88,
+  "total_achats": 234849.29,
+  "total_ventes": 243683.17,
   "last_swing": {
-    "id": 6,
-    "sell_date": "2026-12-08",
-    "status": "closed",
-    "buy_date": "2026-12-11",
-    "buy_price_eur": 50.98,
-    "sell_price_eur": 51.47,
-    "sell_shares": 880,
-    "buy_shares": 888,
-    "gain_eur": 430.2,
-    "bonus_parts": 8,
-    "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste"
+    "id": 7,
+    "status": "open",
+    "sell_total": 47454.8,
+    "buy_total": 0,
+    "gain_eur": null,
+    "sell_date": "2026-12-14",
+    "buy_date": null,
+    "sell_price_eur": 53.44,
+    "buy_price_eur": null,
+    "shares_sold": 888,
+    "shares_bought": null,
+    "bonus_parts": null,
+    "catalyst": "À documenter",
+    "target_rebuy_eur": 53.44,
+    "stop_rachat_eur": 56.11,
+    "paliers": [
+      {"label": "Par (0%)", "price_eur": 53.44},
+      {"label": "Palier −1%", "price_eur": 52.91},
+      {"label": "Palier −2%", "price_eur": 52.37},
+      {"label": "Palier −3%", "price_eur": 51.84}
+    ]
   },
   "bilan": {
     "swings_closed": 6,
     "win_rate": "6/6",
-    "total_gain_eur": 8472.72,
-    "total_bonus_parts": 187.6
+    "total_gain_eur": 369.62
   }
 }

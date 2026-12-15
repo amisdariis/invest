@@ -1,0 +1,40 @@
+[
+  {"date": "2026-05-18", "type": "buy", "amount": 33.00, "label": "Round up"},
+  {"date": "2026-05-25", "type": "buy", "amount": 46.99, "label": "Round up"},
+  {"date": "2026-06-02", "type": "buy", "amount": 8.77, "label": "Saveback"},
+  {"date": "2026-06-02", "type": "buy", "amount": 40.00, "label": "Round up"},
+  {"date": "2026-06-02", "type": "buy", "amount": 50.00, "label": "Plan d'épargne"},
+  {"date": "2026-06-09", "type": "buy", "amount": 25.20, "label": "Round up"},
+  {"date": "2026-06-15", "type": "buy", "amount": 2036.00, "label": "Achat cours limite"},
+  {"date": "2026-06-16", "type": "buy", "amount": 24.20, "label": "Round up"},
+  {"date": "2026-06-23", "type": "buy", "amount": 21.70, "label": "Round up"},
+  {"date": "2026-07-02", "type": "buy", "amount": 7.86, "label": "Saveback"},
+  {"date": "2026-07-02", "type": "buy", "amount": 40.40, "label": "Round up"},
+  {"date": "2026-07-09", "type": "buy", "amount": 47.90, "label": "Round up"},
+  {"date": "2026-08-03", "type": "buy", "amount": 11.98, "label": "Saveback"},
+  {"date": "2026-09-02", "type": "buy", "amount": 19796.00, "label": "Achat cours limite", "note": "370 × 53.50€"},
+  {"date": "2026-09-09", "type": "buy", "amount": 16776.00, "label": "Achat cours limite", "note": "305 × 55.00€"},
+
+  {"date": "2026-09-25", "type": "sell", "amount": 22761.07, "label": "S#1 vente", "swing": 1},
+  {"date": "2026-09-30", "type": "buy", "amount": 22756.00, "label": "S#1 rachat", "swing": 1},
+
+  {"date": "2026-10-02", "type": "sell", "amount": 23579.00, "label": "S#2 vente", "swing": 2},
+  {"date": "2026-10-02", "type": "buy", "amount": 13.71, "label": "Saveback"},
+  {"date": "2026-10-08", "type": "buy", "amount": 23537.30, "label": "S#2 rachat", "swing": 2},
+
+  {"date": "2026-11-02", "type": "buy", "amount": 10.83, "label": "Saveback"},
+  {"date": "2026-11-12", "type": "sell", "amount": 21570.50, "label": "S#3 vente", "swing": 3},
+  {"date": "2026-11-13", "type": "buy", "amount": 21506.70, "label": "S#3 rachat", "swing": 3},
+
+  {"date": "2026-11-17", "type": "sell", "amount": 19340.50, "label": "S#4 vente 1/2", "swing": 4},
+  {"date": "2026-11-17", "type": "sell", "amount": 19013.70, "label": "S#4 vente 2/2", "swing": 4},
+  {"date": "2026-11-19", "type": "buy", "amount": 38343.25, "label": "S#4 rachat", "swing": 4},
+
+  {"date": "2026-12-02", "type": "sell", "amount": 44668.10, "label": "S#5 vente", "swing": 5},
+  {"date": "2026-12-07", "type": "buy", "amount": 44441.00, "label": "S#5 rachat", "swing": 5},
+
+  {"date": "2026-12-08", "type": "sell", "amount": 45295.50, "label": "S#6 vente", "swing": 6},
+  {"date": "2026-12-11", "type": "buy", "amount": 45274.50, "label": "S#6 rachat", "swing": 6},
+
+  {"date": "2026-12-14", "type": "sell", "amount": 47454.80, "label": "S#7 vente", "swing": 7}
+]

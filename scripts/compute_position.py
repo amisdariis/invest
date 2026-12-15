@@ -1,39 +1,28 @@
 #!/usr/bin/env python3
 """
-compute_position.py — Calcule PRU, gains et bilan à partir des trades bruts.
+compute_position.py — Calcule PRU et bilan à partir des transactions réelles Trade Republic.
 
-Lit swings.json (trades bruts) et produit :
-  - swings.json mis à jour avec PRU, gains recalculés
-  - position.json avec statut courant, bilan, PRU correct
+Formule PRU :
+  PRU = (Σ achats - Σ ventes) / nombre de parts actuelles
+  = cash net investi / parts détenues
 
-Formules :
-  - Vente partielle : PRU inchangé pour les parts restantes
-  - Rachat après vente partielle : PRU = (restant × old_PRU + achat × buy_price) / total
-  - Vente totale + rachat : PRU = buy_price (position entièrement renouvelée)
-  - Cash gain = sell_shares × sell_price - buy_shares × buy_price - fees
-  - Bonus parts = buy_shares - sell_shares
+Lit transactions.json (montants réels TR) et produit :
+  - position.json avec PRU, bilan, statut
 
 Usage :
-  python3 scripts/compute_position.py [--dry-run]
-  python3 scripts/compute_position.py --initial-shares 700.4 --initial-pru 46.08
+  python3 scripts/compute_position.py --shares 888
+  python3 scripts/compute_position.py --shares 888 --dry-run
 """
 
 import json
 import argparse
 import sys
-import os
 from pathlib import Path
 
-# --- Config ---
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SWINGS_PATH = REPO_ROOT / "docs" / "data" / "swings.json"
+TX_PATH = REPO_ROOT / "docs" / "data" / "transactions.json"
 POSITION_PATH = REPO_ROOT / "docs" / "data" / "position.json"
-
-# Position initiale (avant le premier swing)
-# Doit être fournie par l'utilisateur ou déduite des données.
-# 888 parts actuelles - 187.6 bonus cumulés = 700.4 parts initiales
-DEFAULT_INITIAL_SHARES = 700.4
-DEFAULT_INITIAL_PRU = None  # Calculé à partir du premier swing si non fourni
+SWINGS_PATH = REPO_ROOT / "docs" / "data" / "swings.json"
 
 
 def load_json(path):
@@ -47,300 +36,192 @@ def save_json(path, data):
     print(f"  ✅ Écrit : {path}")
 
 
-def compute_initial_pru(swings, initial_shares):
+def compute_from_transactions(transactions, current_shares):
     """
-    Tente de déduire le PRU initial en utilisant le premier swing.
+    Calcule le PRU et le bilan à partir des transactions réelles.
 
-    Si le premier swing est une vente partielle, on peut calculer le PRU initial
-    si on connaît le PRU après le premier swing. Mais comme ces PRU sont potentiellement
-    faux, on utilise une autre approche :
-
-    On remonte à partir des swings "sell-all" (S#4+) où PRU = buy_price,
-    puis on vérifie la cohérence.
+    PRU = (total achats - total ventes) / nombre de parts
     """
-    # Approche : on trace les parts pour trouver le premier "sell-all"
-    shares = initial_shares
-    for i, s in enumerate(swings):
-        sold = s["shares_sold"]
-        remaining = shares - sold
-        if remaining <= 0.01:  # sell-all (tolérance pour flottants)
-            # Après ce swing, PRU = buy_price, indépendant du PRU initial
-            # On ne peut pas déduire le PRU initial à partir de ça
-            break
-        bought = s["shares_bought"]
-        shares = remaining + bought
+    total_buys = 0.0
+    total_sells = 0.0
+    swing_sells = {}  # swing_id → total sell amount
+    swing_buys = {}   # swing_id → total buy amount
 
-    # Fallback : on ne peut pas déduire avec certitude → on demande
-    print("  ⚠️  PRU initial non fourni et non déductible automatiquement.")
-    print(f"     Position initiale : {initial_shares} parts")
-    print("     Utilisez --initial-pru pour le spécifier.")
-    print("     Le PRU initial n'affecte que les swings partiels (S#1-S#3).")
-    print("     Les swings 'sell-all' (S#4+) auront PRU = buy_price dans tous les cas.")
-    return None
+    print(f"\n  {'Date':<12} {'Type':<6} {'Montant':>12}  {'Label'}")
+    print(f"  {'─'*12} {'─'*6} {'─'*12}  {'─'*30}")
 
+    for tx in transactions:
+        date = tx["date"]
+        typ = tx["type"]
+        amount = tx["amount"]
+        label = tx.get("label", "")
+        swing = tx.get("swing")
 
-def compute_all(swings, initial_shares, initial_pru):
-    """
-    Calcule PRU, gains et bilan pour chaque swing.
-
-    Returns:
-        list of dicts avec champs calculés ajoutés
-        dict bilan global
-    """
-    shares = initial_shares
-    pru = initial_pru  # Peut être None si inconnu
-
-    results = []
-    total_cash_gain = 0.0
-    total_bonus_parts = 0.0
-    total_fiscal_gain = 0.0
-
-    for s in swings:
-        swing_id = s["id"]
-        sell_shares = s["shares_sold"]
-        buy_shares = s["shares_bought"]
-        sell_price = s["sell_price_eur"]
-        buy_price = s["buy_price_eur"]
-        fees = s.get("fees", 1.0)  # Par défaut 1€ Trade Republic
-
-        # --- Avant le swing ---
-        shares_before = shares
-        pru_before = pru
-
-        # --- Vente ---
-        remaining = shares_before - sell_shares
-        is_full_sell = remaining < 0.01  # Tolérance flottant
-
-        # Gain fiscal = (sell_price - PRU) × sell_shares
-        if pru_before is not None:
-            fiscal_gain = sell_shares * (sell_price - pru_before)
+        if typ == "buy":
+            total_buys += amount
+            sign = "-"
+            if swing:
+                swing_buys[swing] = swing_buys.get(swing, 0) + amount
         else:
-            fiscal_gain = None
+            total_sells += amount
+            sign = "+"
+            if swing:
+                swing_sells[swing] = swing_sells.get(swing, 0) + amount
 
-        # --- Rachat ---
-        if is_full_sell:
-            # Vente totale → nouveau PRU = buy_price
-            new_pru = buy_price
-            new_shares = buy_shares
-        else:
-            # Vente partielle → PRU inchangé pour les parts restantes
-            # Rachat → moyenne pondérée
-            if pru_before is not None:
-                new_pru = (remaining * pru_before + buy_shares * buy_price) / (remaining + buy_shares)
-            else:
-                new_pru = None  # On ne peut pas calculer sans PRU initial
-            new_shares = remaining + buy_shares
+        print(f"  {date:<12} {typ:<6} {sign}€{amount:>10,.2f}  {label}")
 
-        # --- Gains du swing ---
-        sell_total = sell_shares * sell_price
-        buy_total = buy_shares * buy_price
-        cash_gain = sell_total - buy_total - fees
+    cash_net = total_buys - total_sells
+    pru = cash_net / current_shares if current_shares > 0 else 0
 
-        bonus_parts = buy_shares - sell_shares
+    print(f"\n  {'═'*55}")
+    print(f"  Total achats:  €{total_buys:>12,.2f}")
+    print(f"  Total ventes:  €{total_sells:>12,.2f}")
+    print(f"  Cash net:      €{cash_net:>12,.2f}")
+    print(f"  Parts:         {current_shares:>12}")
+    print(f"  PRU:           €{pru:>12.2f}")
 
-        # Gain économique = sell_shares × (sell_price - buy_price) - fees
-        # = profit par part × parts vendues
-        # = cash_gain + bonus_parts × buy_price
-        gain_eur = round(sell_shares * (sell_price - buy_price) - fees, 2)
+    # Bilan swings
+    all_swing_ids = sorted(set(list(swing_sells.keys()) + list(swing_buys.keys())))
+    total_swing_gain = 0.0
+    swing_details = []
 
-        total_cash_gain += gain_eur
-        total_bonus_parts += bonus_parts
-        if fiscal_gain is not None:
-            total_fiscal_gain += fiscal_gain
+    print(f"\n  Bilan par swing:")
+    for sid in all_swing_ids:
+        s_sell = swing_sells.get(sid, 0)
+        s_buy = swing_buys.get(sid, 0)
+        gain = s_sell - s_buy
+        status = "closed" if s_buy > 0 else "OPEN"
+        total_swing_gain += gain if status == "closed" else 0
 
-        shares = new_shares
-        pru = new_pru
+        print(f"    S#{sid}: vente €{s_sell:,.2f} - rachat €{s_buy:,.2f} = {'+' if gain >= 0 else ''}€{gain:,.2f} [{status}]")
 
-        result = {
-            # Données brutes (inchangées)
-            "id": swing_id,
-            "dates": s.get("dates", ""),
-            "sell_date": s["sell_date"],
-            "buy_date": s["buy_date"],
-            "sell_price_eur": sell_price,
-            "buy_price_eur": buy_price,
-            "shares_sold": sell_shares,
-            "shares_bought": buy_shares,
-            "catalyst": s.get("catalyst", ""),
-            "emoji": s.get("emoji", ""),
-            "duration_days": s.get("duration_days", 0),
-            # Calculés
-            "fees": fees,
-            "is_full_sell": is_full_sell,
-            "shares_before": round(shares_before, 1),
-            "remaining_after_sell": round(max(remaining, 0), 1),
-            "pru_before": round(pru_before, 2) if pru_before else None,
-            "pru_after": round(new_pru, 2) if new_pru else None,
-            "sell_total": round(sell_total, 2),
-            "buy_total": round(buy_total, 2),
-            "cash_gain": round(cash_gain, 2),
-            "bonus_parts": round(bonus_parts, 1),
-            "gain_eur": gain_eur,
-            "fiscal_gain": round(fiscal_gain, 2) if fiscal_gain is not None else None,
-        }
-        results.append(result)
+        is_closed = s_buy > 0
+        swing_details.append({
+            "id": sid,
+            "sell_total": round(s_sell, 2),
+            "buy_total": round(s_buy, 2),
+            "gain_eur": round(gain, 2) if is_closed else None,
+            "status": "closed" if is_closed else "open",
+        })
 
-        # --- Affichage ---
-        full_tag = " [SELL-ALL]" if is_full_sell else f" [PARTIAL: {remaining:.1f} kept]"
-        pru_str = f"€{new_pru:.2f}" if new_pru else "N/A"
-        print(f"\n  S#{swing_id} {s.get('dates', '')}{full_tag}")
-        print(f"    Sell {sell_shares} @ €{sell_price} = €{sell_total:.2f}")
-        print(f"    Buy  {buy_shares} @ €{buy_price} = €{buy_total:.2f}")
-        print(f"    Gain swing: €{gain_eur:.2f} (cash: €{cash_gain:.2f}) | Bonus: +{bonus_parts:.1f} parts")
-        print(f"    PRU: {f'€{pru_before:.2f}' if pru_before else 'N/A'} → {pru_str}")
-        if fiscal_gain is not None:
-            print(f"    Plus-value fiscale: €{fiscal_gain:.2f}")
+    closed_swings = [s for s in swing_details if s["status"] == "closed"]
+    wins = sum(1 for s in closed_swings if s["gain_eur"] > 0)
 
-    bilan = {
-        "swings_closed": len(results),
-        "win_rate": f"{sum(1 for r in results if r['gain_eur'] > 0)}/{len(results)}",
-        "total_gain_eur": round(total_cash_gain, 2),
-        "total_bonus_parts": round(total_bonus_parts, 1),
-        "total_fiscal_gain": round(total_fiscal_gain, 2) if initial_pru else None,
+    print(f"\n  Total gains swings (clôturés): €{total_swing_gain:,.2f}")
+    print(f"  Win rate: {wins}/{len(closed_swings)}")
+
+    return {
+        "total_buys": round(total_buys, 2),
+        "total_sells": round(total_sells, 2),
+        "cash_net": round(cash_net, 2),
+        "pru": round(pru, 2),
+        "swing_details": swing_details,
+        "total_swing_gain": round(total_swing_gain, 2),
+        "wins": wins,
+        "closed_count": len(closed_swings),
     }
 
-    print(f"\n  === BILAN ===")
-    print(f"  Swings clôturés: {bilan['swings_closed']}")
-    print(f"  Win rate (cash): {bilan['win_rate']}")
-    print(f"  Gains swing cumulés: €{bilan['total_gain_eur']:.2f}")
-    print(f"  Bonus parts cumulés: +{bilan['total_bonus_parts']:.1f}")
-    print(f"  Position finale: {shares:.1f} parts @ PRU {f'€{pru:.2f}' if pru else 'N/A'}")
 
-    return results, bilan, shares, pru
+def compute_pru_history(transactions):
+    """
+    Calcule le PRU après chaque swing (pour swings.json).
+    Nécessite de connaître le nombre de parts à chaque instant.
+    On ne peut pas le faire avec seulement les montants EUR.
+    → On calcule le PRU global à chaque swing close.
+    """
+    # On track le cash net running
+    cash_net_running = 0.0
+    pru_after_swing = {}
 
-
-def build_swings_json(results):
-    """Reconstruit swings.json avec les données brutes + calculées."""
-    output = []
-    for r in results:
-        entry = {
-            "id": r["id"],
-            "dates": r["dates"],
-            "sell_date": r["sell_date"],
-            "buy_date": r["buy_date"],
-            "sell_price_eur": r["sell_price_eur"],
-            "buy_price_eur": r["buy_price_eur"],
-            "shares_sold": r["shares_sold"],
-            "shares_bought": r["shares_bought"],
-            "fees": r["fees"],
-            # Calculés
-            "gain_eur": r["gain_eur"],
-            "bonus_parts": r["bonus_parts"],
-            "pru_after": r["pru_after"],
-            "duration_days": r["duration_days"],
-            "catalyst": r["catalyst"],
-        }
-        if r.get("emoji"):
-            entry["emoji"] = r["emoji"]
-        output.append(entry)
-    return output
+    # On ne peut pas calculer PRU par swing sans connaître le nb de parts
+    # à chaque instant. On note juste les gains par swing.
+    return pru_after_swing
 
 
-def build_position_json(results, bilan, final_shares, final_pru, today=None):
-    """Reconstruit position.json à partir des résultats calculés."""
+def build_position_json(result, current_shares, swings_data, today=None):
+    """Reconstruit position.json."""
     from datetime import date
     if today is None:
         today = date.today().isoformat()
 
-    last = results[-1]
+    # Trouver le dernier swing
+    swing_details = result["swing_details"]
+    last_swing = swing_details[-1] if swing_details else None
 
-    # Déterminer le statut : si le dernier swing a un buy_date → clôturé
-    has_buy = bool(last.get("buy_date"))
+    # Déterminer le statut
+    if last_swing and last_swing["status"] == "open":
+        status = "open"
+    else:
+        status = "holding"
 
     position = {
         "last_updated": today,
-        "status": "holding" if has_buy else "open",
-        "shares": round(final_shares, 1),
-        "pru_eur": final_pru,
-        "pmp_eur": 50.50,  # PMP fiscal fixe (à paramétrer si besoin)
+        "status": status,
+        "shares": current_shares,
+        "pru_eur": result["pru"],
+        "cash_net_investi": result["cash_net"],
+        "total_achats": result["total_buys"],
+        "total_ventes": result["total_sells"],
         "last_swing": {
-            "id": last["id"],
-            "sell_date": last["sell_date"],
-            "status": "closed" if has_buy else "open",
+            "id": last_swing["id"] if last_swing else 0,
+            "status": last_swing["status"] if last_swing else "none",
+            "sell_total": last_swing["sell_total"] if last_swing else 0,
+            "buy_total": last_swing["buy_total"] if last_swing else 0,
+            "gain_eur": last_swing["gain_eur"] if last_swing else 0,
         },
         "bilan": {
-            "swings_closed": bilan["swings_closed"],
-            "win_rate": bilan["win_rate"],
-            "total_gain_eur": bilan["total_gain_eur"],
-            "total_bonus_parts": bilan["total_bonus_parts"],
+            "swings_closed": result["closed_count"],
+            "win_rate": f"{result['wins']}/{result['closed_count']}",
+            "total_gain_eur": result["total_swing_gain"],
         },
     }
 
-    if has_buy:
-        position["last_swing"]["buy_date"] = last["buy_date"]
-        position["last_swing"]["buy_price_eur"] = last["buy_price_eur"]
-        position["last_swing"]["sell_price_eur"] = last["sell_price_eur"]
-        position["last_swing"]["sell_shares"] = last["shares_sold"]
-        position["last_swing"]["buy_shares"] = last["shares_bought"]
-        position["last_swing"]["gain_eur"] = last["gain_eur"]
-        position["last_swing"]["bonus_parts"] = last["bonus_parts"]
-        position["last_swing"]["catalyst"] = last["catalyst"]
-    else:
-        # Swing ouvert : ajouter paliers
-        sell_price = last["sell_price_eur"]
-        position["last_swing"]["sell_price_eur"] = sell_price
-        position["last_swing"]["sell_shares"] = last["shares_sold"]
-        position["last_swing"]["sell_total"] = last["sell_total"]
-        position["last_swing"]["target_rebuy_eur"] = round(sell_price * 0.95, 2)
-        position["last_swing"]["paliers"] = [
-            {"label": "P1 (-7%)", "price_eur": round(sell_price * 0.93, 2)},
-            {"label": "P2 (-10%)", "price_eur": round(sell_price * 0.90, 2)},
-            {"label": "P3 (-13%)", "price_eur": round(sell_price * 0.87, 2)},
-        ]
-        position["last_swing"]["stop_rachat_eur"] = round(sell_price * 1.05, 2)
+    # Ajouter les infos du dernier swing depuis swings.json si dispo
+    if swings_data and last_swing:
+        for s in swings_data:
+            if s.get("id") == last_swing["id"]:
+                for key in ["sell_date", "buy_date", "sell_price_eur", "buy_price_eur",
+                            "shares_sold", "shares_bought", "bonus_parts", "catalyst"]:
+                    if key in s:
+                        position["last_swing"][key] = s[key]
+                break
 
     return position
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Calcul PRU & bilan swings RKLB")
-    parser.add_argument("--initial-shares", type=float, default=DEFAULT_INITIAL_SHARES,
-                        help=f"Parts initiales avant S#1 (défaut: {DEFAULT_INITIAL_SHARES})")
-    parser.add_argument("--initial-pru", type=float, default=DEFAULT_INITIAL_PRU,
-                        help="PRU initial avant S#1 (si non fourni, calculé seulement pour sell-all)")
+    parser = argparse.ArgumentParser(description="Calcul PRU & bilan RKLB depuis transactions réelles")
+    parser.add_argument("--shares", type=float, required=True,
+                        help="Nombre de parts actuellement détenues")
     parser.add_argument("--dry-run", action="store_true",
                         help="Afficher les résultats sans écrire les fichiers")
     parser.add_argument("--today", type=str, default=None,
-                        help="Date du jour pour last_updated (défaut: aujourd'hui)")
+                        help="Date du jour pour last_updated")
+    parser.add_argument("--tx", type=str, default=str(TX_PATH),
+                        help=f"Chemin du fichier transactions (défaut: {TX_PATH})")
     args = parser.parse_args()
 
-    print(f"📊 Calcul des positions RKLB")
-    print(f"   Swings: {SWINGS_PATH}")
-    print(f"   Position initiale: {args.initial_shares} parts", end="")
+    print(f"📊 Calcul PRU RKLB depuis transactions réelles")
+    print(f"   Transactions: {args.tx}")
+    print(f"   Parts actuelles: {args.shares}")
 
-    if args.initial_pru:
-        print(f" @ PRU €{args.initial_pru:.2f}")
-    else:
-        print(" (PRU initial non fourni — OK pour les sell-all S#4+)")
+    transactions = load_json(args.tx)
+    print(f"   {len(transactions)} transactions chargées")
 
-    # Charger les trades bruts
-    swings_raw = load_json(SWINGS_PATH)
-    print(f"   {len(swings_raw)} swings chargés")
-
-    # Calculer
-    initial_pru = args.initial_pru
-    if initial_pru is None:
-        # Vérifier si tous les swings après un certain point sont sell-all
-        # Pour ceux-là, le PRU initial n'importe pas
-        # On met un placeholder pour les partiels
-        initial_pru = compute_initial_pru(swings_raw, args.initial_shares)
-
-    results, bilan, final_shares, final_pru = compute_all(
-        swings_raw, args.initial_shares, initial_pru
-    )
+    result = compute_from_transactions(transactions, args.shares)
 
     if not args.dry_run:
-        print(f"\n📝 Écriture des fichiers...")
+        print(f"\n📝 Écriture position.json...")
 
-        # Écrire swings.json
-        new_swings = build_swings_json(results)
-        save_json(SWINGS_PATH, new_swings)
+        # Charger swings.json pour enrichir position.json
+        swings_data = []
+        if SWINGS_PATH.exists():
+            swings_data = load_json(SWINGS_PATH)
 
-        # Écrire position.json
-        new_position = build_position_json(results, bilan, final_shares, final_pru, args.today)
-        save_json(POSITION_PATH, new_position)
+        position = build_position_json(result, args.shares, swings_data, args.today)
+        save_json(POSITION_PATH, position)
 
-        print(f"\n✅ Terminé. Vérifiez les fichiers et commitez.")
+        print(f"\n✅ Terminé.")
     else:
         print(f"\n🔍 Dry run — aucun fichier modifié.")
 

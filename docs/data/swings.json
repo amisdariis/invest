@@ -1,9 +1,9 @@
 [
   {
     "id": 1,
-    "dates": "2 → 30 sept",
-    "sell_date": "2026-09-02",
-    "buy_date": "2026-09-25",
+    "dates": "25 → 30 sept",
+    "sell_date": "2026-09-25",
+    "buy_date": "2026-09-30",
     "sell_price_eur": 65,
     "buy_price_eur": 61.5,
     "shares_sold": 350,
@@ -12,13 +12,13 @@
     "gain_eur": 1224.0,
     "bonus_parts": 20,
     "pru_after": null,
-    "duration_days": 23,
+    "duration_days": 5,
     "catalyst": "Hausse post-été, volumes déclinants, 0 catalyseur"
   },
   {
     "id": 2,
-    "dates": "30 sept → 8 oct",
-    "sell_date": "2026-09-30",
+    "dates": "2 → 8 oct",
+    "sell_date": "2026-10-02",
     "buy_date": "2026-10-08",
     "sell_price_eur": 65.5,
     "buy_price_eur": 63.1,
@@ -28,7 +28,7 @@
     "gain_eur": 863.0,
     "bonus_parts": 13,
     "pru_after": null,
-    "duration_days": 8,
+    "duration_days": 6,
     "catalyst": "Rebond technique rapide, RSI élevé"
   },
   {
@@ -98,5 +98,21 @@
     "duration_days": 3,
     "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste",
     "emoji": "✅"
+  },
+  {
+    "id": 7,
+    "dates": "14 déc →",
+    "sell_date": "2026-12-14",
+    "buy_date": null,
+    "sell_price_eur": 53.44,
+    "buy_price_eur": null,
+    "shares_sold": 888,
+    "shares_bought": null,
+    "fees": 1.0,
+    "gain_eur": null,
+    "bonus_parts": null,
+    "pru_after": null,
+    "duration_days": null,
+    "catalyst": "À documenter"
   }
 ]

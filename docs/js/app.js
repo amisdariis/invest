@@ -58,12 +58,14 @@ function renderFromData() {
       document.getElementById('heroBadge').parentElement.appendChild(paliersEl);
     }
     const paliers = sw.paliers || [];
+    const stopLine = sw.stop_rachat_eur != null
+      ? `<div style="display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);">
+        <span style="color:var(--down)">Stop rachat (+5%)</span><span style="font-weight:500;color:var(--down)">€${sw.stop_rachat_eur.toFixed(2).replace('.',',')}</span>
+      </div>` : '';
     paliersEl.innerHTML = `
       <div style="font-weight:500;margin-bottom:4px;">Paliers de rachat</div>
-      ${paliers.map(p => `<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">${p.label}</span><span style="font-weight:500">€${p.price_eur.toFixed(2).replace('.',',')}</span></div>`).join('')}
-      <div style="display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);">
-        <span style="color:var(--down)">Stop rachat (+5%)</span><span style="font-weight:500;color:var(--down)">€${sw.stop_rachat_eur.toFixed(2).replace('.',',')}</span>
-      </div>`;
+      ${paliers.length ? paliers.map(p => `<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">${p.label}</span><span style="font-weight:500">€${p.price_eur.toFixed(2).replace('.',',')}</span></div>`).join('') : '<div style="color:var(--muted)">Paliers non définis</div>'}
+      ${stopLine}`;
   } else {
     // Holding or closed — show bilan
     const bilan = pos.bilan || {};
