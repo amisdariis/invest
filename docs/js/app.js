@@ -85,9 +85,9 @@ function renderFromData() {
     if (highlight) { card.style.borderColor = 'var(--up)'; card.style.borderWidth = '2px'; }
     card.innerHTML = `
       <div class="swing-dates">S#${s.id} · ${s.dates} ${s.emoji || ''}</div>
-      <div class="swing-profit">+${s.gain_eur.toLocaleString('fr-FR')} €</div>
-      <div class="swing-detail">${s.shares_sold} × ${s.sell_price_eur.toFixed(2).replace('.', ',')}€ → ${s.shares_bought} × ${s.buy_price_eur.toFixed(2).replace('.', ',')}€ · +${s.bonus_parts} parts</div>
-      <div class="swing-pru">PRU → ${s.pru_after.toFixed(2).replace('.', ',')}€</div>`;
+      <div class="swing-profit">+${Math.round(s.gain_eur || 0).toLocaleString('fr-FR')} €</div>
+      <div class="swing-detail">${s.shares_sold} × ${(s.sell_price_eur || 0).toFixed(2).replace('.', ',')}€ → ${s.shares_bought} × ${(s.buy_price_eur || 0).toFixed(2).replace('.', ',')}€ · +${s.bonus_parts} parts</div>
+      <div class="swing-pru">PRU → ${s.pru_after != null ? s.pru_after.toFixed(2).replace('.', ',') + '€' : '—'}</div>`;
     cardsEl.appendChild(card);
   });
 
@@ -97,28 +97,36 @@ function renderFromData() {
   document.getElementById('swingTotalValue').textContent = '+' + (sb.totalGain || 0).toLocaleString('fr-FR') + ' €';
 
   // Fiscal
-  const fiscal = D.fiscal;
-  document.getElementById('fiscalPV').textContent = '+' + fiscal.pv_taxables.toLocaleString('fr-FR') + ' €';
-  document.getElementById('fiscalIR').textContent = '−' + fiscal.ir_128.toLocaleString('fr-FR') + ' €';
-  document.getElementById('fiscalPS').textContent = '−' + fiscal.ps_172.toLocaleString('fr-FR') + ' €';
-  document.getElementById('fiscalPFU').textContent = '−' + fiscal.pfu_total.toLocaleString('fr-FR') + ' €';
-  document.getElementById('fiscalXEON').textContent = fiscal.pfu_total.toLocaleString('fr-FR') + ' €';
-  document.getElementById('fiscalNote').textContent = fiscal.note;
+  const fiscal = D.fiscal || {};
+  if (fiscal.pv_taxables != null) {
+    document.getElementById('fiscalPV').textContent = '+' + fiscal.pv_taxables.toLocaleString('fr-FR') + ' €';
+    document.getElementById('fiscalIR').textContent = '−' + (fiscal.ir_128 || 0).toLocaleString('fr-FR') + ' €';
+    document.getElementById('fiscalPS').textContent = '−' + (fiscal.ps_172 || 0).toLocaleString('fr-FR') + ' €';
+    document.getElementById('fiscalPFU').textContent = '−' + (fiscal.pfu_total || 0).toLocaleString('fr-FR') + ' €';
+    document.getElementById('fiscalXEON').textContent = (fiscal.pfu_total || 0).toLocaleString('fr-FR') + ' €';
+    document.getElementById('fiscalNote').textContent = fiscal.note || '';
+  }
 
   // Score
-  const sc = D.score;
-  document.getElementById('scoreBig').innerHTML = sc.total + '<span style="font-size:16px;color:var(--muted)">/' + sc.max + '</span>';
-  const colorMap = { up: 'var(--up)', warn: 'var(--warn)', down: 'var(--down)' };
-  const washMap = { up: 'var(--up-wash)', warn: 'var(--warn-wash)', down: 'var(--down-wash)' };
-  const verdictEl = document.getElementById('scoreVerdict');
-  verdictEl.textContent = sc.verdict_emoji + ' ' + sc.verdict;
-  verdictEl.style.background = washMap[sc.verdict_emoji === '⏸️' ? 'warn' : sc.verdict_emoji === '✅' ? 'up' : 'down'] || washMap.warn;
-  verdictEl.style.color = colorMap[sc.verdict_emoji === '⏸️' ? 'warn' : sc.verdict_emoji === '✅' ? 'up' : 'down'] || colorMap.warn;
-  document.getElementById('scoreTechFill').style.width = (sc.technique.value / sc.technique.max * 100) + '%';
-  document.getElementById('scoreTechVal').textContent = sc.technique.value + '/' + sc.technique.max;
-  document.getElementById('scoreSentFill').style.width = (sc.sentiment.value / sc.sentiment.max * 100) + '%';
-  document.getElementById('scoreSentVal').textContent = sc.sentiment.value + '/' + sc.sentiment.max;
-  document.getElementById('scoreNote').textContent = sc.note;
+  const sc = D.score || {};
+  if (sc.total != null) {
+    document.getElementById('scoreBig').innerHTML = sc.total + '<span style="font-size:16px;color:var(--muted)">/' + sc.max + '</span>';
+    const colorMap = { up: 'var(--up)', warn: 'var(--warn)', down: 'var(--down)' };
+    const washMap = { up: 'var(--up-wash)', warn: 'var(--warn-wash)', down: 'var(--down-wash)' };
+    const verdictEl = document.getElementById('scoreVerdict');
+    verdictEl.textContent = (sc.verdict_emoji || '') + ' ' + (sc.verdict || '');
+    verdictEl.style.background = washMap[sc.verdict_emoji === '⏸️' ? 'warn' : sc.verdict_emoji === '✅' ? 'up' : 'down'] || washMap.warn;
+    verdictEl.style.color = colorMap[sc.verdict_emoji === '⏸️' ? 'warn' : sc.verdict_emoji === '✅' ? 'up' : 'down'] || colorMap.warn;
+    if (sc.technique) {
+      document.getElementById('scoreTechFill').style.width = (sc.technique.value / sc.technique.max * 100) + '%';
+      document.getElementById('scoreTechVal').textContent = sc.technique.value + '/' + sc.technique.max;
+    }
+    if (sc.sentiment) {
+      document.getElementById('scoreSentFill').style.width = (sc.sentiment.value / sc.sentiment.max * 100) + '%';
+      document.getElementById('scoreSentVal').textContent = sc.sentiment.value + '/' + sc.sentiment.max;
+    }
+    document.getElementById('scoreNote').textContent = sc.note || '';
+  }
 
   // Algo cards
   renderAlgoCards();
@@ -139,8 +147,10 @@ function renderFromData() {
 }
 
 function renderAlgoCards() {
+  if (!DATA.algo || !DATA.algo.strategies) return;
   const strats = DATA.algo.strategies;
   const grid = document.getElementById('algoGrid');
+  if (!grid) return;
   grid.innerHTML = '';
 
   const stratOrder = ['tori_trendline', 'mean_reversion', 'momentum'];
@@ -171,11 +181,15 @@ function renderAlgoCards() {
   });
 
   // Consensus
-  const cons = DATA.algo.consensus;
-  document.getElementById('consensusScore').innerHTML = cons.bullish + '<span style="font-size:14px;color:var(--muted)">/' + cons.total + '</span>';
-  document.getElementById('consensusVerdict').textContent = cons.verdict_emoji + ' ' + cons.verdict;
-  document.getElementById('consensusDetail').textContent = cons.detail;
-  document.getElementById('algoNote').textContent = DATA.algo.backtest_note;
+  const cons = DATA.algo.consensus || {};
+  const csEl = document.getElementById('consensusScore');
+  if (csEl && cons.bullish != null) {
+    csEl.innerHTML = cons.bullish + '<span style="font-size:14px;color:var(--muted)">/' + cons.total + '</span>';
+    document.getElementById('consensusVerdict').textContent = (cons.verdict_emoji || '') + ' ' + (cons.verdict || '');
+    document.getElementById('consensusDetail').textContent = cons.detail || '';
+    const anEl = document.getElementById('algoNote');
+    if (anEl) anEl.textContent = DATA.algo.backtest_note || '';
+  }
 
   // Tori Setup Panel
   renderToriSetup();
@@ -337,23 +351,6 @@ function initTabs() {
   });
 }
 
-
-  // Restore saved price
-  try {
-    const p = localStorage.getItem('rklb_p'), r = localStorage.getItem('rklb_r');
-    if (p) document.getElementById('priceInput').value = p;
-    if (r) document.getElementById('rateInput').value = r;
-  } catch (e) { }
-
-  document.getElementById('priceInput').addEventListener('input', updateSimulator);
-  document.getElementById('rateInput').addEventListener('input', updateSimulator);
-  updateSimulator();
-
-  drawSwingChart();
-  drawMRChart();
-  drawMTChart();
-  drawToriChart();
-}
 
 // ── PEA Tab Rendering ──
 function renderPEA() {

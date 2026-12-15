@@ -11,25 +11,25 @@ const DATA = {};
   try {
     const results = await Promise.all(
       files.map(f => fetch(base + f + '.json?v=' + Date.now()).then(r => {
-        if (!r.ok) throw new Error(f + ': ' + r.status);
+        if (!r.ok) { console.warn(f + '.json: ' + r.status); return null; }
         return r.json();
-      }))
+      }).catch(e => { console.warn(f + '.json fetch failed:', e); return null; }))
     );
 
     // meta.json → top-level keys (lastUpdate, briefDate)
-    Object.assign(DATA, results[0]);
+    if (results[0]) Object.assign(DATA, results[0]);
     // position.json → DATA.position
-    DATA.position = results[1];
+    DATA.position = results[1] || { status: 'holding', shares: 0, pru_eur: 0, bilan: {} };
     // market.json → DATA.ohlcv, DATA.score
-    Object.assign(DATA, results[2]);
+    if (results[2]) Object.assign(DATA, results[2]);
     // swings.json → DATA.swings
-    DATA.swings = results[3];
+    DATA.swings = results[3] || [];
     // catalysts.json → DATA.catalysts
-    DATA.catalysts = results[4];
+    DATA.catalysts = results[4] || [];
     // pea.json → DATA.pea
-    DATA.pea = results[5];
+    DATA.pea = results[5] || null;
     // algo.json → DATA.algo
-    DATA.algo = results[6];
+    DATA.algo = results[6] || { strategies: {}, consensus: { bullish: 0, total: 0, verdict: '—', verdict_emoji: '—', detail: '' }, backtest_note: '' };
 
     // --- Computed fields (derived from raw data) ---
 
