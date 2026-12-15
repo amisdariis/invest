@@ -1,32 +1,26 @@
 {
-  "last_updated": "2026-12-14",
-  "status": "open",
+  "last_updated": "2026-12-15",
+  "status": "holding",
   "shares": 888,
-  "pru_eur": 43.79,
+  "pru_eur": 50.98,
   "pmp_eur": 50.5,
   "last_swing": {
     "id": 6,
     "sell_date": "2026-12-08",
+    "status": "closed",
+    "buy_date": "2026-12-11",
+    "buy_price_eur": 50.98,
     "sell_price_eur": 51.47,
     "sell_shares": 880,
-    "sell_total": 45293.6,
-    "sell_fees": 1,
-    "target_rebuy_eur": 48.9,
-    "paliers": [
-      {
-        "label": "P1 (-7%)",
-        "price_eur": 47.87
-      },
-      {
-        "label": "P2 (-10%)",
-        "price_eur": 46.32
-      },
-      {
-        "label": "P3 (-13%)",
-        "price_eur": 44.78
-      }
-    ],
-    "stop_rachat_eur": 54.04,
-    "deadline": "2026-12-29"
+    "buy_shares": 888,
+    "gain_eur": 430.2,
+    "bonus_parts": 8,
+    "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste"
+  },
+  "bilan": {
+    "swings_closed": 6,
+    "win_rate": "6/6",
+    "total_gain_eur": 8472.72,
+    "total_bonus_parts": 187.6
   }
 }

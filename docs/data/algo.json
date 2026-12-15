@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-11",
+  "strategies": {
+    "tori_trendline": {
+      "name": "Tori Trendline Break & Retest",
+      "icon": "📐",
+      "highlight": true,
+      "backtest": {
+        "trades": 12,
+        "win_rate": "50.0%",
+        "profit_factor": 7.34,
+        "return_pct": 6.01
+      },
+      "signal": "long",
+      "signal_text": "▲ LONG $58,86 → TP $67,72 (+15%) · Zigzag OK",
+      "trades_chart": [
+        { "dir": "short", "entryP": 49.63, "exitP": 48.48, "sl": 50.21, "pnl": "+2.32%", "win": true },
+        { "dir": "short", "entryP": 59.10, "exitP": 53.88, "sl": 61.71, "pnl": "+8.82%", "win": true },
+        { "dir": "short", "entryP": 55.93, "exitP": 55.22, "sl": 55.22, "pnl": "-1.26%", "win": false },
+        { "dir": "short", "entryP": 58.06, "exitP": 58.46, "sl": 58.46, "pnl": "-0.70%", "win": false },
+        { "dir": "short", "entryP": 72.57, "exitP": 65.58, "sl": 76.06, "pnl": "+9.63%", "win": true },
+        { "dir": "short", "entryP": 52.37, "exitP": 49.11, "sl": 54.00, "pnl": "+6.22%", "win": true },
+        { "dir": "short", "entryP": 54.27, "exitP": 55.40, "sl": 55.40, "pnl": "-2.08%", "win": false },
+        { "dir": "short", "entryP": 53.07, "exitP": 43.98, "sl": 57.62, "pnl": "+17.14%", "win": true },
+        { "dir": "long", "entryP": 80.04, "exitP": 79.55, "sl": 79.55, "pnl": "-0.61%", "win": false },
+        { "dir": "long", "entryP": 68.40, "exitP": 67.16, "sl": 67.16, "pnl": "-1.82%", "win": false },
+        { "dir": "long", "entryP": 64.07, "exitP": 63.05, "sl": 63.05, "pnl": "-1.59%", "win": false },
+        { "dir": "long", "entryP": 58.86, "exitP": 67.72, "sl": 54.43, "pnl": "+15.05%", "win": true }
+      ],
+      "zigzag_pivots": {
+        "swing_highs": [
+          { "idx": 5, "price": 86.83, "date": "2026-08-10" },
+          { "idx": 45, "price": 78.28, "date": "2026-10-06" },
+          { "idx": 71, "price": 68.26, "date": "2026-11-11" },
+          { "idx": 86, "price": 61.44, "date": "2026-12-03" }
+        ],
+        "swing_lows": [
+          { "idx": 22, "price": 61.45, "date": "2026-09-02" },
+          { "idx": 55, "price": 49.25, "date": "2026-10-20" },
+          { "idx": 67, "price": 43.89, "date": "2026-11-05" },
+          { "idx": 81, "price": 42.12, "date": "2026-11-25" },
+          { "idx": 88, "price": 52.91, "date": "2026-12-07" }
+        ],
+        "trendlines": [
+          { "type": "resistance", "label": "R1 Major", "from_idx": 5, "from_price": 86.83, "to_idx": 45, "to_price": 78.28, "extend": true },
+          { "type": "resistance", "label": "R2", "from_idx": 71, "from_price": 68.26, "to_idx": 86, "to_price": 61.44, "extend": true },
+          { "type": "support", "label": "S Recovery", "from_idx": 81, "from_price": 42.12, "to_idx": 88, "to_price": 52.91, "extend": true }
+        ]
+      },
+      "checklist": [
+        { "text": "Zigzag 8% swing detection (nouveau)", "status": "checked" },
+        { "text": "Descending R : $87→$78→$68 (lower highs)", "status": "checked" },
+        { "text": "Support cluster ~$42-50", "status": "checked" },
+        { "text": "Cassure + retest comme entry", "status": "checked" },
+        { "text": "Backtest : 12 trades, 50% WR", "status": "checked" },
+        { "text": "PF 7,34 · +6,01% return · DD 2,97%", "status": "checked" },
+        { "text": "Dernier signal : LONG $58,86 → $67,72", "status": "checked" },
+        { "text": "Données corrigées (vrais cours USD)", "status": "checked" }
+      ]
+    },
+    "mean_reversion": {
+      "name": "Mean Reversion (BB + RSI)",
+      "icon": "🔄",
+      "backtest": {
+        "trades": 3,
+        "win_rate": "33.3%",
+        "profit_factor": 0.98,
+        "return_pct": 0.07
+      },
+      "impl_notes": "v2 : RSI 30/70 · ADX < 30 regime filter · SL 0.5 ATR buffer",
+      "signal": "none",
+      "signal_text": "⏸️ Neutre — %B=0,60 · RSI=53,2 · Conv 0/5",
+      "checklist": [
+        { "text": "BB(20, 2σ) — %B actuel : 0,60", "status": "checked" },
+        { "text": "RSI(14) — 53,2 (neutre)", "status": "checked" },
+        { "text": "ADX regime filter < 30 (best practice)", "status": "checked" },
+        { "text": "RSI seuils standards 30/70", "status": "checked" },
+        { "text": "SL buffer 0.5 ATR (best practice)", "status": "checked" },
+        { "text": "Backtest v2 : 3 trades, 33% WR, PF 0,98", "status": "warn" },
+        { "text": "1 gagnant +13,25% (long $45→$51)", "status": "checked" },
+        { "text": "⚠️ Peu de trades — RKLB en trend (ADX>30 souvent)", "status": "warn" }
+      ]
+    },
+    "momentum": {
+      "name": "Momentum & Trend (EMA + ADX + MACD)",
+      "icon": "🚀",
+      "backtest": {
+        "trades": 5,
+        "win_rate": "0.0%",
+        "profit_factor": 0.00,
+        "return_pct": -3.86
+      },
+      "impl_notes": "v2 : EMA50 trend filter · RSI>50 longs · crossover récent 5j · spread widening supprimé",
+      "signal": "long",
+      "signal_text": "▲ Long faible — ADX=14,8 · Mom 3/5 · ⚠️ Strat en échec sur ce régime",
+      "checklist": [
+        { "text": "EMA50 trend filter (best practice)", "status": "checked" },
+        { "text": "RSI > 50 requis pour longs", "status": "checked" },
+        { "text": "EMA crossover (frais ou récent 5j)", "status": "checked" },
+        { "text": "ADX > 25 requis (trend strength)", "status": "checked" },
+        { "text": "ADX actuel = 14,8 (< 25, pas de trend)", "status": "warn" },
+        { "text": "Supertrend bearish @ $60,52", "status": "warn" },
+        { "text": "Backtest v2 : 5 trades, 0% WR, PF 0,00", "status": "" },
+        { "text": "⚠️ Correction RKLB = pire régime pour momentum", "status": "warn" }
+      ]
+    }
+  },
+  "consensus": {
+    "bullish": 1,
+    "total": 3,
+    "verdict": "NEUTRE",
+    "verdict_emoji": "⚖️",
+    "detail": "1/3 bullish (Tori LONG $58→$67) · MR neutre (breakeven) · Momentum en échec · Tori = seule stratégie viable en correction"
+  },
+  "backtest_note": "Backtest sur 92 jours (3 août – 10 déc 2026) · v2 : implémentations vérifiées vs best practices (ADX filter, EMA50, RSI confirmations) · Données corrigées : vrais cours RKLB USD"
+}

@@ -20,18 +20,26 @@ function renderFromData() {
     const sw = pos.last_swing;
     banner.style.background = 'var(--warn-wash)';
     banner.style.border = '1px solid var(--warn)';
-    const daysLeft = Math.ceil((new Date(sw.deadline) - new Date()) / 86400000);
+    const daysLeft = sw.deadline ? Math.ceil((new Date(sw.deadline) - new Date()) / 86400000) : '—';
     banner.innerHTML = `<div style="font-size:18px">⏳</div><div>
       <div class="swing-banner-title" style="color:var(--warn)">SWING #${sw.id} OUVERT — ${sw.sell_shares} parts vendues @ €${sw.sell_price_eur.toFixed(2).replace('.',',')}</div>
-      <div class="swing-banner-sub">Target rachat ≤€${sw.target_rebuy_eur.toFixed(2).replace('.',',')} · Deadline ${sw.deadline.slice(5).replace('-','/')} (${daysLeft}j)</div>
+      <div class="swing-banner-sub">Target rachat ≤€${(sw.target_rebuy_eur || 0).toFixed(2).replace('.',',')} ${sw.deadline ? '· Deadline ' + sw.deadline.slice(5).replace('-','/') + ' (' + daysLeft + 'j)' : ''}</div>
     </div>`;
-  } else if (pos.status === 'closed') {
+  } else if (pos.status === 'closed' || pos.status === 'holding') {
     banner.style.background = 'var(--up-wash)';
     banner.style.border = '1px solid var(--up)';
-    banner.innerHTML = `<div style="font-size:18px">✅</div><div>
-      <div class="swing-banner-title" style="color:var(--up)">${D.position.last_swing ? 'SWING #' + pos.last_swing.id + ' CLÔTURÉ — ' + pos.shares + ' parts rachetées' : 'Position sans swing actif'}</div>
-      <div class="swing-banner-sub">${pos.last_swing ? 'Rachat ' + pos.last_swing.buy_shares + ' × €' + pos.last_swing.buy_price_eur.toFixed(2).replace('.', ',') + ' le ' + pos.last_swing.buy_date.slice(5).replace('-', '/') + ' · +€' + pos.last_swing.gain_eur + ' cash · +' + pos.last_swing.bonus_parts + ' parts bonus' : ''}</div>
-    </div>`;
+    const sw = pos.last_swing;
+    if (sw && sw.status === 'closed') {
+      banner.innerHTML = `<div style="font-size:18px">✅</div><div>
+        <div class="swing-banner-title" style="color:var(--up)">SWING #${sw.id} CLÔTURÉ — ${pos.shares} parts @ PRU €${(pos.pru_eur || 0).toFixed(2).replace('.',',')}</div>
+        <div class="swing-banner-sub">Rachat ${sw.buy_shares} × €${sw.buy_price_eur.toFixed(2).replace('.', ',')} le ${sw.buy_date.slice(5).replace('-', '/')} · +€${Math.round(sw.gain_eur || 0)} swing · +${sw.bonus_parts} parts bonus</div>
+      </div>`;
+    } else {
+      banner.innerHTML = `<div style="font-size:18px">📊</div><div>
+        <div class="swing-banner-title" style="color:var(--up)">POSITION — ${pos.shares} parts @ PRU €${(pos.pru_eur || 0).toFixed(2).replace('.',',')}</div>
+        <div class="swing-banner-sub">En attente d'un setup pour le prochain swing</div>
+      </div>`;
+    }
   }
 
   // Hero
@@ -56,10 +64,14 @@ function renderFromData() {
       <div style="display:flex;justify-content:space-between;margin-top:4px;padding-top:4px;border-top:1px solid var(--border);">
         <span style="color:var(--down)">Stop rachat (+5%)</span><span style="font-weight:500;color:var(--down)">€${sw.stop_rachat_eur.toFixed(2).replace('.',',')}</span>
       </div>`;
-  } else if (pos.last_swing && pos.last_swing.gain_eur !== undefined) {
-    document.getElementById('heroLabel').textContent = 'Bilan S#' + pos.last_swing.id + ' (clôturé ' + pos.last_swing.buy_date.slice(5).replace('-', ' ') + ')';
-    document.getElementById('heroValue').textContent = '+' + pos.last_swing.gain_eur.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
-    document.getElementById('heroBadge').textContent = '✅ +' + pos.last_swing.bonus_parts + ' parts bonus (' + pos.last_swing.sell_shares + '→' + pos.last_swing.buy_shares + ')';
+  } else {
+    // Holding or closed — show bilan
+    const bilan = pos.bilan || {};
+    const totalGain = bilan.total_gain_eur || D.swingBilan.totalGain || 0;
+    const totalBonus = bilan.total_bonus_parts || D.swingBilan.totalBonus || 0;
+    document.getElementById('heroLabel').textContent = 'Bilan ' + (bilan.swings_closed || D.swingBilan.count || 0) + ' swings clôturés — ' + (bilan.win_rate || D.swingBilan.winRate || '');
+    document.getElementById('heroValue').textContent = '+' + Math.round(totalGain).toLocaleString('fr-FR') + ' €';
+    document.getElementById('heroBadge').textContent = '✅ +' + totalBonus + ' parts bonus · PRU €' + (pos.pru_eur || 0).toFixed(2).replace('.', ',');
   }
 
   // Swing cards (reverse chronological)
@@ -80,8 +92,9 @@ function renderFromData() {
   });
 
   // Swing total
-  document.getElementById('swingTotalLabel').textContent = `Total gains (${D.swingBilan.count} RT clôturés · ${D.swingBilan.winRate})`;
-  document.getElementById('swingTotalValue').textContent = '+' + D.swingBilan.totalGain.toLocaleString('fr-FR') + ' €';
+  const sb = D.swingBilan || {};
+  document.getElementById('swingTotalLabel').textContent = `Total gains (${sb.count || 0} RT clôturés · ${sb.winRate || '0/0'})`;
+  document.getElementById('swingTotalValue').textContent = '+' + (sb.totalGain || 0).toLocaleString('fr-FR') + ' €';
 
   // Fiscal
   const fiscal = D.fiscal;
@@ -258,26 +271,56 @@ function renderChecklist(containerId, items, title) {
 // ── Simulateur rachat ──
 function updateSimulator() {
   const pos = DATA.position;
-  const usd = parseFloat(document.getElementById('priceInput').value) || 0;
-  const rate = parseFloat(document.getElementById('rateInput').value) || 1.085;
+  const priceInput = document.getElementById('priceInput');
+  const rateInput = document.getElementById('rateInput');
+  if (!priceInput || !rateInput) return;
+
+  const usd = parseFloat(priceInput.value) || 0;
+  const rate = parseFloat(rateInput.value) || 1.085;
   const eur = usd / rate;
 
   document.getElementById('priceDisplay').textContent = '$' + usd.toFixed(2);
   document.getElementById('priceEur').textContent = '≈ €' + eur.toFixed(2);
 
-  const rebuyCost = pos.last_swing.sell_shares * eur;
-  const pnl = pos.last_swing.sell_total - rebuyCost;
-  const pnlPct = (pnl / pos.last_swing.sell_total) * 100;
+  // Si pas de swing ouvert, afficher la valeur de la position
+  const sw = pos.last_swing;
+  if (pos.status !== 'open' || !sw || !sw.sell_total) {
+    // Mode "holding" : montrer P/L vs PRU
+    const pru = pos.pru_eur || 0;
+    const plPerShare = eur - pru;
+    const plTotal = plPerShare * pos.shares;
+    const plPct = pru > 0 ? (plPerShare / pru * 100) : 0;
 
-  const slEl = document.getElementById('swingLatent');
-  slEl.textContent = fmtEur(pnl) + ' (' + pnlPct.toFixed(1) + '%)';
-  slEl.style.color = pnl >= 0 ? 'var(--up)' : 'var(--down)';
-  document.getElementById('swingLatentSub').textContent = 'si rachat maintenant à €' + eur.toFixed(2);
+    // Update labels for holding mode
+    const slLabel = document.querySelector('#swingLatent')?.closest('.stat')?.querySelector('.stat-label');
+    if (slLabel) slLabel.textContent = 'P/L position';
+    const prLabel = document.querySelector('#partsRachat')?.closest('.stat')?.querySelector('.stat-label');
+    if (prLabel) prLabel.textContent = 'Valeur position';
 
-  const parts = Math.floor(pos.last_swing.sell_total / eur);
-  const bonus = parts - pos.last_swing.sell_shares;
-  document.getElementById('partsRachat').textContent = parts.toLocaleString('fr-FR');
-  document.getElementById('partsSub').textContent = bonus > 0 ? '+' + bonus + ' bonus vs ' + pos.last_swing.sell_shares + ' vendues' : '−' + (pos.last_swing.sell_shares - parts) + ' vs ' + pos.last_swing.sell_shares + ' vendues';
+    const slEl = document.getElementById('swingLatent');
+    slEl.textContent = fmtEur(plTotal) + ' (' + plPct.toFixed(1) + '%)';
+    slEl.style.color = plTotal >= 0 ? 'var(--up)' : 'var(--down)';
+    document.getElementById('swingLatentSub').textContent = pos.shares + ' parts × €' + eur.toFixed(2) + ' vs PRU €' + pru.toFixed(2);
+
+    const valTotal = Math.round(pos.shares * eur);
+    document.getElementById('partsRachat').textContent = valTotal.toLocaleString('fr-FR') + ' €';
+    document.getElementById('partsSub').textContent = pos.shares + ' parts @ $' + usd.toFixed(2);
+  } else {
+    // Mode "open" : simulateur de rachat
+    const rebuyCost = sw.sell_shares * eur;
+    const pnl = sw.sell_total - rebuyCost;
+    const pnlPct = (pnl / sw.sell_total) * 100;
+
+    const slEl = document.getElementById('swingLatent');
+    slEl.textContent = fmtEur(pnl) + ' (' + pnlPct.toFixed(1) + '%)';
+    slEl.style.color = pnl >= 0 ? 'var(--up)' : 'var(--down)';
+    document.getElementById('swingLatentSub').textContent = 'si rachat maintenant à €' + eur.toFixed(2);
+
+    const parts = Math.floor(sw.sell_total / eur);
+    const bonus = parts - sw.sell_shares;
+    document.getElementById('partsRachat').textContent = parts.toLocaleString('fr-FR');
+    document.getElementById('partsSub').textContent = bonus > 0 ? '+' + bonus + ' bonus vs ' + sw.sell_shares + ' vendues' : '−' + (sw.sell_shares - parts) + ' vs ' + sw.sell_shares + ' vendues';
+  }
 
   try { localStorage.setItem('rklb_p', usd); localStorage.setItem('rklb_r', rate); } catch (e) { }
 }
@@ -294,11 +337,6 @@ function initTabs() {
   });
 }
 
-// ── Init ──
-function init() {
-  computeIndicators();
-  renderFromData();
-  initTabs();
 
   // Restore saved price
   try {
@@ -586,10 +624,15 @@ function drawPEAChart() {
 
 // ── Init ──
 function init() {
-  computeIndicators();
-  renderFromData();
-  renderPEA();
+  // Tabs MUST initialize even if data rendering fails
   initTabs();
+
+  try {
+    computeIndicators();
+    renderFromData();
+  } catch (e) { console.error('renderFromData error:', e); }
+
+  try { renderPEA(); } catch (e) { console.error('renderPEA error:', e); }
 
   // Restore saved price
   try {
@@ -598,14 +641,18 @@ function init() {
     if (r) document.getElementById('rateInput').value = r;
   } catch (e) { }
 
-  document.getElementById('priceInput').addEventListener('input', updateSimulator);
-  document.getElementById('rateInput').addEventListener('input', updateSimulator);
-  updateSimulator();
+  try {
+    const pi = document.getElementById('priceInput');
+    const ri = document.getElementById('rateInput');
+    if (pi) pi.addEventListener('input', updateSimulator);
+    if (ri) ri.addEventListener('input', updateSimulator);
+    updateSimulator();
+  } catch (e) { console.error('simulator error:', e); }
 
-  drawSwingChart();
-  drawMRChart();
-  drawMTChart();
-  drawToriChart();
+  try { drawSwingChart(); } catch (e) { console.error('drawSwingChart error:', e); }
+  try { drawMRChart(); } catch (e) { console.error('drawMRChart error:', e); }
+  try { drawMTChart(); } catch (e) { console.error('drawMTChart error:', e); }
+  try { drawToriChart(); } catch (e) { console.error('drawToriChart error:', e); }
 }
 
 // DATA is loaded async — wait for data-ready event from loader

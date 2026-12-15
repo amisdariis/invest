@@ -739,7 +739,7 @@
     [
       "2026-12-11",
       56.95,
-      57.30,
+      57.3,
       54.04,
       55.37,
       8083009
@@ -759,6 +759,6 @@
     },
     "verdict": "HOLD",
     "verdict_emoji": "⏸️",
-    "note": "S#6 ouvert — MAINTENIR. Prix €51,03. Support $54 testé vendredi (low $54,04). Algos 1/3 (Tori long seul). RSI 49 neutre, ADX 14,4 (range). Post-FOMC hawkish, ECB jeudi 17 dec. Attendre drop vers paliers P1 €47,87 / P2 €46,32."
+    "note": "S#6 clôturé 11 déc (+€430, +8 parts). Position complète 888 parts @ PRU €50,98. Pas de swing actif. Algos 1/3 (Tori long seul). RSI 49 neutre, ADX 14,4 (range). Post-FOMC hawkish, ECB jeudi 17 dec. Attendre setup pour S#7."
   }
 }
