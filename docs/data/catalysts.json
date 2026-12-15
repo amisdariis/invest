@@ -1,0 +1,56 @@
+[
+  {
+    "text": "✓ FOMC — Hausse 25bp → 4,00-4,25% · Warsh hawkish",
+    "date": "9 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ Sell-off post-FOMC — S&P -3,2%, Nasdaq -2,5% (semaine)",
+    "date": "10-11 déc ✓",
+    "color": "red",
+    "past": true
+  },
+  {
+    "text": "✓ NASA GDC — Contrat $36,8M spacecraft",
+    "date": "8 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ HASTE — Mission Lockheed Martin annoncée",
+    "date": "10 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "🏛️ ECB — Décision taux BCE · Impact EUR/USD",
+    "date": "17 déc",
+    "color": "orange"
+  },
+  {
+    "text": "🚀 STP-S30 — Lancement Electron US Space Force (Wallops)",
+    "date": "18 déc",
+    "color": "green"
+  },
+  {
+    "text": "⏰ S#6 Deadline — Fin du swing ouvert",
+    "date": "29 déc",
+    "color": "red"
+  },
+  {
+    "text": "📊 Q4 Earnings — EPS est. $-0,03 · Rev $283,7M",
+    "date": "25 fév 2027",
+    "color": "orange"
+  },
+  {
+    "text": "FCC Iridium — Approbation ~mi-2027",
+    "date": "en cours",
+    "color": "orange"
+  },
+  {
+    "text": "🚀 Neutron — Repoussé 2027 · Fissures dôme carbone",
+    "date": "2027",
+    "color": "red"
+  }
+]

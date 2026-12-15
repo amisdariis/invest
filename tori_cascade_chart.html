@@ -1,0 +1,331 @@
+<title>Tori Cascading Trendlines</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117; --bg2: #181b25; --surface: #1e2231;
+    --fg: #e8eaf0; --fg2: #9ba3b8; --muted: #5a6178;
+    --border: #2a2f3e; --accent: #818cf8;
+    --up: #22c55e; --down: #ef4444; --warn: #f59e0b;
+    --r-line: #f87171; --s-line: #4ade80;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f8f9fc; --bg2: #fff; --surface: #fff;
+      --fg: #1a1d2e; --fg2: #555d75; --muted: #9ba3b8;
+      --border: #e2e5ee; --accent: #6366f1;
+      --up: #16a34a; --down: #dc2626; --warn: #d97706;
+      --r-line: #dc2626; --s-line: #16a34a;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f8f9fc; --bg2: #fff; --surface: #fff;
+    --fg: #1a1d2e; --fg2: #555d75; --muted: #9ba3b8;
+    --border: #e2e5ee; --accent: #6366f1;
+    --up: #16a34a; --down: #dc2626; --warn: #d97706;
+    --r-line: #dc2626; --s-line: #16a34a;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+    margin: 0;
+  }
+
+  h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .subtitle { color: var(--fg2); font-size: 13px; margin-bottom: 20px; }
+
+  .chart-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 12px 12px;
+    overflow-x: auto; margin-bottom: 16px;
+  }
+  svg text { font-family: 'JetBrains Mono', monospace; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-size: 12px; color: var(--fg2); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 16px; height: 3px; border-radius: 2px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--fg2); font-size: 12px; font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-family: inherit; transition: all .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--fg); }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .info-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; font-size: 13px;
+    color: var(--fg2); line-height: 1.6;
+  }
+  .info-panel strong { color: var(--fg); }
+  .info-panel .tag-r { color: var(--r-line); font-weight: 600; }
+  .info-panel .tag-s { color: var(--s-line); font-weight: 600; }
+</style>
+
+<h1>📐 Tori Trendlines — Cascade Method</h1>
+<div class="subtitle">RKLB · 92 bars (Aug 3 – Dec 10, 2026) · Chaque ligne part du high/low précédent</div>
+
+<div class="controls">
+  <button class="btn active" onclick="setView('all')">Toutes les lignes</button>
+  <button class="btn" onclick="setView('resistance')">Résistances seules</button>
+  <button class="btn" onclick="setView('support')">Supports seuls</button>
+  <button class="btn" onclick="setView('near')">Proches du prix</button>
+</div>
+
+<div class="chart-wrap">
+  <svg id="chart" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--fg)"></span>Close</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--r-line)"></span>Résistances (cascade highs)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--s-line)"></span>Supports (cascade lows)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--muted);border:1px dashed var(--muted)"></span>Extension</span>
+</div>
+
+<div class="info-panel" id="infoPanel"></div>
+
+<script>
+const TORI_DATA = {"bars": 92, "dates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"], "ohlc": [{"o": 63.34, "h": 70.6, "l": 62.17, "c": 70.43}, {"o": 72.8, "h": 75.59, "l": 72.36, "c": 74.48}, {"o": 74.88, "h": 77.3, "l": 72.91, "c": 74.82}, {"o": 72.31, "h": 80.19, "l": 72.3, "c": 75.67}, {"o": 78.8, "h": 83.25, "l": 77.38, "c": 82.83}, {"o": 84.06, "h": 86.83, "l": 79.77, "c": 80.04}, {"o": 76.26, "h": 81.4, "l": 75.46, "c": 80.01}, {"o": 80.11, "h": 82.2, "l": 78.07, "c": 81.17}, {"o": 78.5, "h": 84.21, "l": 77.71, "c": 80.1}, {"o": 79.59, "h": 82.48, "l": 78.51, "c": 80.25}, {"o": 81.01, "h": 85.55, "l": 80.53, "c": 82.08}, {"o": 78.55, "h": 81.04, "l": 76.88, "c": 79.16}, {"o": 77.02, "h": 77.6, "l": 73.87, "c": 75.84}, {"o": 74.95, "h": 75.37, "l": 71.75, "c": 72.95}, {"o": 74.15, "h": 74.95, "l": 71.45, "c": 72.57}, {"o": 71.21, "h": 71.21, "l": 68.17, "c": 68.28}, {"o": 69.92, "h": 70.0, "l": 66.48, "c": 66.91}, {"o": 66.4, "h": 67.67, "l": 65.8, "c": 66.18}, {"o": 66.91, "h": 67.57, "l": 65.42, "c": 67.53}, {"o": 66.74, "h": 66.75, "l": 63.49, "c": 64.39}, {"o": 63.73, "h": 64.11, "l": 62.79, "c": 63.92}, {"o": 62.24, "h": 63.94, "l": 61.93, "c": 62.54}, {"o": 62.35, "h": 63.52, "l": 61.45, "c": 63.1}, {"o": 64.64, "h": 64.9, "l": 62.36, "c": 63.81}, {"o": 64.76, "h": 65.0, "l": 63.2, "c": 64.26}, {"o": 65.27, "h": 67.48, "l": 64.15, "c": 65.87}, {"o": 67.32, "h": 67.7, "l": 62.99, "c": 63.07}, {"o": 61.65, "h": 64.9, "l": 61.53, "c": 61.96}, {"o": 62.32, "h": 64.89, "l": 62.06, "c": 62.95}, {"o": 60.55, "h": 63.38, "l": 60.51, "c": 62.55}, {"o": 63.68, "h": 65.72, "l": 62.02, "c": 63.55}, {"o": 63.67, "h": 64.56, "l": 61.74, "c": 63.7}, {"o": 65.55, "h": 68.33, "l": 65.26, "c": 67.82}, {"o": 68.43, "h": 68.64, "l": 63.79, "c": 64.57}, {"o": 65.29, "h": 70.01, "l": 65.28, "c": 69.89}, {"o": 71.64, "h": 72.5, "l": 70.1, "c": 71.98}, {"o": 72.87, "h": 73.57, "l": 70.08, "c": 70.31}, {"o": 69.78, "h": 75.46, "l": 68.92, "c": 73.61}, {"o": 74.15, "h": 75.32, "l": 72.78, "c": 73.95}, {"o": 73.2, "h": 73.78, "l": 71.68, "c": 72.19}, {"o": 73.47, "h": 74.25, "l": 69.4, "c": 69.7}, {"o": 70.64, "h": 74.58, "l": 69.63, "c": 69.68}, {"o": 72.31, "h": 72.64, "l": 69.42, "c": 70.46}, {"o": 72.09, "h": 76.09, "l": 71.45, "c": 73.92}, {"o": 73.7, "h": 73.81, "l": 71.37, "c": 73.02}, {"o": 74.76, "h": 78.28, "l": 73.66, "c": 75.06}, {"o": 73.12, "h": 73.16, "l": 70.63, "c": 71.92}, {"o": 70.56, "h": 71.65, "l": 67.71, "c": 68.4}, {"o": 68.71, "h": 69.25, "l": 66.98, "c": 68.21}, {"o": 67.88, "h": 68.07, "l": 65.12, "c": 65.71}, {"o": 64.07, "h": 64.56, "l": 63.08, "c": 64.22}, {"o": 62.81, "h": 63.56, "l": 58.84, "c": 59.18}, {"o": 53.86, "h": 55.4, "l": 49.69, "c": 55.25}, {"o": 54.49, "h": 54.87, "l": 50.37, "c": 50.84}, {"o": 52.28, "h": 52.99, "l": 51.31, "c": 51.36}, {"o": 50.57, "h": 52.72, "l": 49.25, "c": 50.9}, {"o": 52.22, "h": 53.9, "l": 52.02, "c": 53.67}, {"o": 51.68, "h": 52.98, "l": 49.96, "c": 51.22}, {"o": 50.73, "h": 52.92, "l": 49.52, "c": 52.6}, {"o": 52.6, "h": 54.99, "l": 52.15, "c": 53.82}, {"o": 54.1, "h": 59.18, "l": 53.57, "c": 58.31}, {"o": 58.5, "h": 59.3, "l": 56.94, "c": 58.6}, {"o": 57.76, "h": 61.13, "l": 57.63, "c": 59.1}, {"o": 55.71, "h": 57.55, "l": 53.19, "c": 54.73}, {"o": 55.08, "h": 55.08, "l": 50.68, "c": 52.07}, {"o": 53.1, "h": 54.94, "l": 52.9, "c": 54.43}, {"o": 54.6, "h": 55.31, "l": 50.41, "c": 52.37}, {"o": 50.58, "h": 50.83, "l": 43.89, "c": 45.99}, {"o": 48.28, "h": 53.1, "l": 46.51, "c": 53.07}, {"o": 54.31, "h": 59.69, "l": 53.01, "c": 58.86}, {"o": 54.99, "h": 63.77, "l": 54.96, "c": 62.71}, {"o": 64.29, "h": 68.26, "l": 63.2, "c": 66.15}, {"o": 63.82, "h": 66.7, "l": 63.69, "c": 64.07}, {"o": 63.71, "h": 64.46, "l": 59.76, "c": 61.53}, {"o": 59.65, "h": 61.9, "l": 57.16, "c": 57.37}, {"o": 57.44, "h": 58.6, "l": 53.42, "c": 55.05}, {"o": 55.98, "h": 56.36, "l": 52.89, "c": 53.07}, {"o": 55.21, "h": 56.83, "l": 50.45, "c": 50.99}, {"o": 49.75, "h": 50.68, "l": 45.11, "c": 45.42}, {"o": 52.16, "h": 52.22, "l": 48.28, "c": 49.63}, {"o": 48.32, "h": 48.81, "l": 44.57, "c": 45.98}, {"o": 43.89, "h": 48.16, "l": 42.12, "c": 47.02}, {"o": 49.5, "h": 50.95, "l": 47.47, "c": 50.88}, {"o": 51.56, "h": 55.07, "l": 51.0, "c": 54.27}, {"o": 55.03, "h": 58.9, "l": 54.78, "c": 58.19}, {"o": 57.1, "h": 59.65, "l": 56.85, "c": 58.56}, {"o": 58.86, "h": 61.44, "l": 58.45, "c": 60.13}, {"o": 58.7, "h": 60.09, "l": 55.83, "c": 55.93}, {"o": 54.8, "h": 56.82, "l": 52.91, "c": 54.49}, {"o": 55.18, "h": 57.45, "l": 53.65, "c": 57.14}, {"o": 57.54, "h": 59.55, "l": 56.71, "c": 58.06}, {"o": 57.66, "h": 59.82, "l": 56.03, "c": 56.67}], "swing_highs": [{"idx": 5, "price": 86.83, "date": "2026-08-10"}, {"idx": 10, "price": 85.55, "date": "2026-08-17"}, {"idx": 26, "price": 67.7, "date": "2026-09-09"}, {"idx": 37, "price": 75.46, "date": "2026-09-24"}, {"idx": 45, "price": 78.28, "date": "2026-10-06"}, {"idx": 62, "price": 61.13, "date": "2026-10-29"}, {"idx": 71, "price": 68.26, "date": "2026-11-11"}, {"idx": 86, "price": 61.44, "date": "2026-12-03"}], "swing_lows": [{"idx": 22, "price": 61.45, "date": "2026-09-02"}, {"idx": 29, "price": 60.51, "date": "2026-09-14"}, {"idx": 55, "price": 49.25, "date": "2026-10-20"}, {"idx": 67, "price": 43.89, "date": "2026-11-05"}, {"idx": 81, "price": 42.12, "date": "2026-11-25"}, {"idx": 88, "price": 52.91, "date": "2026-12-07"}], "resistance_cascade": [{"label": "R1", "from_idx": 5, "from_price": 86.83, "to_idx": 10, "to_price": 85.55, "extended_price": 64.81, "slope": -0.256}, {"label": "R2", "from_idx": 10, "from_price": 85.55, "to_idx": 26, "to_price": 67.7, "extended_price": -4.82, "slope": -1.1156}, {"label": "R3", "from_idx": 26, "from_price": 67.7, "to_idx": 37, "to_price": 75.46, "extended_price": 113.55, "slope": 0.7055}, {"label": "R4", "from_idx": 37, "from_price": 75.46, "to_idx": 45, "to_price": 78.28, "extended_price": 94.5, "slope": 0.3525}, {"label": "R5", "from_idx": 45, "from_price": 78.28, "to_idx": 62, "to_price": 61.13, "extended_price": 31.87, "slope": -1.0088}, {"label": "R6", "from_idx": 62, "from_price": 61.13, "to_idx": 71, "to_price": 68.26, "extended_price": 84.1, "slope": 0.7922}, {"label": "R7", "from_idx": 71, "from_price": 68.26, "to_idx": 86, "to_price": 61.44, "extended_price": 59.17, "slope": -0.4547}], "support_cascade": [{"label": "S1", "from_idx": 22, "from_price": 61.45, "to_idx": 29, "to_price": 60.51, "extended_price": 52.18, "slope": -0.1343}, {"label": "S2", "from_idx": 29, "from_price": 60.51, "to_idx": 55, "to_price": 49.25, "extended_price": 33.66, "slope": -0.4331}, {"label": "S3", "from_idx": 55, "from_price": 49.25, "to_idx": 67, "to_price": 43.89, "extended_price": 33.17, "slope": -0.4467}, {"label": "S4", "from_idx": 67, "from_price": 43.89, "to_idx": 81, "to_price": 42.12, "extended_price": 40.86, "slope": -0.1264}, {"label": "S5", "from_idx": 81, "from_price": 42.12, "to_idx": 88, "to_price": 52.91, "extended_price": 57.53, "slope": 1.5414}]};
+</script>
+<script>
+const D = TORI_DATA; // injected below
+const N = D.bars;
+const closes = D.ohlc.map(b => b.c);
+const allHighs = D.ohlc.map(b => b.h);
+const allLows = D.ohlc.map(b => b.l);
+
+const W = 800, mg = { t: 20, r: 55, b: 28, l: 45 };
+const pH = 340;
+const totalH = mg.t + pH + mg.b;
+const pw = W - mg.l - mg.r;
+
+const pAll = D.ohlc.flatMap(b => [b.h, b.l]);
+const pMin = Math.min(...pAll) * 0.94;
+const pMax = Math.max(...pAll) * 1.03;
+
+const xS = i => mg.l + (i / (N - 1)) * pw;
+const yS = v => mg.t + pH * (1 - (v - pMin) / (pMax - pMin));
+
+function el(tag, attrs) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+let currentView = 'all';
+
+function setView(view) {
+  currentView = view;
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  drawChart();
+}
+
+function drawChart() {
+  const svg = document.getElementById('chart');
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+
+  // Grid
+  const pStep = Math.ceil((pMax - pMin) / 8);
+  for (let v = Math.ceil(pMin / 5) * 5; v < pMax; v += 5) {
+    svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: yS(v), y2: yS(v), stroke: 'var(--border)', 'stroke-width': '0.5' }));
+    const t = el('text', { x: mg.l - 4, y: yS(v) + 3.5, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '9' });
+    t.textContent = '$' + v;
+    svg.appendChild(t);
+  }
+
+  // Candlestick-like bars (thin)
+  D.ohlc.forEach((b, i) => {
+    const x = xS(i);
+    const col = b.c >= b.o ? 'var(--up)' : 'var(--down)';
+    // Wick
+    svg.appendChild(el('line', { x1: x, x2: x, y1: yS(b.h), y2: yS(b.l), stroke: col, 'stroke-width': '0.8', opacity: '0.5' }));
+    // Body
+    const bodyTop = Math.min(b.o, b.c), bodyBot = Math.max(b.o, b.c);
+    const bh = Math.max(1, yS(bodyTop) - yS(bodyBot));
+    svg.appendChild(el('rect', { x: x - 2.5, y: yS(bodyBot), width: '5', height: bh, fill: col, opacity: '0.7', rx: '0.5' }));
+  });
+
+  // Close line
+  let path = '';
+  closes.forEach((c, i) => { path += (i === 0 ? 'M' : 'L') + xS(i) + ' ' + yS(c); });
+  svg.appendChild(el('path', { d: path, fill: 'none', stroke: 'var(--fg)', 'stroke-width': '1.5', opacity: '0.4' }));
+
+  // Swing high markers
+  D.swing_highs.forEach(p => {
+    const cx = xS(p.idx), cy = yS(p.price);
+    svg.appendChild(el('polygon', {
+      points: `${cx},${cy-7} ${cx+5},${cy+1} ${cx-5},${cy+1}`,
+      fill: 'var(--r-line)', opacity: '0.7', stroke: 'var(--surface)', 'stroke-width': '1'
+    }));
+    const t = el('text', { x: cx, y: cy - 10, 'text-anchor': 'middle', fill: 'var(--r-line)', 'font-size': '8', 'font-weight': '600', opacity: '0.8' });
+    t.textContent = '$' + p.price.toFixed(0);
+    svg.appendChild(t);
+  });
+
+  // Swing low markers
+  D.swing_lows.forEach(p => {
+    const cx = xS(p.idx), cy = yS(p.price);
+    svg.appendChild(el('polygon', {
+      points: `${cx},${cy+7} ${cx+5},${cy-1} ${cx-5},${cy-1}`,
+      fill: 'var(--s-line)', opacity: '0.7', stroke: 'var(--surface)', 'stroke-width': '1'
+    }));
+    const t = el('text', { x: cx, y: cy + 18, 'text-anchor': 'middle', fill: 'var(--s-line)', 'font-size': '8', 'font-weight': '600', opacity: '0.8' });
+    t.textContent = '$' + p.price.toFixed(0);
+    svg.appendChild(t);
+  });
+
+  const lastClose = closes[N - 1];
+
+  // ── CASCADING TRENDLINES ──
+  const showR = currentView === 'all' || currentView === 'resistance' || currentView === 'near';
+  const showS = currentView === 'all' || currentView === 'support' || currentView === 'near';
+
+  if (showR) {
+    D.resistance_cascade.forEach((tl, i) => {
+      // In "near" view: only show lines whose extension is within 30% of price
+      if (currentView === 'near') {
+        const dist = Math.abs(tl.extended_price - lastClose) / lastClose;
+        if (dist > 0.30) return;
+      }
+
+      const x1 = xS(tl.from_idx), y1 = yS(tl.from_price);
+      const x2 = xS(tl.to_idx), y2 = yS(tl.to_price);
+      const opacity = currentView === 'near' ? '0.9' : (0.4 + 0.08 * i).toFixed(2);
+
+      // Solid segment
+      svg.appendChild(el('line', { x1, y1, x2, y2, stroke: 'var(--r-line)', 'stroke-width': '2', opacity }));
+
+      // Extension (dashed)
+      const slope = tl.slope;
+      const extPrice = tl.to_price + slope * (N - 1 - tl.to_idx);
+      if (extPrice > pMin && extPrice < pMax) {
+        svg.appendChild(el('line', {
+          x1: x2, y1: y2,
+          x2: xS(N - 1), y2: yS(extPrice),
+          stroke: 'var(--r-line)', 'stroke-width': '1.5', 'stroke-dasharray': '5 3', opacity: (parseFloat(opacity) * 0.6).toFixed(2)
+        }));
+        // Price label at right
+        const lt = el('text', { x: W - mg.r + 4, y: yS(extPrice) + 3, fill: 'var(--r-line)', 'font-size': '9', 'font-weight': '500', opacity });
+        lt.textContent = tl.label + ' $' + extPrice.toFixed(0);
+        svg.appendChild(lt);
+      }
+
+      // Label at start
+      const lt = el('text', { x: x1 - 2, y: y1 - 6, 'text-anchor': 'end', fill: 'var(--r-line)', 'font-size': '8', 'font-weight': '600', opacity });
+      lt.textContent = tl.label;
+      svg.appendChild(lt);
+    });
+  }
+
+  if (showS) {
+    D.support_cascade.forEach((tl, i) => {
+      if (currentView === 'near') {
+        const dist = Math.abs(tl.extended_price - lastClose) / lastClose;
+        if (dist > 0.30) return;
+      }
+
+      const x1 = xS(tl.from_idx), y1 = yS(tl.from_price);
+      const x2 = xS(tl.to_idx), y2 = yS(tl.to_price);
+      const opacity = currentView === 'near' ? '0.9' : (0.4 + 0.08 * i).toFixed(2);
+
+      svg.appendChild(el('line', { x1, y1, x2, y2, stroke: 'var(--s-line)', 'stroke-width': '2', opacity }));
+
+      const slope = tl.slope;
+      const extPrice = tl.to_price + slope * (N - 1 - tl.to_idx);
+      if (extPrice > pMin && extPrice < pMax) {
+        svg.appendChild(el('line', {
+          x1: x2, y1: y2,
+          x2: xS(N - 1), y2: yS(extPrice),
+          stroke: 'var(--s-line)', 'stroke-width': '1.5', 'stroke-dasharray': '5 3', opacity: (parseFloat(opacity) * 0.6).toFixed(2)
+        }));
+        const lt = el('text', { x: W - mg.r + 4, y: yS(extPrice) + 3, fill: 'var(--s-line)', 'font-size': '9', 'font-weight': '500', opacity });
+        lt.textContent = tl.label + ' $' + extPrice.toFixed(0);
+        svg.appendChild(lt);
+      }
+
+      const lt = el('text', { x: x1 - 2, y: y1 + 14, 'text-anchor': 'end', fill: 'var(--s-line)', 'font-size': '8', 'font-weight': '600', opacity });
+      lt.textContent = tl.label;
+      svg.appendChild(lt);
+    });
+  }
+
+  // Current price marker
+  const lc = closes[N - 1];
+  svg.appendChild(el('line', {
+    x1: mg.l, x2: W - mg.r,
+    y1: yS(lc), y2: yS(lc),
+    stroke: 'var(--accent)', 'stroke-width': '0.8', 'stroke-dasharray': '3 3', opacity: '0.5'
+  }));
+  svg.appendChild(el('circle', { cx: xS(N - 1), cy: yS(lc), r: '5', fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': '2' }));
+  const pt = el('text', { x: W - mg.r + 4, y: yS(lc) + 3.5, fill: 'var(--accent)', 'font-size': '10', 'font-weight': '700' });
+  pt.textContent = '$' + lc.toFixed(1);
+  svg.appendChild(pt);
+
+  // X-axis date labels
+  const dateStep = Math.ceil(N / 8);
+  for (let i = 0; i < N; i += dateStep) {
+    const d = D.dates[i];
+    const parts = d.split('-');
+    const lbl = parts[1] + '/' + parts[2];
+    const t = el('text', { x: xS(i), y: totalH - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '8' });
+    t.textContent = lbl;
+    svg.appendChild(t);
+  }
+
+  // Update info panel
+  updateInfo();
+}
+
+function updateInfo() {
+  const panel = document.getElementById('infoPanel');
+  const lc = closes[N - 1];
+
+  // Find nearby lines
+  const nearR = D.resistance_cascade.filter(tl => {
+    const dist = Math.abs(tl.extended_price - lc) / lc;
+    return dist < 0.30 && tl.extended_price > 0;
+  }).sort((a, b) => a.extended_price - b.extended_price);
+
+  const nearS = D.support_cascade.filter(tl => {
+    const dist = Math.abs(tl.extended_price - lc) / lc;
+    return dist < 0.30 && tl.extended_price > 0;
+  }).sort((a, b) => b.extended_price - a.extended_price);
+
+  let html = '<strong>Méthode Tori — Cascade :</strong> chaque trendline démarre du swing high/low précédent.<br>';
+  html += `Prix actuel : <strong>$${lc.toFixed(2)}</strong><br><br>`;
+
+  if (nearR.length) {
+    html += '<strong>Résistances proches :</strong><br>';
+    nearR.forEach(tl => {
+      const dist = ((tl.extended_price - lc) / lc * 100).toFixed(1);
+      html += `<span class="tag-r">${tl.label}</span> (${D.dates[tl.from_idx].slice(5)} → ${D.dates[tl.to_idx].slice(5)}) : extension à <strong>$${tl.extended_price.toFixed(1)}</strong> (${dist > 0 ? '+' : ''}${dist}%)<br>`;
+    });
+  }
+
+  if (nearS.length) {
+    html += '<br><strong>Supports proches :</strong><br>';
+    nearS.forEach(tl => {
+      const dist = ((tl.extended_price - lc) / lc * 100).toFixed(1);
+      html += `<span class="tag-s">${tl.label}</span> (${D.dates[tl.from_idx].slice(5)} → ${D.dates[tl.to_idx].slice(5)}) : extension à <strong>$${tl.extended_price.toFixed(1)}</strong> (${dist > 0 ? '+' : ''}${dist}%)<br>`;
+    });
+  }
+
+  panel.innerHTML = html;
+}
+
+drawChart();
+</script>

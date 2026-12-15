@@ -1,0 +1,32 @@
+{
+  "last_updated": "2026-12-14",
+  "status": "open",
+  "shares": 888,
+  "pru_eur": 43.79,
+  "pmp_eur": 50.5,
+  "last_swing": {
+    "id": 6,
+    "sell_date": "2026-12-08",
+    "sell_price_eur": 51.47,
+    "sell_shares": 880,
+    "sell_total": 45293.6,
+    "sell_fees": 1,
+    "target_rebuy_eur": 48.9,
+    "paliers": [
+      {
+        "label": "P1 (-7%)",
+        "price_eur": 47.87
+      },
+      {
+        "label": "P2 (-10%)",
+        "price_eur": 46.32
+      },
+      {
+        "label": "P3 (-13%)",
+        "price_eur": 44.78
+      }
+    ],
+    "stop_rachat_eur": 54.04,
+    "deadline": "2026-12-29"
+  }
+}

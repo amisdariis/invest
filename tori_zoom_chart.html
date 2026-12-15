@@ -1,0 +1,319 @@
+<title>Tori Zoom — Lower Timeframe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117; --bg2: #181b25; --surface: #1e2231;
+    --fg: #e8eaf0; --fg2: #9ba3b8; --muted: #5a6178;
+    --border: #2a2f3e; --accent: #818cf8;
+    --up: #22c55e; --down: #ef4444; --warn: #f59e0b;
+    --r-line: #f87171; --r-micro: #fb923c; --s-line: #4ade80; --s-micro: #38bdf8;
+    --pennant-r: #fbbf24; --pennant-s: #a78bfa;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f8f9fc; --bg2: #fff; --surface: #fff;
+      --fg: #1a1d2e; --fg2: #555d75; --muted: #9ba3b8;
+      --border: #e2e5ee; --accent: #6366f1;
+      --up: #16a34a; --down: #dc2626; --warn: #d97706;
+      --r-line: #dc2626; --r-micro: #ea580c; --s-line: #16a34a; --s-micro: #0284c7;
+      --pennant-r: #d97706; --pennant-s: #7c3aed;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f8f9fc; --bg2: #fff; --surface: #fff;
+    --fg: #1a1d2e; --fg2: #555d75; --muted: #9ba3b8;
+    --border: #e2e5ee; --accent: #6366f1;
+    --up: #16a34a; --down: #dc2626; --warn: #d97706;
+    --r-line: #dc2626; --r-micro: #ea580c; --s-line: #16a34a; --s-micro: #0284c7;
+    --pennant-r: #d97706; --pennant-s: #7c3aed;
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px; margin: 0;
+  }
+  h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.3px; }
+  .subtitle { color: var(--fg2); font-size: 13px; margin-bottom: 16px; }
+
+  .chart-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 12px 12px;
+    overflow-x: auto; margin-bottom: 12px;
+  }
+  svg text { font-family: 'JetBrains Mono', monospace; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; font-size: 11px; color: var(--fg2); }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-swatch { width: 14px; height: 3px; border-radius: 2px; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; font-size: 13px;
+    color: var(--fg2); line-height: 1.6; margin-bottom: 12px;
+  }
+  .panel strong { color: var(--fg); }
+  .pennant-box {
+    background: rgba(251,191,36,0.06); border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 8px; padding: 12px 14px; margin-top: 10px;
+  }
+  .pennant-box h3 { font-size: 14px; font-weight: 700; color: var(--warn); margin: 0 0 6px; }
+  .scenarios { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .scenario {
+    flex: 1; min-width: 150px; padding: 10px 12px; border-radius: 8px; font-size: 12px;
+  }
+  .scenario.up { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+  .scenario.down { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); }
+  .scenario h4 { margin: 0 0 4px; font-size: 12px; font-weight: 700; }
+  .scenario.up h4 { color: var(--up); }
+  .scenario.down h4 { color: var(--down); }
+  .scenario p { margin: 0; color: var(--fg2); line-height: 1.5; }
+</style>
+
+<h1>🔍 Tori Zoom — Lower Timeframe après R7</h1>
+<div class="subtitle">RKLB · idx 62–91 (Oct 29 – Dec 10) · Micro pivots en cascade + Pennant final</div>
+
+<div class="chart-wrap">
+  <svg id="chart" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--r-line);height:4px"></span>R7 (major)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--r-micro)"></span>Micro résistances</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--s-line);height:4px"></span>Supports (major)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--s-micro)"></span>Micro supports</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--pennant-r)"></span>Pennant R</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:var(--pennant-s)"></span>Pennant S</span>
+</div>
+
+<div class="panel" id="infoPanel"></div>
+
+<div class="pennant-box">
+  <h3>⚡ Pennant — Convergence à $58.1 (idx ~93)</h3>
+  <p style="font-size:13px;color:var(--fg2);margin:0 0 8px">
+    Micro résistance (86→90) et micro support (88→91) convergent dans <strong style="color:var(--warn)">1-2 barres</strong>.
+    Le prix est comprimé entre $56 et $60 — breakout imminent.
+  </p>
+  <div class="scenarios">
+    <div class="scenario up">
+      <h4>▲ Break UP</h4>
+      <p>Close &gt; $60.50 (au-dessus R7 ext.)<br>
+      Stop: $55.80 (sous pennant S)<br>
+      TP1: $65 (R1 cascade ext.)<br>
+      TP2: $68 (micro r4 ext.)</p>
+    </div>
+    <div class="scenario down">
+      <h4>▼ Break DOWN</h4>
+      <p>Close &lt; $55.80 (sous pennant S)<br>
+      Stop: $60.50 (au-dessus R7 ext.)<br>
+      TP1: $52.90 (S1 cascade ext.)<br>
+      TP2: $49 (gap zone Oct)</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const ZOOM_DATA = {"total_bars": 92, "zoom_start": 62, "dates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10"], "ohlc": [{"o": 63.34, "h": 70.6, "l": 62.17, "c": 70.43}, {"o": 72.8, "h": 75.59, "l": 72.36, "c": 74.48}, {"o": 74.88, "h": 77.3, "l": 72.91, "c": 74.82}, {"o": 72.31, "h": 80.19, "l": 72.3, "c": 75.67}, {"o": 78.8, "h": 83.25, "l": 77.38, "c": 82.83}, {"o": 84.06, "h": 86.83, "l": 79.77, "c": 80.04}, {"o": 76.26, "h": 81.4, "l": 75.46, "c": 80.01}, {"o": 80.11, "h": 82.2, "l": 78.07, "c": 81.17}, {"o": 78.5, "h": 84.21, "l": 77.71, "c": 80.1}, {"o": 79.59, "h": 82.48, "l": 78.51, "c": 80.25}, {"o": 81.01, "h": 85.55, "l": 80.53, "c": 82.08}, {"o": 78.55, "h": 81.04, "l": 76.88, "c": 79.16}, {"o": 77.02, "h": 77.6, "l": 73.87, "c": 75.84}, {"o": 74.95, "h": 75.37, "l": 71.75, "c": 72.95}, {"o": 74.15, "h": 74.95, "l": 71.45, "c": 72.57}, {"o": 71.21, "h": 71.21, "l": 68.17, "c": 68.28}, {"o": 69.92, "h": 70.0, "l": 66.48, "c": 66.91}, {"o": 66.4, "h": 67.67, "l": 65.8, "c": 66.18}, {"o": 66.91, "h": 67.57, "l": 65.42, "c": 67.53}, {"o": 66.74, "h": 66.75, "l": 63.49, "c": 64.39}, {"o": 63.73, "h": 64.11, "l": 62.79, "c": 63.92}, {"o": 62.24, "h": 63.94, "l": 61.93, "c": 62.54}, {"o": 62.35, "h": 63.52, "l": 61.45, "c": 63.1}, {"o": 64.64, "h": 64.9, "l": 62.36, "c": 63.81}, {"o": 64.76, "h": 65.0, "l": 63.2, "c": 64.26}, {"o": 65.27, "h": 67.48, "l": 64.15, "c": 65.87}, {"o": 67.32, "h": 67.7, "l": 62.99, "c": 63.07}, {"o": 61.65, "h": 64.9, "l": 61.53, "c": 61.96}, {"o": 62.32, "h": 64.89, "l": 62.06, "c": 62.95}, {"o": 60.55, "h": 63.38, "l": 60.51, "c": 62.55}, {"o": 63.68, "h": 65.72, "l": 62.02, "c": 63.55}, {"o": 63.67, "h": 64.56, "l": 61.74, "c": 63.7}, {"o": 65.55, "h": 68.33, "l": 65.26, "c": 67.82}, {"o": 68.43, "h": 68.64, "l": 63.79, "c": 64.57}, {"o": 65.29, "h": 70.01, "l": 65.28, "c": 69.89}, {"o": 71.64, "h": 72.5, "l": 70.1, "c": 71.98}, {"o": 72.87, "h": 73.57, "l": 70.08, "c": 70.31}, {"o": 69.78, "h": 75.46, "l": 68.92, "c": 73.61}, {"o": 74.15, "h": 75.32, "l": 72.78, "c": 73.95}, {"o": 73.2, "h": 73.78, "l": 71.68, "c": 72.19}, {"o": 73.47, "h": 74.25, "l": 69.4, "c": 69.7}, {"o": 70.64, "h": 74.58, "l": 69.63, "c": 69.68}, {"o": 72.31, "h": 72.64, "l": 69.42, "c": 70.46}, {"o": 72.09, "h": 76.09, "l": 71.45, "c": 73.92}, {"o": 73.7, "h": 73.81, "l": 71.37, "c": 73.02}, {"o": 74.76, "h": 78.28, "l": 73.66, "c": 75.06}, {"o": 73.12, "h": 73.16, "l": 70.63, "c": 71.92}, {"o": 70.56, "h": 71.65, "l": 67.71, "c": 68.4}, {"o": 68.71, "h": 69.25, "l": 66.98, "c": 68.21}, {"o": 67.88, "h": 68.07, "l": 65.12, "c": 65.71}, {"o": 64.07, "h": 64.56, "l": 63.08, "c": 64.22}, {"o": 62.81, "h": 63.56, "l": 58.84, "c": 59.18}, {"o": 53.86, "h": 55.4, "l": 49.69, "c": 55.25}, {"o": 54.49, "h": 54.87, "l": 50.37, "c": 50.84}, {"o": 52.28, "h": 52.99, "l": 51.31, "c": 51.36}, {"o": 50.57, "h": 52.72, "l": 49.25, "c": 50.9}, {"o": 52.22, "h": 53.9, "l": 52.02, "c": 53.67}, {"o": 51.68, "h": 52.98, "l": 49.96, "c": 51.22}, {"o": 50.73, "h": 52.92, "l": 49.52, "c": 52.6}, {"o": 52.6, "h": 54.99, "l": 52.15, "c": 53.82}, {"o": 54.1, "h": 59.18, "l": 53.57, "c": 58.31}, {"o": 58.5, "h": 59.3, "l": 56.94, "c": 58.6}, {"o": 57.76, "h": 61.13, "l": 57.63, "c": 59.1}, {"o": 55.71, "h": 57.55, "l": 53.19, "c": 54.73}, {"o": 55.08, "h": 55.08, "l": 50.68, "c": 52.07}, {"o": 53.1, "h": 54.94, "l": 52.9, "c": 54.43}, {"o": 54.6, "h": 55.31, "l": 50.41, "c": 52.37}, {"o": 50.58, "h": 50.83, "l": 43.89, "c": 45.99}, {"o": 48.28, "h": 53.1, "l": 46.51, "c": 53.07}, {"o": 54.31, "h": 59.69, "l": 53.01, "c": 58.86}, {"o": 54.99, "h": 63.77, "l": 54.96, "c": 62.71}, {"o": 64.29, "h": 68.26, "l": 63.2, "c": 66.15}, {"o": 63.82, "h": 66.7, "l": 63.69, "c": 64.07}, {"o": 63.71, "h": 64.46, "l": 59.76, "c": 61.53}, {"o": 59.65, "h": 61.9, "l": 57.16, "c": 57.37}, {"o": 57.44, "h": 58.6, "l": 53.42, "c": 55.05}, {"o": 55.98, "h": 56.36, "l": 52.89, "c": 53.07}, {"o": 55.21, "h": 56.83, "l": 50.45, "c": 50.99}, {"o": 49.75, "h": 50.68, "l": 45.11, "c": 45.42}, {"o": 52.16, "h": 52.22, "l": 48.28, "c": 49.63}, {"o": 48.32, "h": 48.81, "l": 44.57, "c": 45.98}, {"o": 43.89, "h": 48.16, "l": 42.12, "c": 47.02}, {"o": 49.5, "h": 50.95, "l": 47.47, "c": 50.88}, {"o": 51.56, "h": 55.07, "l": 51.0, "c": 54.27}, {"o": 55.03, "h": 58.9, "l": 54.78, "c": 58.19}, {"o": 57.1, "h": 59.65, "l": 56.85, "c": 58.56}, {"o": 58.86, "h": 61.44, "l": 58.45, "c": 60.13}, {"o": 58.7, "h": 60.09, "l": 55.83, "c": 55.93}, {"o": 54.8, "h": 56.82, "l": 52.91, "c": 54.49}, {"o": 55.18, "h": 57.45, "l": 53.65, "c": 57.14}, {"o": 57.54, "h": 59.55, "l": 56.71, "c": 58.06}, {"o": 57.66, "h": 59.82, "l": 56.03, "c": 56.67}], "major_lines": [{"type": "resistance", "label": "R7", "from_idx": 71, "from_price": 68.26, "to_idx": 86, "to_price": 61.44, "color": "major"}, {"type": "support", "label": "S4", "from_idx": 67, "from_price": 43.89, "to_idx": 81, "to_price": 42.12, "color": "major"}, {"type": "support", "label": "S5", "from_idx": 81, "from_price": 42.12, "to_idx": 88, "to_price": 52.91, "color": "major"}], "micro_highs": [{"idx": 62, "price": 61.13}, {"idx": 66, "price": 55.31}, {"idx": 71, "price": 68.26}, {"idx": 77, "price": 56.83}, {"idx": 79, "price": 52.22}, {"idx": 86, "price": 61.44}, {"idx": 90, "price": 59.55}], "micro_lows": [{"idx": 64, "price": 50.68}, {"idx": 67, "price": 43.89}, {"idx": 78, "price": 45.11}, {"idx": 81, "price": 42.12}, {"idx": 88, "price": 52.91}], "micro_r": [{"label": "r1", "from_idx": 62, "from_price": 61.13, "to_idx": 66, "to_price": 55.31}, {"label": "r2", "from_idx": 66, "from_price": 55.31, "to_idx": 71, "to_price": 68.26}, {"label": "r3", "from_idx": 71, "from_price": 68.26, "to_idx": 77, "to_price": 56.83}, {"label": "r4", "from_idx": 77, "from_price": 56.83, "to_idx": 79, "to_price": 52.22}, {"label": "r5", "from_idx": 79, "from_price": 52.22, "to_idx": 86, "to_price": 61.44}, {"label": "r6", "from_idx": 86, "from_price": 61.44, "to_idx": 90, "to_price": 59.55}], "micro_s": [{"label": "s1", "from_idx": 64, "from_price": 50.68, "to_idx": 67, "to_price": 43.89}, {"label": "s2", "from_idx": 67, "from_price": 43.89, "to_idx": 78, "to_price": 45.11}, {"label": "s3", "from_idx": 78, "from_price": 45.11, "to_idx": 81, "to_price": 42.12}, {"label": "s4", "from_idx": 81, "from_price": 42.12, "to_idx": 88, "to_price": 52.91}], "pennant": {"r_from_idx": 86, "r_from_price": 61.44, "r_to_idx": 90, "r_to_price": 59.55, "s_from_idx": 88, "s_from_price": 52.91, "s_to_idx": 91, "s_to_price": 56.03, "apex_idx": 93.0, "apex_price": 58.12, "r_slope": -0.4725, "s_slope": 1.04}};
+</script>
+<script>
+const Z = ZOOM_DATA; // injected
+const ZSTART = Z.zoom_start; // 62
+const N = Z.total_bars;
+const ZEND = N; // 92 (idx 0-91)
+const ZN = ZEND - ZSTART; // 30 bars displayed
+const EXTRA = 4; // extra bars to show extension
+
+const W = 800, mg = { t: 20, r: 60, b: 28, l: 48 };
+const pH = 380;
+const totalH = mg.t + pH + mg.b;
+const pw = W - mg.l - mg.r;
+
+// Scale to show ZSTART..ZEND+EXTRA
+const totalBars = ZN + EXTRA;
+const xS = i => mg.l + ((i - ZSTART) / (totalBars - 1)) * pw;
+
+// Price range from zoomed bars only
+const zBars = Z.ohlc.slice(ZSTART, ZEND);
+const allP = zBars.flatMap(b => [b.h, b.l]);
+const pMin = Math.min(...allP) * 0.96;
+const pMax = Math.max(...allP) * 1.03;
+const yS = v => mg.t + pH * (1 - (v - pMin) / (pMax - pMin));
+
+function el(tag, attrs) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+
+function drawLine(svg, fi, fp, ti, tp, color, width, dash, opacity) {
+  const attrs = { x1: xS(fi), y1: yS(fp), x2: xS(ti), y2: yS(tp), stroke: color, 'stroke-width': width, opacity: opacity || '0.8' };
+  if (dash) attrs['stroke-dasharray'] = dash;
+  svg.appendChild(el('line', attrs));
+}
+
+function drawChart() {
+  const svg = document.getElementById('chart');
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+
+  // Grid
+  for (let v = Math.ceil(pMin / 2) * 2; v < pMax; v += 2) {
+    svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: yS(v), y2: yS(v), stroke: 'var(--border)', 'stroke-width': '0.5' }));
+    const t = el('text', { x: mg.l - 4, y: yS(v) + 3.5, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '9' });
+    t.textContent = '$' + v;
+    svg.appendChild(t);
+  }
+
+  // Candlesticks (zoomed)
+  for (let i = ZSTART; i < ZEND; i++) {
+    const b = Z.ohlc[i];
+    const x = xS(i);
+    const col = b.c >= b.o ? 'var(--up)' : 'var(--down)';
+    svg.appendChild(el('line', { x1: x, x2: x, y1: yS(b.h), y2: yS(b.l), stroke: col, 'stroke-width': '1', opacity: '0.6' }));
+    const bodyTop = Math.min(b.o, b.c), bodyBot = Math.max(b.o, b.c);
+    const bh = Math.max(1.5, yS(bodyTop) - yS(bodyBot));
+    svg.appendChild(el('rect', { x: x - 3, y: yS(bodyBot), width: '6', height: bh, fill: col, opacity: '0.8', rx: '1' }));
+  }
+
+  // ── MAJOR LINES (thick, context) ──
+  Z.major_lines.forEach(ml => {
+    const color = ml.type === 'resistance' ? 'var(--r-line)' : 'var(--s-line)';
+    // Clip to visible area
+    const fi = Math.max(ml.from_idx, ZSTART);
+    const slope = (ml.to_price - ml.from_price) / (ml.to_idx - ml.from_idx);
+    const fp = ml.from_price + slope * (fi - ml.from_idx);
+
+    // Solid segment
+    drawLine(svg, fi, fp, ml.to_idx, ml.to_price, color, '2.5', null, '0.6');
+
+    // Extension
+    const extIdx = ZSTART + totalBars - 1;
+    const extP = ml.to_price + slope * (extIdx - ml.to_idx);
+    if (extP > pMin && extP < pMax) {
+      drawLine(svg, ml.to_idx, ml.to_price, extIdx, extP, color, '1.5', '8 4', '0.3');
+      const lt = el('text', { x: W - mg.r + 4, y: yS(extP) + 3, fill: color, 'font-size': '9', 'font-weight': '500', opacity: '0.5' });
+      lt.textContent = ml.label;
+      svg.appendChild(lt);
+    }
+  });
+
+  // ── MICRO CASCADE LINES ──
+  // Micro resistances (orange)
+  Z.micro_r.forEach(tl => {
+    drawLine(svg, tl.from_idx, tl.from_price, tl.to_idx, tl.to_price, 'var(--r-micro)', '1.5', null, '0.65');
+    // Small label at midpoint
+    const mx = (xS(tl.from_idx) + xS(tl.to_idx)) / 2;
+    const my = (yS(tl.from_price) + yS(tl.to_price)) / 2 - 6;
+    const lt = el('text', { x: mx, y: my, 'text-anchor': 'middle', fill: 'var(--r-micro)', 'font-size': '7', 'font-weight': '600', opacity: '0.7' });
+    lt.textContent = tl.label;
+    svg.appendChild(lt);
+  });
+
+  // Micro supports (blue)
+  Z.micro_s.forEach(tl => {
+    drawLine(svg, tl.from_idx, tl.from_price, tl.to_idx, tl.to_price, 'var(--s-micro)', '1.5', null, '0.65');
+    const mx = (xS(tl.from_idx) + xS(tl.to_idx)) / 2;
+    const my = (yS(tl.from_price) + yS(tl.to_price)) / 2 + 12;
+    const lt = el('text', { x: mx, y: my, 'text-anchor': 'middle', fill: 'var(--s-micro)', 'font-size': '7', 'font-weight': '600', opacity: '0.7' });
+    lt.textContent = tl.label;
+    svg.appendChild(lt);
+  });
+
+  // ── PENNANT (the last micro convergence) ──
+  const P = Z.pennant;
+  // Pennant resistance (yellow)
+  const rExtIdx = P.apex_idx + 1;
+  const rExtP = P.r_from_price + P.r_slope * (rExtIdx - P.r_from_idx);
+  drawLine(svg, P.r_from_idx, P.r_from_price, P.r_to_idx, P.r_to_price, 'var(--pennant-r)', '2.5', null, '0.9');
+  if (rExtP > pMin && rExtP < pMax) {
+    drawLine(svg, P.r_to_idx, P.r_to_price, rExtIdx, rExtP, 'var(--pennant-r)', '2', '5 3', '0.6');
+  }
+
+  // Pennant support (purple)
+  const sExtP = P.s_from_price + P.s_slope * (rExtIdx - P.s_from_idx);
+  drawLine(svg, P.s_from_idx, P.s_from_price, P.s_to_idx, P.s_to_price, 'var(--pennant-s)', '2.5', null, '0.9');
+  if (sExtP > pMin && sExtP < pMax) {
+    drawLine(svg, P.s_to_idx, P.s_to_price, rExtIdx, sExtP, 'var(--pennant-s)', '2', '5 3', '0.6');
+  }
+
+  // Apex marker
+  const apexX = xS(P.apex_idx);
+  const apexY = yS(P.apex_price);
+  if (apexX < W - mg.r + 20) {
+    svg.appendChild(el('line', { x1: apexX, y1: mg.t, x2: apexX, y2: mg.t + pH, stroke: 'var(--warn)', 'stroke-width': '1', 'stroke-dasharray': '3 3', opacity: '0.5' }));
+    svg.appendChild(el('circle', { cx: apexX, cy: apexY, r: '6', fill: 'none', stroke: 'var(--warn)', 'stroke-width': '2', opacity: '0.8' }));
+    const at = el('text', { x: apexX, y: mg.t + 10, fill: 'var(--warn)', 'font-size': '9', 'font-weight': '700', 'text-anchor': 'middle' });
+    at.textContent = 'APEX $58.1';
+    svg.appendChild(at);
+  }
+
+  // ── MICRO PIVOT MARKERS ──
+  Z.micro_highs.forEach(p => {
+    if (p.idx < ZSTART) return;
+    const cx = xS(p.idx), cy = yS(p.price);
+    svg.appendChild(el('polygon', {
+      points: `${cx},${cy-6} ${cx+4},${cy} ${cx-4},${cy}`,
+      fill: 'var(--r-micro)', opacity: '0.7', stroke: 'var(--surface)', 'stroke-width': '1'
+    }));
+    const t = el('text', { x: cx, y: cy - 9, 'text-anchor': 'middle', fill: 'var(--r-micro)', 'font-size': '8', 'font-weight': '600', opacity: '0.7' });
+    t.textContent = '$' + p.price.toFixed(0);
+    svg.appendChild(t);
+  });
+
+  Z.micro_lows.forEach(p => {
+    if (p.idx < ZSTART) return;
+    const cx = xS(p.idx), cy = yS(p.price);
+    svg.appendChild(el('polygon', {
+      points: `${cx},${cy+6} ${cx+4},${cy} ${cx-4},${cy}`,
+      fill: 'var(--s-micro)', opacity: '0.7', stroke: 'var(--surface)', 'stroke-width': '1'
+    }));
+    const t = el('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', fill: 'var(--s-micro)', 'font-size': '8', 'font-weight': '600', opacity: '0.7' });
+    t.textContent = '$' + p.price.toFixed(0);
+    svg.appendChild(t);
+  });
+
+  // Current price
+  const lc = Z.ohlc[N - 1].c;
+  svg.appendChild(el('line', {
+    x1: mg.l, x2: W - mg.r,
+    y1: yS(lc), y2: yS(lc),
+    stroke: 'var(--accent)', 'stroke-width': '0.8', 'stroke-dasharray': '3 3', opacity: '0.4'
+  }));
+  svg.appendChild(el('circle', { cx: xS(N - 1), cy: yS(lc), r: '5', fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': '2' }));
+  const pt = el('text', { x: xS(N - 1) + 10, y: yS(lc) + 3.5, fill: 'var(--accent)', 'font-size': '10', 'font-weight': '700' });
+  pt.textContent = '$' + lc.toFixed(1);
+  svg.appendChild(pt);
+
+  // X-axis date labels
+  for (let i = ZSTART; i < ZEND; i += 4) {
+    const d = Z.dates[i];
+    const parts = d.split('-');
+    const lbl = parts[1] + '/' + parts[2];
+    const t = el('text', { x: xS(i), y: totalH - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '8' });
+    t.textContent = lbl;
+    svg.appendChild(t);
+  }
+
+  // Info panel
+  const panel = document.getElementById('infoPanel');
+  panel.innerHTML = `
+    <strong>Zoom après R7</strong> — Micro pivots (window=1) connectés en cascade.<br>
+    <span style="color:var(--r-micro)">●</span> 6 micro résistances (r1→r6) ·
+    <span style="color:var(--s-micro)">●</span> 4 micro supports (s1→s4)<br>
+    <span style="color:var(--r-line)">━</span> R7 major pour contexte ·
+    <span style="color:var(--s-line)">━</span> S4, S5 major<br><br>
+    Le dernier segment de chaque cascade (<span style="color:var(--pennant-r);font-weight:600">r6</span> résistance,
+    <span style="color:var(--pennant-s);font-weight:600">s4</span> support) forme un <strong>pennant</strong> qui converge à
+    <strong style="color:var(--warn)">$58.1 dans 1-2 barres</strong>.
+  `;
+}
+
+drawChart();
+</script>

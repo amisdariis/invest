@@ -608,4 +608,5 @@ function init() {
   drawToriChart();
 }
 
-document.addEventListener('DOMContentLoaded', init);
+// DATA is loaded async — wait for data-ready event from loader
+document.addEventListener('data-ready', init);
