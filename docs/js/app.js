@@ -492,6 +492,13 @@ function renderPEA() {
   const descentLow = (entryP * 0.98).toFixed(2);
   const absCost = Math.abs(pea.costChange || 0);
   const canDescend = absCost >= 2;
+  // LQQ position value at each transition level (2x leverage approximation)
+  const lqqVal = (pea.holdings && pea.holdings.length > 0) ? pea.holdings[0].value : 0;
+  const costPct = (pea.costChange || 0) / 100; // current Nasdaq % change from entry
+  const lqqEntryVal = lqqVal / (1 + 2 * costPct); // estimated LQQ value at entry
+  const lqqDescentHigh = lqqEntryVal * (1 + 2 * 0.02); // LQQ if Nasdaq +2%
+  const lqqDescentLow = lqqEntryVal * (1 - 2 * 0.02);  // LQQ if Nasdaq -2%
+  const fmtLqq = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' €';
   const nextAction = pea.lastNasdaqRet < 0
     ? (pea.currentLevel < 2 ? '⬆ Monter au niveau ' + (pea.currentLevel + 1) : '— Déjà au plafond')
     : (canDescend && pea.currentLevel > 0 ? '⬇ Descendre au niveau ' + (pea.currentLevel - 1) : '— Pas de descente (abs(cost) < 2%)');
@@ -512,17 +519,17 @@ function renderPEA() {
       <div class="stat-box">
         <div class="stat-label">Entry price</div>
         <div class="stat-value">$${entryP}</div>
-        <div class="stat-sub">Depuis ${pea.entryDate || '—'}</div>
+        <div class="stat-sub">LQQ ≈ ${fmtLqq(lqqEntryVal)} · ${pea.entryDate || '—'}</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">|Cost| vs entry</div>
         <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(1)}%</div>
-        <div class="stat-sub">${canDescend ? '✅ Descente autorisée' : '🔒 < 2% — bloqué'}</div>
+        <div class="stat-sub">LQQ actuel : ${fmtLqq(lqqVal)} ${canDescend ? '✅' : '🔒'}</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Seuils descente</div>
         <div class="stat-value" style="font-size:14px">≥$${descentHigh} ou ≤$${descentLow}</div>
-        <div class="stat-sub">|Δ| ≥ 2% du prix d'entrée</div>
+        <div class="stat-sub">LQQ ≥ ${fmtLqq(lqqDescentHigh)} ou ≤ ${fmtLqq(lqqDescentLow)}</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Prochaine action</div>
