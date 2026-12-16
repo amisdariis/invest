@@ -17,23 +17,15 @@
     "up": "Jour négatif → monter immédiatement (aucun seuil)",
     "down": "Descendre seulement si |prix − entrée| ≥ 2% (distance absolue)"
   },
-  "totalValue": 5639.21,
-  "pnl": -827.68,
+  "totalValue": 5873.62,
+  "invested": 5505,
+  "cash": 0.70,
+  "pnl": -876.81,
   "holdings": [
     {
       "name": "LQQ (Nasdaq 2x)",
-      "value": 3242.81,
-      "pct_change": -17.73
-    },
-    {
-      "name": "PEA MSCI Europe",
-      "value": 1577.4,
-      "pct_change": -2.86
-    },
-    {
-      "name": "PEA MSCI Emerging",
-      "value": 819,
-      "pct_change": -9.15
+      "value": 5872.92,
+      "pct_change": -11.52
     }
   ],
   "levels": [
