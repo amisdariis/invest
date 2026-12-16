@@ -621,6 +621,29 @@ function drawPEAChart() {
   }
 }
 
+// ── Date badges on tabs ──
+function renderTabDates() {
+  const tabDates = {
+    position: DATA.position?.last_updated || DATA.lastUpdate,
+    analyse: DATA.algo?.date || DATA.lastUpdate,
+    pea: DATA.pea?.lastUpdate || DATA.lastUpdate,
+    tori: DATA.algo?.date || DATA.lastUpdate
+  };
+  document.querySelectorAll('.tab').forEach(tab => {
+    const key = tab.dataset.tab;
+    const date = tabDates[key];
+    if (!date) return;
+    // Remove existing badge if any
+    const old = tab.querySelector('.tab-date');
+    if (old) old.remove();
+    const badge = document.createElement('span');
+    badge.className = 'tab-date';
+    badge.textContent = date.slice(5).replace('-', '/');
+    badge.style.cssText = 'font-size:10px;color:var(--muted);margin-left:4px;font-weight:400;';
+    tab.appendChild(badge);
+  });
+}
+
 // ── Init ──
 function init() {
   // Tabs MUST initialize even if data rendering fails
@@ -652,6 +675,7 @@ function init() {
   try { drawMRChart(); } catch (e) { console.error('drawMRChart error:', e); }
   try { drawMTChart(); } catch (e) { console.error('drawMTChart error:', e); }
   try { drawToriChart(); } catch (e) { console.error('drawToriChart error:', e); }
+  try { renderTabDates(); } catch (e) { console.error('renderTabDates error:', e); }
 }
 
 // DATA is loaded async — wait for data-ready event from loader

@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-15",
+  "last_updated": "2026-12-16",
   "status": "open",
   "shares": 0.0,
   "pru_eur": 43.49,
@@ -19,11 +19,32 @@
     "shares_sold": 888,
     "shares_bought": null,
     "bonus_parts": null,
-    "catalyst": "À documenter"
+    "catalyst": "À documenter",
+    "target_rebuy_eur": 53.44,
+    "stop_rachat_eur": 56.11,
+    "paliers": [
+      {
+        "label": "Par (0%)",
+        "price_eur": 53.44
+      },
+      {
+        "label": "Palier −1%",
+        "price_eur": 52.91
+      },
+      {
+        "label": "Palier −2%",
+        "price_eur": 52.37
+      },
+      {
+        "label": "Palier −3%",
+        "price_eur": 51.84
+      }
+    ]
   },
   "bilan": {
     "swings_closed": 6,
     "win_rate": "6/6",
-    "total_gain_eur": 369.62
+    "total_gain_eur": 369.62,
+    "total_bonus_parts": 32
   }
 }

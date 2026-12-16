@@ -24,6 +24,18 @@
     "past": true
   },
   {
+    "text": "✓ 102e mission Electron — 23e lancement 2026",
+    "date": "14 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ Viasat Flatellite — Contrat $591M · 160 bus satellites",
+    "date": "14 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
     "text": "🏛️ ECB — Décision taux BCE · Impact EUR/USD",
     "date": "17 déc",
     "color": "orange"
@@ -34,7 +46,7 @@
     "color": "green"
   },
   {
-    "text": "⏰ S#6 Deadline — Fin du swing ouvert",
+    "text": "⏰ S#7 Deadline — Fin du swing ouvert",
     "date": "29 déc",
     "color": "red"
   },
