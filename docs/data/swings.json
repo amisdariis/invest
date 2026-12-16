@@ -98,21 +98,5 @@
     "duration_days": 3,
     "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste",
     "emoji": "✅"
-  },
-  {
-    "id": 7,
-    "dates": "14 déc →",
-    "sell_date": "2026-12-14",
-    "buy_date": null,
-    "sell_price_eur": 53.44,
-    "buy_price_eur": null,
-    "shares_sold": 888,
-    "shares_bought": null,
-    "fees": 1.0,
-    "gain_eur": null,
-    "bonus_parts": null,
-    "pru_after": null,
-    "duration_days": null,
-    "catalyst": "À documenter"
   }
 ]

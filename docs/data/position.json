@@ -1,7 +1,7 @@
 {
   "last_updated": "2026-12-16",
   "status": "open",
-  "shares": 0.0,
+  "shares": 888,
   "pru_eur": 43.49,
   "cash_net_investi": -8833.88,
   "total_achats": 234849.29,
@@ -46,5 +46,8 @@
     "win_rate": "6/6",
     "total_gain_eur": 369.62,
     "total_bonus_parts": 32
-  }
+  },
+  "pru": 43.49,
+  "swingStatus": "En position",
+  "swingOpen": null
 }
