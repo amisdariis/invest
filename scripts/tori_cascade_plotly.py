@@ -266,6 +266,48 @@ def build_chart(data, highs, lows, r_lines, s_lines, micro_highs, micro_lows, mr
             hoverinfo='skip',
         ), row=1, col=1)
 
+    # ── Global trendlines (regression through ALL highs / ALL lows) ──
+    if len(highs) >= 2:
+        h_idxs = [h['idx'] for h in highs]
+        h_prices = [h['price'] for h in highs]
+        n_h = len(h_idxs)
+        mean_x = sum(h_idxs) / n_h
+        mean_y = sum(h_prices) / n_h
+        ss_xx = sum((x - mean_x)**2 for x in h_idxs)
+        ss_xy = sum((x - mean_x) * (y - mean_y) for x, y in zip(h_idxs, h_prices))
+        slope_h = ss_xy / ss_xx if ss_xx else 0
+        intercept_h = mean_y - slope_h * mean_x
+        # Draw from first high to last bar
+        x_start, x_end = h_idxs[0], n - 1
+        fig.add_trace(go.Scatter(
+            x=[dates[x_start], dates[x_end]],
+            y=[intercept_h + slope_h * x_start, intercept_h + slope_h * x_end],
+            mode='lines',
+            line=dict(color='rgba(248,113,113,0.9)', width=3, dash='solid'),
+            showlegend=False,
+            hoverinfo='skip',
+        ), row=1, col=1)
+
+    if len(lows) >= 2:
+        l_idxs = [l['idx'] for l in lows]
+        l_prices = [l['price'] for l in lows]
+        n_l = len(l_idxs)
+        mean_x = sum(l_idxs) / n_l
+        mean_y = sum(l_prices) / n_l
+        ss_xx = sum((x - mean_x)**2 for x in l_idxs)
+        ss_xy = sum((x - mean_x) * (y - mean_y) for x, y in zip(l_idxs, l_prices))
+        slope_l = ss_xy / ss_xx if ss_xx else 0
+        intercept_l = mean_y - slope_l * mean_x
+        x_start, x_end = l_idxs[0], n - 1
+        fig.add_trace(go.Scatter(
+            x=[dates[x_start], dates[x_end]],
+            y=[intercept_l + slope_l * x_start, intercept_l + slope_l * x_end],
+            mode='lines',
+            line=dict(color='rgba(74,222,128,0.9)', width=3, dash='solid'),
+            showlegend=False,
+            hoverinfo='skip',
+        ), row=1, col=1)
+
     # ── Major cascade trendlines ──
     for line in r_lines:
         ext_idx = min(n - 1, line['p2_idx'] + 15) if not line['broken'] else min(n - 1, line['break_idx'])
