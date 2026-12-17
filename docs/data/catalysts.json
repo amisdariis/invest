@@ -36,6 +36,17 @@
     "past": true
   },
   {
+    "text": "✓ FCC Iridium — Approbation reçue",
+    "date": "15 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "🛰️ Iridium Closing — Deal $8B · Toutes approbations reçues",
+    "date": "~17 déc",
+    "color": "green"
+  },
+  {
     "text": "🏛️ ECB — Décision taux BCE · Impact EUR/USD",
     "date": "17 déc",
     "color": "orange"
@@ -46,18 +57,8 @@
     "color": "green"
   },
   {
-    "text": "⏰ S#7 Deadline — Fin du swing ouvert",
-    "date": "29 déc",
-    "color": "red"
-  },
-  {
     "text": "📊 Q4 Earnings — EPS est. $-0,03 · Rev $283,7M",
     "date": "25 fév 2027",
-    "color": "orange"
-  },
-  {
-    "text": "FCC Iridium — Approbation ~mi-2027",
-    "date": "en cours",
     "color": "orange"
   },
   {
