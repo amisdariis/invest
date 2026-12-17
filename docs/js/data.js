@@ -5,7 +5,7 @@
 const DATA = {};
 
 (async function loadData() {
-  const files = ['meta', 'position', 'market', 'swings', 'catalysts', 'pea', 'algo'];
+  const files = ['meta', 'position', 'market', 'swings', 'catalysts', 'pea', 'algo', 'ladder_transitions'];
   const base = 'data/';
 
   try {
@@ -30,6 +30,8 @@ const DATA = {};
     DATA.pea = results[5] || null;
     // algo.json → DATA.algo
     DATA.algo = results[6] || { strategies: {}, consensus: { bullish: 0, total: 0, verdict: '—', verdict_emoji: '—', detail: '' }, backtest_note: '' };
+    // ladder_transitions.json → DATA.ladderTransitions
+    DATA.ladderTransitions = results[7] || null;
 
     // --- Computed fields (derived from raw data) ---
 

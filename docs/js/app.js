@@ -565,66 +565,181 @@ function drawPEAChart() {
   const n = eq.length;
   if (n < 2) return;
 
+  // Support both array format [d,v,bh1,bh2,lv] and object format {d,v,bh1,bh2}
+  const getD = d => d.d || d[0];
+  const getV = d => d.v ?? d[1];
+  const getBh1 = d => d.bh1 ?? d[2];
+  const getBh2 = d => d.bh2 ?? d[3];
+
   const pad = { l: 55, r: 10, t: 10, b: 25 };
   const W = 650, H = 300;
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
-  // Find max value across all series
   let maxVal = 0;
-  eq.forEach(d => { maxVal = Math.max(maxVal, d[1], d[2], d[3]); });
+  eq.forEach(d => { maxVal = Math.max(maxVal, getV(d), getBh1(d), getBh2(d)); });
   maxVal = Math.ceil(maxVal / 10000) * 10000;
 
   const xS = i => pad.l + (i / (n - 1)) * plotW;
   const yS = v => pad.t + plotH - (v / maxVal) * plotH;
 
-  // Grid lines
-  const gridSteps = [0, 25000, 50000, 75000, 100000, 125000, 150000, 175000];
-  gridSteps.filter(v => v <= maxVal).forEach(v => {
+  // Grid
+  const step = maxVal > 200000 ? 50000 : 25000;
+  for (let v = 0; v <= maxVal; v += step) {
     const y = yS(v);
     svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
     const label = v >= 1000 ? (v / 1000) + 'k' : v;
     const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
     t.textContent = label;
     svg.appendChild(t);
-  });
+  }
 
   // X labels (years)
   const years = {};
   eq.forEach((d, i) => {
-    const yr = d[0].slice(0, 4);
+    const yr = getD(d).slice(0, 4);
     if (!years[yr]) years[yr] = i;
   });
   Object.entries(years).forEach(([yr, i]) => {
-    if (parseInt(yr) % 2 === 1) return; // Show every 2 years
+    if (parseInt(yr) % 2 === 1) return;
     const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
     t.textContent = yr;
     svg.appendChild(t);
   });
 
-  // B&H ×1 line (muted)
-  const ptsX1 = eq.map((d, i) => [xS(i), yS(d[2])]);
-  polyline(svg, ptsX1, 'var(--muted)', 1.5, '4 2');
+  // B&H ×1 line
+  polyline(svg, eq.map((d, i) => [xS(i), yS(getBh1(d))]), 'var(--muted)', 1.5, '4 2');
+  // B&H ×2 line
+  polyline(svg, eq.map((d, i) => [xS(i), yS(getBh2(d))]), 'var(--warn)', 1.5);
+  // Ladder line
+  polyline(svg, eq.map((d, i) => [xS(i), yS(getV(d))]), 'var(--accent)', 2.5);
+}
 
-  // B&H ×2 line (warn)
-  const ptsX2 = eq.map((d, i) => [xS(i), yS(d[3])]);
-  polyline(svg, ptsX2, 'var(--warn)', 1.5);
+// ── Ladder Transitions Chart ──
+function drawLadderTransitions() {
+  const svg = document.getElementById('ladderTransChart');
+  const lt = DATA.ladderTransitions;
+  if (!svg || !lt) return;
+  svg.innerHTML = '';
 
-  // Ladder line (accent, thicker)
-  const ptsLadder = eq.map((d, i) => [xS(i), yS(d[1])]);
-  polyline(svg, ptsLadder, 'var(--accent)', 2.5);
+  const eq = lt.equity;
+  const trans = lt.transitions;
+  const n = eq.length;
+  if (n < 2) return;
 
-  // Level coloring strip at bottom
-  const stripH = 4;
-  const stripY = H - pad.b + 12;
-  const levelColors = ['var(--up)', 'var(--accent)', 'var(--warn)'];
+  const pad = { l: 55, r: 15, t: 15, b: 30 };
+  const W = 650, H = 350;
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  // Build date→index map for transitions
+  const dateIdx = {};
+  eq.forEach((d, i) => { dateIdx[d.d] = i; });
+
+  let maxVal = 0;
+  eq.forEach(d => { maxVal = Math.max(maxVal, d.v); });
+  maxVal = Math.ceil(maxVal / 10000) * 10000;
+
+  const xS = i => pad.l + (i / (n - 1)) * plotW;
+  const yS = v => pad.t + plotH - (v / maxVal) * plotH;
+
+  // Grid
+  const gridStep = maxVal > 200000 ? 50000 : 25000;
+  for (let v = 0; v <= maxVal; v += gridStep) {
+    const y = yS(v);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 0.5 }));
+    const label = v >= 1000 ? (v / 1000) + 'k' : v;
+    const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = label;
+    svg.appendChild(t);
+  }
+
+  // X labels (years)
+  const years = {};
+  eq.forEach((d, i) => {
+    const yr = d.d.slice(0, 4);
+    if (!years[yr]) years[yr] = i;
+  });
+  Object.entries(years).forEach(([yr, i]) => {
+    if (parseInt(yr) % 2 === 1) return;
+    const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = yr;
+    svg.appendChild(t);
+  });
+
+  // Level coloring bands (background)
+  const lvColors = ['rgba(34,197,94,0.06)', 'rgba(99,102,241,0.06)', 'rgba(239,68,68,0.06)'];
   for (let i = 0; i < n - 1; i++) {
-    const lv = eq[i][4];
+    const x1 = xS(i), x2 = xS(i + 1);
+    svg.appendChild(el('rect', {
+      x: x1, y: pad.t, width: Math.max(x2 - x1, 1), height: plotH,
+      fill: lvColors[eq[i].lv], opacity: 1
+    }));
+  }
+
+  // Equity line
+  polyline(svg, eq.map((d, i) => [xS(i), yS(d.v)]), 'var(--accent)', 2);
+
+  // Transition markers
+  const upColor = '#22c55e';
+  const downColor = '#ef4444';
+
+  trans.forEach(t => {
+    // Find nearest equity index for this date
+    let idx = dateIdx[t.d];
+    if (idx === undefined) {
+      // Find closest
+      for (let i = 0; i < eq.length; i++) {
+        if (eq[i].d >= t.d) { idx = i; break; }
+      }
+    }
+    if (idx === undefined) return;
+
+    const x = xS(idx);
+    const y = yS(t.v);
+    const isUp = t.dir === 'up';
+    const color = isUp ? upColor : downColor;
+    const size = 4;
+
+    if (isUp) {
+      // Triangle pointing up ▲
+      const pts = `${x},${y - size} ${x - size},${y + size} ${x + size},${y + size}`;
+      const tri = el('polygon', { points: pts, fill: color, opacity: 0.7 });
+      svg.appendChild(tri);
+    } else {
+      // Triangle pointing down ▼
+      const pts = `${x},${y + size} ${x - size},${y - size} ${x + size},${y - size}`;
+      const tri = el('polygon', { points: pts, fill: color, opacity: 0.7 });
+      svg.appendChild(tri);
+    }
+  });
+
+  // Level strip at bottom
+  const stripY = H - pad.b + 8;
+  const stripH = 6;
+  const stripColors = [upColor, 'var(--accent)', downColor];
+  for (let i = 0; i < n - 1; i++) {
     const x1 = xS(i), x2 = xS(i + 1);
     svg.appendChild(el('rect', {
       x: x1, y: stripY, width: Math.max(x2 - x1, 1), height: stripH,
-      fill: levelColors[lv], opacity: 0.6, rx: 0
+      fill: stripColors[eq[i].lv], opacity: 0.5, rx: 0
     }));
+  }
+  // Strip labels
+  ['Niv 0', 'Niv 1', 'Niv 2'].forEach((label, lv) => {
+    const t = el('text', { x: W - pad.r + 2, y: stripY + stripH + 10, fill: 'var(--muted)', 'font-size': '8' });
+    t.textContent = '';
+    svg.appendChild(t);
+  });
+
+  // Stats
+  const statsEl = document.getElementById('ladderTransStats');
+  if (statsEl) {
+    statsEl.innerHTML = `
+      <div><b style="color:${upColor}">⬆ ${lt.upCount}</b> montées</div>
+      <div><b style="color:${downColor}">⬇ ${lt.downCount}</b> descentes</div>
+      <div><b>${lt.totalTransitions}</b> transitions / ${lt.totalDays}j</div>
+    `;
   }
 }
 
@@ -662,6 +777,7 @@ function init() {
   } catch (e) { console.error('renderFromData error:', e); }
 
   try { renderPEA(); } catch (e) { console.error('renderPEA error:', e); }
+  try { drawLadderTransitions(); } catch (e) { console.error('drawLadderTransitions error:', e); }
 
   // Restore saved price
   try {
