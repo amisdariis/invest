@@ -19,22 +19,23 @@
     "up": "Jour négatif → monter immédiatement (aucun seuil)",
     "down": "Descendre seulement si |prix − entrée| ≥ 2% (distance absolue)"
   },
-  "totalValue": 5873.62,
+  "totalValue": 6124.40,
   "invested": 5505,
-  "cash": 0.7,
-  "pnl": -876.81,
+  "cash": 70.61,
+  "pnl": 619.40,
+  "pnlPct": 11.25,
   "holdings": [
     {
-      "name": "LQQ (Nasdaq 2x)",
-      "value": 2936,
-      "pct": 50,
-      "note": "conservé 50%"
+      "name": "LQQ — Nasdaq 100 2x Lev EUR (Acc)",
+      "value": 3077.79,
+      "pnl": -240.99,
+      "pct": 50.3
     },
     {
-      "name": "L8IN (Nasdaq ×1)",
-      "value": 2936,
-      "pct": 50,
-      "note": "acheté avec produit de vente LQQ"
+      "name": "L8IN — PEA NASDAQ 100 EUR (Acc)",
+      "value": 2976.00,
+      "pnl": -29.80,
+      "pct": 48.6
     }
   ],
   "levels": [
