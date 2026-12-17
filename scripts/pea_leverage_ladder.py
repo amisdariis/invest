@@ -9,9 +9,10 @@ Règles:
   - Niveau 1:          50% PUST + 50% LQQ (Nasdaq ×2) → levier effectif ~1.5×
   - Niveau 2:          100% LQQ (Nasdaq ×2) → levier effectif 2×
 
-Transitions:
-  - Journée négative → monte d'un échelon (max niveau 2)
-  - Journée positive → descend d'un échelon (min niveau 0)
+Transitions (variante Base — asymétrique):
+  - Journée négative → monte d'un échelon (max niveau 2) — LIBRE
+  - Journée positive → descend d'un échelon SEULEMENT si |cost| ≥ 2%
+    (cost = variation cumulée du Nasdaq depuis l'entrée au niveau actuel)
   - Journée flat (0%) → reste au même niveau
 
 Hypothèses:
@@ -32,6 +33,7 @@ CAPITAL_INITIAL = 10_000.0
 TER_X1_ANNUAL = 0.0030   # PUST: 0.30%
 TER_X2_ANNUAL = 0.0060   # LQQ:  0.60%
 TRADING_DAYS_YEAR = 252
+DESCENT_THRESHOLD = 0.02  # |cost| ≥ 2% pour descendre d'un cran
 
 TER_X1_DAILY = TER_X1_ANNUAL / TRADING_DAYS_YEAR
 TER_X2_DAILY = TER_X2_ANNUAL / TRADING_DAYS_YEAR
@@ -77,6 +79,7 @@ def simulate_leverage_ladder(returns, capital=CAPITAL_INITIAL):
     """
     level = 0  # Commence au niveau 0
     portfolio_value = capital
+    level_entry_price = returns[0][2] if returns else 1.0  # Prix d'entrée au niveau actuel
 
     # Tracking
     history = []
@@ -129,21 +132,27 @@ def simulate_leverage_ladder(returns, capital=CAPITAL_INITIAL):
             'drawdown': dd,
         })
 
-        # Transition de niveau (basée sur le rendement Nasdaq du jour)
+        # Transition de niveau — variante Base (asymétrique)
+        # UP: libre (toute journée négative)
+        # DOWN: seulement si |cost| ≥ seuil (cost = variation depuis entrée au niveau)
         old_level = level
+        cost = (price - level_entry_price) / level_entry_price if level_entry_price > 0 else 0
+
         if nasdaq_ret < 0:
-            level = min(level + 1, 2)  # Monte d'un échelon
-        elif nasdaq_ret > 0:
-            level = max(level - 1, 0)  # Descend d'un échelon
-        # Si nasdaq_ret == 0 → reste au même niveau
+            level = min(level + 1, 2)  # Monte d'un échelon — LIBRE
+        elif nasdaq_ret > 0 and abs(cost) >= DESCENT_THRESHOLD:
+            level = max(level - 1, 0)  # Descend si |cost| ≥ 2%
+        # Sinon → reste au même niveau
 
         if level != old_level:
+            level_entry_price = price  # Reset du prix d'entrée au nouveau niveau
             level_changes.append({
                 'date': date,
                 'from': old_level,
                 'to': level,
-                'reason': 'NEG' if nasdaq_ret < 0 else 'POS',
+                'reason': 'NEG' if nasdaq_ret < 0 else f'POS (cost={cost:+.2%})',
                 'nasdaq_ret': nasdaq_ret,
+                'cost': cost,
             })
 
     # Calcul des métriques
