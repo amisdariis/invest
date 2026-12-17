@@ -287,9 +287,16 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
   <div class="section-title"><span class="dot"></span> Transitions Ladder — Triggers Montée / Descente</div>
   <div class="chart-card">
+    <div style="display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end">
+      <button class="ladder-period-btn" data-period="1M" onclick="drawLadderTransitions('1M')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--accent);font-weight:700">1M</button>
+      <button class="ladder-period-btn" data-period="3M" onclick="drawLadderTransitions('3M')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">3M</button>
+      <button class="ladder-period-btn" data-period="6M" onclick="drawLadderTransitions('6M')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">6M</button>
+      <button class="ladder-period-btn" data-period="1Y" onclick="drawLadderTransitions('1Y')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">1Y</button>
+      <button class="ladder-period-btn" data-period="ALL" onclick="drawLadderTransitions('ALL')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">ALL</button>
+    </div>
     <svg id="ladderTransChart" width="100%" viewBox="0 0 650 350" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="chart-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Equity Ladder</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Equity</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#22c55e"></span>⬆ Montée</span>
       <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>⬇ Descente</span>
     </div>
@@ -326,9 +333,9 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
 <div class="footer" id="footer"></div>
 
-<script src="js/data.js?v=20261217b"></script>
-<script src="js/indicators.js?v=20261217b"></script>
-<script src="js/charts.js?v=20261217b"></script>
-<script src="js/app.js?v=20261217b"></script>
+<script src="js/data.js?v=20261217c"></script>
+<script src="js/indicators.js?v=20261217c"></script>
+<script src="js/charts.js?v=20261217c"></script>
+<script src="js/app.js?v=20261217c"></script>
 </body>
 </html>

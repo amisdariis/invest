@@ -615,60 +615,119 @@ function drawPEAChart() {
   polyline(svg, eq.map((d, i) => [xS(i), yS(getV(d))]), 'var(--accent)', 2.5);
 }
 
-// ── Ladder Transitions Chart ──
-function drawLadderTransitions() {
+// ── Ladder Transitions Chart (with period selector) ──
+let ladderPeriod = '1M'; // default: 1 month
+
+function drawLadderTransitions(period) {
+  if (period) ladderPeriod = period;
   const svg = document.getElementById('ladderTransChart');
   const lt = DATA.ladderTransitions;
   if (!svg || !lt) return;
   svg.innerHTML = '';
 
-  const eq = lt.equity;
-  const trans = lt.transitions;
+  const allEq = lt.equity;
+  const allTrans = lt.transitions;
+  if (allEq.length < 2) return;
+
+  // Filter by period
+  const lastDate = allEq[allEq.length - 1].d;
+  const lastMs = new Date(lastDate).getTime();
+  const periodDays = { '1M': 30, '3M': 90, '6M': 180, '1Y': 365, 'ALL': 99999 };
+  const days = periodDays[ladderPeriod] || 30;
+  const cutoffMs = lastMs - days * 86400000;
+  const cutoff = new Date(cutoffMs).toISOString().slice(0, 10);
+
+  const eq = ladderPeriod === 'ALL' ? allEq : allEq.filter(d => d.d >= cutoff);
+  const trans = ladderPeriod === 'ALL' ? allTrans : allTrans.filter(t => t.d >= cutoff);
   const n = eq.length;
   if (n < 2) return;
+
+  // Update period buttons
+  document.querySelectorAll('.ladder-period-btn').forEach(btn => {
+    btn.style.fontWeight = btn.dataset.period === ladderPeriod ? '700' : '400';
+    btn.style.color = btn.dataset.period === ladderPeriod ? 'var(--accent)' : 'var(--muted)';
+  });
 
   const pad = { l: 55, r: 15, t: 15, b: 30 };
   const W = 650, H = 350;
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
-  // Build date→index map for transitions
+  // Date→index for transitions
   const dateIdx = {};
   eq.forEach((d, i) => { dateIdx[d.d] = i; });
 
-  let maxVal = 0;
-  eq.forEach(d => { maxVal = Math.max(maxVal, d.v); });
-  maxVal = Math.ceil(maxVal / 10000) * 10000;
+  let minVal = Infinity, maxVal = 0;
+  eq.forEach(d => {
+    maxVal = Math.max(maxVal, d.v);
+    minVal = Math.min(minVal, d.v);
+  });
+  // Add 5% padding
+  const range = maxVal - minVal || 1;
+  minVal = Math.max(0, minVal - range * 0.05);
+  maxVal = maxVal + range * 0.05;
 
   const xS = i => pad.l + (i / (n - 1)) * plotW;
-  const yS = v => pad.t + plotH - (v / maxVal) * plotH;
+  const yS = v => pad.t + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
 
-  // Grid
-  const gridStep = maxVal > 200000 ? 50000 : 25000;
-  for (let v = 0; v <= maxVal; v += gridStep) {
+  // Grid — auto-step
+  const rawStep = (maxVal - minVal) / 5;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const gridStep = Math.ceil(rawStep / mag) * mag;
+  const gridStart = Math.ceil(minVal / gridStep) * gridStep;
+  for (let v = gridStart; v <= maxVal; v += gridStep) {
     const y = yS(v);
     svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 0.5 }));
-    const label = v >= 1000 ? (v / 1000) + 'k' : v;
+    const label = v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v);
     const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
     t.textContent = label;
     svg.appendChild(t);
   }
 
-  // X labels (years)
-  const years = {};
-  eq.forEach((d, i) => {
-    const yr = d.d.slice(0, 4);
-    if (!years[yr]) years[yr] = i;
-  });
-  Object.entries(years).forEach(([yr, i]) => {
-    if (parseInt(yr) % 2 === 1) return;
-    const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
-    t.textContent = yr;
-    svg.appendChild(t);
-  });
+  // X labels
+  if (days <= 90) {
+    // Show week starts or day labels
+    const shown = {};
+    eq.forEach((d, i) => {
+      const dt = new Date(d.d);
+      // Show ~8 labels max
+      const labelStep = Math.max(1, Math.floor(n / 8));
+      if (i % labelStep === 0 || i === n - 1) {
+        const label = d.d.slice(5); // MM-DD
+        const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '9' });
+        t.textContent = label;
+        svg.appendChild(t);
+      }
+    });
+  } else if (days <= 400) {
+    // Monthly labels
+    const months = {};
+    eq.forEach((d, i) => {
+      const m = d.d.slice(0, 7);
+      if (!months[m]) months[m] = i;
+    });
+    Object.entries(months).forEach(([m, i]) => {
+      const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '9' });
+      t.textContent = m.slice(5) + '/' + m.slice(2, 4);
+      svg.appendChild(t);
+    });
+  } else {
+    // Yearly
+    const years = {};
+    eq.forEach((d, i) => {
+      const yr = d.d.slice(0, 4);
+      if (!years[yr]) years[yr] = i;
+    });
+    Object.entries(years).forEach(([yr, i]) => {
+      if (parseInt(yr) % 2 === 1) return;
+      const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
+      t.textContent = yr;
+      svg.appendChild(t);
+    });
+  }
 
-  // Level coloring bands (background)
-  const lvColors = ['rgba(34,197,94,0.06)', 'rgba(99,102,241,0.06)', 'rgba(239,68,68,0.06)'];
+  // Level coloring bands
+  const lvColors = ['rgba(34,197,94,0.08)', 'rgba(99,102,241,0.08)', 'rgba(239,68,68,0.08)'];
   for (let i = 0; i < n - 1; i++) {
     const x1 = xS(i), x2 = xS(i + 1);
     svg.appendChild(el('rect', {
@@ -680,37 +739,37 @@ function drawLadderTransitions() {
   // Equity line
   polyline(svg, eq.map((d, i) => [xS(i), yS(d.v)]), 'var(--accent)', 2);
 
-  // Transition markers
+  // Transition markers — bigger when zoomed
   const upColor = '#22c55e';
   const downColor = '#ef4444';
+  const markerSize = days <= 90 ? 7 : (days <= 400 ? 5 : 4);
 
-  trans.forEach(t => {
-    // Find nearest equity index for this date
-    let idx = dateIdx[t.d];
+  trans.forEach(tr => {
+    let idx = dateIdx[tr.d];
     if (idx === undefined) {
-      // Find closest
       for (let i = 0; i < eq.length; i++) {
-        if (eq[i].d >= t.d) { idx = i; break; }
+        if (eq[i].d >= tr.d) { idx = i; break; }
       }
     }
     if (idx === undefined) return;
 
     const x = xS(idx);
-    const y = yS(t.v);
-    const isUp = t.dir === 'up';
+    const y = yS(tr.v);
+    const isUp = tr.dir === 'up';
     const color = isUp ? upColor : downColor;
-    const size = 4;
+    const s = markerSize;
 
     if (isUp) {
-      // Triangle pointing up ▲
-      const pts = `${x},${y - size} ${x - size},${y + size} ${x + size},${y + size}`;
-      const tri = el('polygon', { points: pts, fill: color, opacity: 0.7 });
-      svg.appendChild(tri);
+      svg.appendChild(el('polygon', { points: `${x},${y-s} ${x-s},${y+s} ${x+s},${y+s}`, fill: color, opacity: 0.8 }));
     } else {
-      // Triangle pointing down ▼
-      const pts = `${x},${y + size} ${x - size},${y - size} ${x + size},${y - size}`;
-      const tri = el('polygon', { points: pts, fill: color, opacity: 0.7 });
-      svg.appendChild(tri);
+      svg.appendChild(el('polygon', { points: `${x},${y+s} ${x-s},${y-s} ${x+s},${y-s}`, fill: color, opacity: 0.8 }));
+    }
+
+    // Label on zoom (1M/3M) — show level change
+    if (days <= 90) {
+      const lbl = el('text', { x: x, y: isUp ? y - s - 3 : y + s + 10, 'text-anchor': 'middle', fill: color, 'font-size': '8', 'font-weight': '600' });
+      lbl.textContent = tr.from + '→' + tr.to;
+      svg.appendChild(lbl);
     }
   });
 
@@ -722,23 +781,19 @@ function drawLadderTransitions() {
     const x1 = xS(i), x2 = xS(i + 1);
     svg.appendChild(el('rect', {
       x: x1, y: stripY, width: Math.max(x2 - x1, 1), height: stripH,
-      fill: stripColors[eq[i].lv], opacity: 0.5, rx: 0
+      fill: stripColors[eq[i].lv], opacity: 0.5
     }));
   }
-  // Strip labels
-  ['Niv 0', 'Niv 1', 'Niv 2'].forEach((label, lv) => {
-    const t = el('text', { x: W - pad.r + 2, y: stripY + stripH + 10, fill: 'var(--muted)', 'font-size': '8' });
-    t.textContent = '';
-    svg.appendChild(t);
-  });
 
   // Stats
+  const upInPeriod = trans.filter(t => t.dir === 'up').length;
+  const downInPeriod = trans.filter(t => t.dir === 'down').length;
   const statsEl = document.getElementById('ladderTransStats');
   if (statsEl) {
     statsEl.innerHTML = `
-      <div><b style="color:${upColor}">⬆ ${lt.upCount}</b> montées</div>
-      <div><b style="color:${downColor}">⬇ ${lt.downCount}</b> descentes</div>
-      <div><b>${lt.totalTransitions}</b> transitions / ${lt.totalDays}j</div>
+      <div><b style="color:${upColor}">⬆ ${upInPeriod}</b> montées</div>
+      <div><b style="color:${downColor}">⬇ ${downInPeriod}</b> descentes</div>
+      <div><b>${upInPeriod + downInPeriod}</b> transitions / ${n}j</div>
     `;
   }
 }
