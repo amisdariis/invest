@@ -8,6 +8,16 @@ function fmtEur(n) {
   const s = n < 0 ? '−' : n > 0 ? '+' : '';
   return s + Math.abs(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
 }
+// Convert USD to EUR using stored rate
+function usdToEur(usd) {
+  const rate = DATA.eurUsd || 1.05;
+  return usd / rate;
+}
+function fmtP(usd, dec) {
+  // Format USD price as EUR with comma decimal
+  dec = dec != null ? dec : 2;
+  return usdToEur(usd).toFixed(dec).replace('.', ',') + '€';
+}
 
 // ── Render dynamic content from DATA ──
 function renderFromData() {
@@ -178,7 +188,7 @@ function renderAlgoCards() {
       <div class="algo-metric"><span class="algo-metric-label">Win Rate</span><span class="algo-metric-val" style="color:${wrColor}">${bt.win_rate}</span></div>
       <div class="algo-metric"><span class="algo-metric-label">Profit Factor</span><span class="algo-metric-val" style="color:${pfColor}">${bt.profit_factor.toFixed(2).replace('.', ',')}</span></div>
       <div class="algo-metric"><span class="algo-metric-label">Return</span><span class="algo-metric-val" style="color:${retColor}">${retStr.replace('.', ',')}</span></div>
-      <div class="algo-signal ${s.signal}">${s.signal_text}</div>`;
+      <div class="algo-signal ${s.signal}">${(s.signal_text || '').replace(/\$(\d+[.,]?\d*)/g, (_, p) => fmtP(parseFloat(p.replace(',', '.')), 2))}</div>`;
     grid.appendChild(card);
   });
 
@@ -218,7 +228,7 @@ function renderToriSetup() {
       <td style="font-weight:600">${tl.label}</td>
       <td>${tl.grade || '—'}</td>
       <td>${tl.touches || '—'}t</td>
-      <td>$${tl.current_price ? tl.current_price.toFixed(1) : '—'}</td>
+      <td>${tl.current_price ? fmtP(tl.current_price, 1) : '—'}</td>
       <td>${dist}</td>
       <td style="font-size:11px">${status}</td>
     </tr>`;
@@ -236,21 +246,21 @@ function renderToriSetup() {
         ${biasIcon} Setup : <span style="color:${biasColor}">${setup.type.replace(/_/g,' ').toUpperCase()}</span>
       </div>
       <div style="font-size:12px;color:var(--fg2);margin-bottom:8px">
-        Action Line : <strong>${setup.action_line}</strong> @ $${setup.action_line_price} · Safety : $${setup.safety_line_price}
+        Action Line : <strong>${setup.action_line}</strong> @ ${fmtP(setup.action_line_price)} · Safety : ${fmtP(setup.safety_line_price)}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <div style="flex:1;min-width:140px;padding:8px;border-radius:6px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2)">
           <div style="font-weight:600;font-size:11px;color:var(--up);margin-bottom:4px">▲ Break UP</div>
           <div style="font-size:11px;color:var(--fg2)">
             ${setup.break_up ? setup.break_up.trigger : '—'}<br>
-            Stop: $${setup.break_up ? setup.break_up.stop : '—'} · TP: $${setup.break_up ? setup.break_up.target_1r : '—'}
+            Stop: ${setup.break_up ? fmtP(setup.break_up.stop) : '—'} · TP: ${setup.break_up ? fmtP(setup.break_up.target_1r) : '—'}
           </div>
         </div>
         <div style="flex:1;min-width:140px;padding:8px;border-radius:6px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
           <div style="font-weight:600;font-size:11px;color:var(--down);margin-bottom:4px">▼ Bounce DOWN</div>
           <div style="font-size:11px;color:var(--fg2)">
             ${setup.bounce_down ? setup.bounce_down.trigger : '—'}<br>
-            Entry: $${setup.bounce_down ? setup.bounce_down.entry : '—'} · TP: $${setup.bounce_down ? setup.bounce_down.target : '—'}
+            Entry: ${setup.bounce_down ? fmtP(setup.bounce_down.entry) : '—'} · TP: ${setup.bounce_down ? fmtP(setup.bounce_down.target) : '—'}
           </div>
         </div>
       </div>
@@ -292,11 +302,11 @@ function updateSimulator() {
   if (!priceInput || !rateInput) return;
 
   const usd = parseFloat(priceInput.value) || 0;
-  const rate = parseFloat(rateInput.value) || 1.085;
+  const rate = parseFloat(rateInput.value) || DATA.eurUsd || 1.05;
   const eur = usd / rate;
 
-  document.getElementById('priceDisplay').textContent = '$' + usd.toFixed(2);
-  document.getElementById('priceEur').textContent = '≈ €' + eur.toFixed(2);
+  document.getElementById('priceDisplay').textContent = eur.toFixed(2).replace('.', ',') + '€';
+  document.getElementById('priceEur').textContent = '($' + usd.toFixed(2) + ')';
 
   // Si pas de swing ouvert, afficher la valeur de la position
   const sw = pos.last_swing;
@@ -320,7 +330,7 @@ function updateSimulator() {
 
     const valTotal = Math.round(pos.shares * eur);
     document.getElementById('partsRachat').textContent = valTotal.toLocaleString('fr-FR') + ' €';
-    document.getElementById('partsSub').textContent = pos.shares + ' parts @ $' + usd.toFixed(2);
+    document.getElementById('partsSub').textContent = pos.shares + ' parts @ ' + eur.toFixed(2).replace('.', ',') + '€';
   } else {
     // Mode "open" : simulateur de rachat
     const rebuyCost = sw.sell_shares * eur;
@@ -472,7 +482,7 @@ function renderPEA() {
       <li class="checked">Niveau 0 = plancher (100% L8IN, pas de levier)</li>
       <li class="checked">Niveau 2 = plafond (100% LQQ, levier ×2 max)</li>
       <li class="checked">Weekend fermé — pas d'action sam/dim, lundi suit vendredi</li>
-      ${pea.entryPrice ? '<li class="checked">Entry : $' + pea.entryPrice + ' (' + pea.entryDate + ') · Descente si ≥$' + (pea.entryPrice * 1.02).toFixed(2) + ' ou ≤$' + (pea.entryPrice * 0.98).toFixed(2) + '</li>' : ''}
+      ${pea.entryPrice ? '<li class="checked">Entry : LQQ ' + (pea.entryPriceLQQ || 0).toFixed(2) + '€ / PUST ' + (pea.entryPricePUST || 0).toFixed(0) + '€ (' + pea.entryDate + ')</li>' : ''}
       <li class="warn">Backtest 10 ans : +${(pea.metrics || {}).totalReturn || 3002}%, Sharpe ${((pea.metrics || {}).sharpe || 1.02).toFixed(2)}, ${(pea.metrics || {}).transitions || 658} transitions</li>
     </ul>`;
 
