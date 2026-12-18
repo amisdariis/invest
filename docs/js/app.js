@@ -503,8 +503,18 @@ function renderPEA() {
     ? (pea.currentLevel < 2 ? '⬆ Monter au niveau ' + (pea.currentLevel + 1) : '— Déjà au plafond')
     : (canDescend && pea.currentLevel > 0 ? '⬇ Descendre au niveau ' + (pea.currentLevel - 1) : '— Pas de descente (abs(cost) < 2%)');
 
+  // Asymmetric rules display
+  const monteeLabel = pea.currentLevel < 2
+    ? '⬆ Monter Niv ' + (pea.currentLevel + 1) + ' — prochain jour négatif'
+    : '— Déjà au plafond (Niv 2)';
+  const descenteLabel = pea.currentLevel > 0
+    ? (canDescend
+      ? '⬇ Descente POSSIBLE → Niv ' + (pea.currentLevel - 1)
+      : '🔒 Descente bloquée (|cost| ' + absCost.toFixed(1) + '% < 2%)')
+    : '— Déjà au plancher (Niv 0)';
+
   statusEl.innerHTML = `
-    <div class="checklist-title">📊 Statut Stratégie Ladder</div>
+    <div class="checklist-title">📊 Statut Stratégie Ladder — Asymétrique</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
       <div class="stat-box">
         <div class="stat-label">Niveau actuel</div>
@@ -512,29 +522,34 @@ function renderPEA() {
         <div class="stat-sub">${pea.currentLevelName}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Levier effectif</div>
-        <div class="stat-value">${pea.effectiveLeverage}</div>
-        <div class="stat-sub">${['100% L8IN','50/50','100% LQQ'][pea.currentLevel]}</div>
+        <div class="stat-label">Entry QQQ</div>
+        <div class="stat-value">${entryP ? '$' + entryP.toFixed(2) : '—'}</div>
+        <div class="stat-sub">${pea.entryDate || '—'}</div>
+      </div>
+      <div class="stat-box" style="grid-column:span 2;background:var(--wash);border:1px solid var(--border);padding:10px;border-radius:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-weight:600;color:var(--up)">⬆ MONTÉE : LIBRE</span>
+          <span style="font-size:12px;color:var(--muted)">Tout jour négatif Nasdaq</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:600;color:var(--warn)">⬇ DESCENTE : |cost| ≥ 2%</span>
+          <span style="font-size:12px;color:var(--muted)">Jour positif + seuil atteint</span>
+        </div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Entry price</div>
-        <div class="stat-value">$${entryP}</div>
-        <div class="stat-sub">LQQ ≈ ${fmtLqq(lqqEntryVal)} · ${pea.entryDate || '—'}</div>
+        <div class="stat-label">|Cost| actuel</div>
+        <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(2)}%</div>
+        <div class="stat-sub">${canDescend ? '✅ Seuil 2% atteint' : '🔒 < 2% — descente bloquée'}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">|Cost| vs entry</div>
-        <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(1)}%</div>
-        <div class="stat-sub">LQQ actuel : ${fmtLqq(lqqVal)} ${canDescend ? '✅' : '🔒'}</div>
+        <div class="stat-label">Seuils descente QQQ</div>
+        <div class="stat-value" style="font-size:13px">${entryP ? '≥$' + descentHigh + ' ou ≤$' + descentLow : '—'}</div>
+        <div class="stat-sub">${entryP ? 'Entry $' + entryP.toFixed(2) + ' ± 2%' : 'Pas d\'entry price'}</div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">Seuils descente</div>
-        <div class="stat-value" style="font-size:14px">≥$${descentHigh} ou ≤$${descentLow}</div>
-        <div class="stat-sub">LQQ ≥ ${fmtLqq(lqqDescentHigh)} ou ≤ ${fmtLqq(lqqDescentLow)}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Prochaine action</div>
-        <div class="stat-value" style="font-size:13px">${nextAction}</div>
-        <div class="stat-sub">Selon dernière séance ${pea.lastNasdaqRet >= 0 ? '(↑)' : '(↓)'}</div>
+      <div class="stat-box" style="grid-column:span 2">
+        <div class="stat-label">Prochain signal attendu</div>
+        <div class="stat-value" style="font-size:13px">${monteeLabel}</div>
+        <div class="stat-sub" style="margin-top:2px">${descenteLabel}</div>
       </div>
     </div>
     <div style="margin-top:12px;padding:8px;background:var(--bg);border-radius:6px;font-size:12px;line-height:1.6">

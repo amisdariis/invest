@@ -30,7 +30,7 @@
     "past": true
   },
   {
-    "text": "✓ Viasat Flatellite — Contrat $591M · 160 bus satellites",
+    "text": "✓ Viasat Equatys — Contrat $591M · 160 bus satellites",
     "date": "14 déc ✓",
     "color": "green",
     "past": true
@@ -42,28 +42,36 @@
     "past": true
   },
   {
-    "text": "🛰️ Iridium Closing — Deal $8B · Toutes approbations reçues",
-    "date": "~17 déc",
-    "color": "green"
+    "text": "✓ Accord US-Chine chips — Rally tech massif · NVDA +11,8%",
+    "date": "17 déc ✓",
+    "color": "green",
+    "past": true
   },
   {
-    "text": "🏛️ ECB — Décision taux BCE · Impact EUR/USD",
-    "date": "17 déc",
+    "text": "🛰️ Iridium Closing — Deal $8B finalisé · RKLB +5,5%",
+    "date": "~17 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ ECB — Décision taux BCE",
+    "date": "17 déc ✓",
+    "color": "orange",
+    "past": true
+  },
+  {
+    "text": "🔄 Nasdaq-100 Rebalancing — Anthropic entre dans le Nasdaq-100",
+    "date": "21 déc",
     "color": "orange"
   },
   {
-    "text": "🚀 STP-S30 — Lancement Electron US Space Force (Wallops)",
-    "date": "18 déc",
-    "color": "green"
+    "text": "🚀 Neutron — Tests en cours · Date lancement fin 2027",
+    "date": "2027",
+    "color": "orange"
   },
   {
     "text": "📊 Q4 Earnings — EPS est. $-0,03 · Rev $283,7M",
     "date": "25 fév 2027",
     "color": "orange"
-  },
-  {
-    "text": "🚀 Neutron — Repoussé 2027 · Fissures dôme carbone",
-    "date": "2027",
-    "color": "red"
   }
 ]
