@@ -487,21 +487,16 @@ function renderPEA() {
     container.insertBefore(statusEl, document.getElementById('peaEquityChart')?.parentElement || null);
   }
   const ms = pea.metrics || {};
-  const entryP = pea.entryPrice || 0;
-  const descentHigh = (entryP * 1.02).toFixed(2);
-  const descentLow = (entryP * 0.98).toFixed(2);
   const absCost = Math.abs(pea.costChange || 0);
   const canDescend = absCost >= 2;
-  // LQQ position value at each transition level (2x leverage approximation)
-  const lqqVal = (pea.holdings && pea.holdings.length > 0) ? pea.holdings[0].value : 0;
-  const costPct = (pea.costChange || 0) / 100; // current Nasdaq % change from entry
-  const lqqEntryVal = lqqVal / (1 + 2 * costPct); // estimated LQQ value at entry
-  const lqqDescentHigh = lqqEntryVal * (1 + 2 * 0.02); // LQQ if Nasdaq +2%
-  const lqqDescentLow = lqqEntryVal * (1 - 2 * 0.02);  // LQQ if Nasdaq -2%
-  const fmtLqq = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' €';
-  const nextAction = pea.lastNasdaqRet < 0
-    ? (pea.currentLevel < 2 ? '⬆ Monter au niveau ' + (pea.currentLevel + 1) : '— Déjà au plafond')
-    : (canDescend && pea.currentLevel > 0 ? '⬇ Descendre au niveau ' + (pea.currentLevel - 1) : '— Pas de descente (abs(cost) < 2%)');
+  const entryLQQ = pea.entryPriceLQQ || 8.42;
+  const entryPUST = pea.entryPricePUST || 80.00;
+  // LQQ ×2 leverage: 2% QQQ move = ~4% LQQ move
+  const lqqUp = (entryLQQ * 1.04).toFixed(2);
+  const lqqDown = (entryLQQ * 0.96).toFixed(2);
+  // PUST ×1: 2% QQQ move = ~2% PUST move
+  const pustUp = (entryPUST * 1.02).toFixed(1);
+  const pustDown = (entryPUST * 0.98).toFixed(1);
 
   // Asymmetric rules display
   const monteeLabel = pea.currentLevel < 2
@@ -522,9 +517,9 @@ function renderPEA() {
         <div class="stat-sub">${pea.currentLevelName}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Entry QQQ</div>
-        <div class="stat-value">${entryP ? '$' + entryP.toFixed(2) : '—'}</div>
-        <div class="stat-sub">${pea.entryDate || '—'}</div>
+        <div class="stat-label">|Cost| actuel</div>
+        <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(2)}%</div>
+        <div class="stat-sub">${canDescend ? '✅ Seuil 2% atteint' : '🔒 < 2% — descente bloquée'}</div>
       </div>
       <div class="stat-box" style="grid-column:span 2;background:var(--wash);border:1px solid var(--border);padding:10px;border-radius:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -537,14 +532,14 @@ function renderPEA() {
         </div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">|Cost| actuel</div>
-        <div class="stat-value" style="color:${canDescend ? 'var(--up)' : 'var(--down)'}">${absCost.toFixed(2)}%</div>
-        <div class="stat-sub">${canDescend ? '✅ Seuil 2% atteint' : '🔒 < 2% — descente bloquée'}</div>
+        <div class="stat-label">🔴 LQQ — Seuils ±4%</div>
+        <div class="stat-value" style="font-size:13px">≤${lqqDown}€ — ≥${lqqUp}€</div>
+        <div class="stat-sub">Achat : ${entryLQQ.toFixed(2)}€ (${pea.entryDate || '—'})</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">Seuils descente QQQ</div>
-        <div class="stat-value" style="font-size:13px">${entryP ? '≥$' + descentHigh + ' ou ≤$' + descentLow : '—'}</div>
-        <div class="stat-sub">${entryP ? 'Entry $' + entryP.toFixed(2) + ' ± 2%' : 'Pas d\'entry price'}</div>
+        <div class="stat-label">🟢 PUST — Seuils ±2%</div>
+        <div class="stat-value" style="font-size:13px">≤${pustDown}€ — ≥${pustUp}€</div>
+        <div class="stat-sub">Achat : ${entryPUST.toFixed(1)}€ (${pea.entryDate || '—'})</div>
       </div>
       <div class="stat-box" style="grid-column:span 2">
         <div class="stat-label">Prochain signal attendu</div>
@@ -672,11 +667,25 @@ function drawLadderTransitions(period) {
   const dateIdx = {};
   eq.forEach((d, i) => { dateIdx[d.d] = i; });
 
+  // Normalize equity to LQQ price
+  const peaD = DATA.pea || {};
+  const entryLQQ = peaD.entryPriceLQQ || 8.42;
+  const lastEqAll = allEq[allEq.length - 1].v;
+  const norm = v => (v / lastEqAll) * entryLQQ;
+
   let minVal = Infinity, maxVal = 0;
   eq.forEach(d => {
-    maxVal = Math.max(maxVal, d.v);
-    minVal = Math.min(minVal, d.v);
+    const nv = norm(d.v);
+    maxVal = Math.max(maxVal, nv);
+    minVal = Math.min(minVal, nv);
   });
+  // Include reference lines in range if period <= 1Y
+  const threshHigh = entryLQQ * 1.04;
+  const threshLow = entryLQQ * 0.96;
+  if (days <= 365) {
+    maxVal = Math.max(maxVal, threshHigh);
+    minVal = Math.min(minVal, threshLow);
+  }
   // Add 5% padding
   const range = maxVal - minVal || 1;
   minVal = Math.max(0, minVal - range * 0.05);
@@ -685,7 +694,7 @@ function drawLadderTransitions(period) {
   const xS = i => pad.l + (i / (n - 1)) * plotW;
   const yS = v => pad.t + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
 
-  // Grid — auto-step
+  // Grid — auto-step for LQQ price
   const rawStep = (maxVal - minVal) / 5;
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
   const gridStep = Math.ceil(rawStep / mag) * mag;
@@ -693,7 +702,7 @@ function drawLadderTransitions(period) {
   for (let v = gridStart; v <= maxVal; v += gridStep) {
     const y = yS(v);
     svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 0.5 }));
-    const label = v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v);
+    const label = v >= 10 ? v.toFixed(1) + '€' : v.toFixed(2) + '€';
     const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
     t.textContent = label;
     svg.appendChild(t);
@@ -770,8 +779,37 @@ function drawLadderTransitions(period) {
     }
   }
 
-  // Equity line
-  polyline(svg, eq.map((d, i) => [xS(i), yS(d.v)]), 'var(--accent)', 2);
+  // Equity line (normalized to LQQ price)
+  polyline(svg, eq.map((d, i) => [xS(i), yS(norm(d.v))]), 'var(--accent)', 2);
+
+  // Reference lines — entry price (dashed) and ±4% thresholds (dotted)
+  if (days <= 365) {
+    // Dashed line — entry price LQQ
+    const yEntry = yS(entryLQQ);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: yEntry, y2: yEntry,
+      stroke: 'var(--fg)', 'stroke-width': 1.2, 'stroke-dasharray': '8,4', opacity: 0.6 }));
+    const tEntry = el('text', { x: W - pad.r - 2, y: yEntry - 4, 'text-anchor': 'end',
+      fill: 'var(--fg)', 'font-size': '9', 'font-weight': '600', opacity: 0.7 });
+    tEntry.textContent = 'Achat ' + entryLQQ.toFixed(2) + '€';
+    svg.appendChild(tEntry);
+
+    // Dotted lines — thresholds ±4%
+    const yHigh = yS(threshHigh);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: yHigh, y2: yHigh,
+      stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.7 }));
+    const tHigh = el('text', { x: W - pad.r - 2, y: yHigh - 4, 'text-anchor': 'end',
+      fill: 'var(--warn)', 'font-size': '9', opacity: 0.7 });
+    tHigh.textContent = '↓ ' + threshHigh.toFixed(2) + '€ (+4%)';
+    svg.appendChild(tHigh);
+
+    const yLow = yS(threshLow);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: yLow, y2: yLow,
+      stroke: 'var(--warn)', 'stroke-width': 1, 'stroke-dasharray': '3,3', opacity: 0.7 }));
+    const tLow = el('text', { x: W - pad.r - 2, y: yLow + 10, 'text-anchor': 'end',
+      fill: 'var(--warn)', 'font-size': '9', opacity: 0.7 });
+    tLow.textContent = '↓ ' + threshLow.toFixed(2) + '€ (−4%)';
+    svg.appendChild(tLow);
+  }
 
   // Level strip at bottom — thicker
   const stripY = H - pad.b + 8;

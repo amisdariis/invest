@@ -10,6 +10,8 @@
   "actionDetail": "Pas de signal. Nasdaq UP mais entrée trop récente (cost ~0%). Prochain signal: jour négatif → remonter Niv 2 | jour positif + |cost|≥2% → descendre Niv 0",
   "entryPrice": 667.39,
   "entryPriceUnit": "QQQ USD close",
+  "entryPriceLQQ": 8.42,
+  "entryPricePUST": 80.00,
   "entryDate": "2026-12-17",
   "costChange": 0,
   "descentTarget": null,
