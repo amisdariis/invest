@@ -741,8 +741,10 @@ function drawLadderTransitions(period) {
     });
   }
 
-  // Level coloring bands
-  const lvColors = ['rgba(34,197,94,0.08)', 'rgba(99,102,241,0.08)', 'rgba(239,68,68,0.08)'];
+  // Level coloring bands — prominent
+  const lvColors = ['rgba(34,197,94,0.18)', 'rgba(99,102,241,0.18)', 'rgba(239,68,68,0.18)'];
+  const lvColorsSolid = ['#22c55e', '#6366f1', '#ef4444'];
+  const lvNames = ['Niv 0 (×1)', 'Niv 1 (~×1.5)', 'Niv 2 (×2)'];
   for (let i = 0; i < n - 1; i++) {
     const x1 = xS(i), x2 = xS(i + 1);
     svg.appendChild(el('rect', {
@@ -751,64 +753,48 @@ function drawLadderTransitions(period) {
     }));
   }
 
+  // Level labels on zoomed views — show level number at transition points
+  if (days <= 180) {
+    let prevLv = -1;
+    for (let i = 0; i < n; i++) {
+      if (eq[i].lv !== prevLv) {
+        const lbl = el('text', {
+          x: xS(i) + 3, y: pad.t + 12,
+          'text-anchor': 'start', fill: lvColorsSolid[eq[i].lv],
+          'font-size': '9', 'font-weight': '700', opacity: 0.8
+        });
+        lbl.textContent = 'Niv ' + eq[i].lv;
+        svg.appendChild(lbl);
+        prevLv = eq[i].lv;
+      }
+    }
+  }
+
   // Equity line
   polyline(svg, eq.map((d, i) => [xS(i), yS(d.v)]), 'var(--accent)', 2);
 
-  // Transition markers — bigger when zoomed
-  const upColor = '#22c55e';
-  const downColor = '#ef4444';
-  const markerSize = days <= 90 ? 7 : (days <= 400 ? 5 : 4);
-
-  trans.forEach(tr => {
-    let idx = dateIdx[tr.d];
-    if (idx === undefined) {
-      for (let i = 0; i < eq.length; i++) {
-        if (eq[i].d >= tr.d) { idx = i; break; }
-      }
-    }
-    if (idx === undefined) return;
-
-    const x = xS(idx);
-    const y = yS(tr.v);
-    const isUp = tr.dir === 'up';
-    const color = isUp ? upColor : downColor;
-    const s = markerSize;
-
-    if (isUp) {
-      svg.appendChild(el('polygon', { points: `${x},${y-s} ${x-s},${y+s} ${x+s},${y+s}`, fill: color, opacity: 0.8 }));
-    } else {
-      svg.appendChild(el('polygon', { points: `${x},${y+s} ${x-s},${y-s} ${x+s},${y-s}`, fill: color, opacity: 0.8 }));
-    }
-
-    // Label on zoom (1M/3M) — show level change
-    if (days <= 90) {
-      const lbl = el('text', { x: x, y: isUp ? y - s - 3 : y + s + 10, 'text-anchor': 'middle', fill: color, 'font-size': '8', 'font-weight': '600' });
-      lbl.textContent = tr.from + '→' + tr.to;
-      svg.appendChild(lbl);
-    }
-  });
-
-  // Level strip at bottom
+  // Level strip at bottom — thicker
   const stripY = H - pad.b + 8;
-  const stripH = 6;
-  const stripColors = [upColor, 'var(--accent)', downColor];
+  const stripH = 8;
   for (let i = 0; i < n - 1; i++) {
     const x1 = xS(i), x2 = xS(i + 1);
     svg.appendChild(el('rect', {
       x: x1, y: stripY, width: Math.max(x2 - x1, 1), height: stripH,
-      fill: stripColors[eq[i].lv], opacity: 0.5
+      fill: lvColorsSolid[eq[i].lv], opacity: 0.6, rx: 1
     }));
   }
 
-  // Stats
-  const upInPeriod = trans.filter(t => t.dir === 'up').length;
-  const downInPeriod = trans.filter(t => t.dir === 'down').length;
+  // Stats — show days per level + transitions count
+  const lvDays = [0, 0, 0];
+  eq.forEach(d => { lvDays[d.lv] = (lvDays[d.lv] || 0) + 1; });
+  const totalTrans = trans.length;
   const statsEl = document.getElementById('ladderTransStats');
   if (statsEl) {
     statsEl.innerHTML = `
-      <div><b style="color:${upColor}">⬆ ${upInPeriod}</b> montées</div>
-      <div><b style="color:${downColor}">⬇ ${downInPeriod}</b> descentes</div>
-      <div><b>${upInPeriod + downInPeriod}</b> transitions / ${n}j</div>
+      <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${lvColorsSolid[2]};margin-right:4px;vertical-align:middle"></span> <b>Niv 2</b> ${lvDays[2]}j (${(lvDays[2]/n*100).toFixed(0)}%)</div>
+      <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${lvColorsSolid[1]};margin-right:4px;vertical-align:middle"></span> <b>Niv 1</b> ${lvDays[1]}j (${(lvDays[1]/n*100).toFixed(0)}%)</div>
+      <div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${lvColorsSolid[0]};margin-right:4px;vertical-align:middle"></span> <b>Niv 0</b> ${lvDays[0]}j (${(lvDays[0]/n*100).toFixed(0)}%)</div>
+      <div style="margin-top:4px"><b>${totalTrans}</b> transitions / ${n}j</div>
     `;
   }
 }

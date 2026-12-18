@@ -1,0 +1,18 @@
+{
+  "days_per_level": {
+    "0": 117,
+    "1": 563,
+    "2": 1833
+  },
+  "gain_per_level": {
+    "0": -2381.0,
+    "1": -91407.0,
+    "2": 377360.0
+  },
+  "cycles_summary": {
+    "total": 266,
+    "positive_alpha": 183,
+    "negative_alpha": 83,
+    "total_alpha": 52.39
+  }
+}
