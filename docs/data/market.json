@@ -775,6 +775,14 @@
       54.98,
       56.75,
       22240000
+    ],
+    [
+      "2026-12-18",
+      55.43,
+      58.46,
+      55.19,
+      57.98,
+      15000000
     ]
   ],
   "score": {
@@ -790,7 +798,7 @@
       "max": 10
     },
     "verdict": "HOLD",
-    "verdict_emoji": "⏸️",
-    "note": "888 parts en position, PRU €43,49. Score 13/20 : biais positif. Rebond massif +5,5% sur rally tech (Nasdaq +4,1%). Iridium closing ~17 déc, deal transformationnel $8B. RSI ~55 neutre. Prix > MA20 mais < MA50. After-hours -1,34% → prudence. HOLD — accumuler sur repli."
+    "verdict_emoji": "\u23f8\ufe0f",
+    "note": "888 parts en position, PRU \u20ac43,49. Score 13/20 : biais positif. Rebond massif +5,5% sur rally tech (Nasdaq +4,1%). Iridium closing ~17 d\u00e9c, deal transformationnel $8B. RSI ~55 neutre. Prix > MA20 mais < MA50. After-hours -1,34% \u2192 prudence. HOLD \u2014 accumuler sur repli."
   }
 }

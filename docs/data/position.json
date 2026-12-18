@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-17",
+  "last_updated": "2026-12-18",
   "status": "holding",
   "shares": 888,
   "pru_eur": 43.49,
@@ -9,9 +9,9 @@
   "last_swing": {
     "id": 6,
     "status": "closed",
-    "sell_total": 45295.50,
-    "buy_total": 44865.30,
-    "gain_eur": 430.20,
+    "sell_total": 45295.5,
+    "buy_total": 44865.3,
+    "gain_eur": 430.2,
     "sell_date": "2026-12-08",
     "buy_date": "2026-12-11",
     "sell_price_eur": 51.47,
@@ -32,5 +32,10 @@
   },
   "pru": 43.49,
   "swingStatus": "En position",
-  "swingOpen": null
+  "swingOpen": null,
+  "current_price": 57.98,
+  "day_change_pct": 2.17,
+  "day_change": 1.23,
+  "unrealized_gain": 12867.12,
+  "unrealized_gain_pct": 33.32
 }
