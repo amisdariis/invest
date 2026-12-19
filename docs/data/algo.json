@@ -12,7 +12,7 @@
         "return_pct": 6.01
       },
       "signal": "long",
-      "signal_text": "\u25b2 LONG $58,86 \u2192 TP $67,72 (+15%) \u00b7 Zigzag OK \u00b7 Prix actuel ~$58",
+      "signal_text": "\u25b2 LONG $58,86 \u2192 TP $67,72 (+13%) \u00b7 Zigzag OK \u00b7 Prix actuel $60 \u00b7 \u2705 Au-dessus de l'entr\u00e9e",
       "trades_chart": [
         {
           "dir": "short",
@@ -284,7 +284,7 @@
       },
       "impl_notes": "v2 : EMA50 trend filter \u00b7 RSI>50 longs \u00b7 crossover r\u00e9cent 5j \u00b7 spread widening supprim\u00e9",
       "signal": "long",
-      "signal_text": "\u25b2 Long faible \u2014 ADX~15 \u00b7 Mom 3/5 \u00b7 Prix $57,98 \u00b7 \u26a0\ufe0f Strat en \u00e9chec sur ce r\u00e9gime",
+      "signal_text": "\u25b2 Long faible \u2014 ADX~15 \u00b7 Mom 3/5 \u00b7 Prix $60,00 \u00b7 \u26a0\ufe0f Strat en \u00e9chec sur ce r\u00e9gime",
       "checklist": [
         {
           "text": "EMA50 trend filter (best practice)",

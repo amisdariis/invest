@@ -33,9 +33,9 @@
   "pru": 43.49,
   "swingStatus": "En position",
   "swingOpen": null,
-  "current_price": 57.98,
-  "day_change_pct": 2.17,
-  "day_change": 1.23,
-  "unrealized_gain": 12867.12,
-  "unrealized_gain_pct": 33.32
+  "current_price": 60.0,
+  "day_change_pct": 5.73,
+  "day_change": 3.25,
+  "unrealized_gain": 14660.88,
+  "unrealized_gain_pct": 37.96
 }
