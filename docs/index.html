@@ -263,6 +263,22 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 <!-- ═══════════ TAB 3: PEA NASDAQ ═══════════ -->
 <div class="tab-content" id="tab-pea">
 
+  <div class="section-title"><span class="dot"></span> Performance comparée (% gain)</div>
+  <div class="chart-card">
+    <div style="display:flex;gap:6px;margin-bottom:8px;justify-content:flex-end">
+      <button class="perf-period-btn" data-period="1Y" onclick="drawPerfCompare('1Y')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">1A</button>
+      <button class="perf-period-btn" data-period="3Y" onclick="drawPerfCompare('3Y')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">3A</button>
+      <button class="perf-period-btn" data-period="5Y" onclick="drawPerfCompare('5Y')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--muted);font-weight:400">5A</button>
+      <button class="perf-period-btn" data-period="ALL" onclick="drawPerfCompare('ALL')" style="background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;color:var(--accent);font-weight:700">Tout</button>
+    </div>
+    <svg id="peaPerfChart" width="100%" viewBox="0 0 650 320" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>Ladder</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--muted)"></span>B&H PUST (×1)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--warn)"></span>B&H LQQ (×2)</span>
+    </div>
+  </div>
+
   <div class="swing-banner" id="peaBanner" style="border:1px solid var(--accent);background:var(--accent-wash)"></div>
 
   <div class="section-title"><span class="dot"></span> Stratégie Leverage Ladder</div>

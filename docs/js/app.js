@@ -572,7 +572,8 @@ function renderPEA() {
       </div>
     </div>`;
 
-  // Draw equity chart
+  // Draw charts
+  drawPerfCompare();
   drawPEAChart();
 }
 
@@ -633,6 +634,116 @@ function drawPEAChart() {
   polyline(svg, eq.map((d, i) => [xS(i), yS(getBh2(d))]), 'var(--warn)', 1.5);
   // Ladder line
   polyline(svg, eq.map((d, i) => [xS(i), yS(getV(d))]), 'var(--accent)', 2.5);
+}
+
+// ── Performance Compare Chart (% gain) ──
+let perfPeriod = 'ALL';
+
+function drawPerfCompare(period) {
+  if (period) perfPeriod = period;
+  const svg = document.getElementById('peaPerfChart');
+  if (!svg || !DATA.pea || !DATA.pea.equity) return;
+  svg.innerHTML = '';
+
+  const allEq = DATA.pea.equity;
+  if (allEq.length < 2) return;
+
+  // Update period buttons
+  document.querySelectorAll('.perf-period-btn').forEach(btn => {
+    btn.style.fontWeight = btn.dataset.period === perfPeriod ? '700' : '400';
+    btn.style.color = btn.dataset.period === perfPeriod ? 'var(--accent)' : 'var(--muted)';
+  });
+
+  // Filter by period
+  const lastDate = allEq[allEq.length - 1].d;
+  const lastMs = new Date(lastDate).getTime();
+  const periodDays = { '1Y': 365, '3Y': 1095, '5Y': 1825, 'ALL': 999999 };
+  const days = periodDays[perfPeriod] || 999999;
+  const cutoffMs = lastMs - days * 86400000;
+  const cutoff = new Date(cutoffMs).toISOString().slice(0, 10);
+
+  const eq = perfPeriod === 'ALL' ? allEq : allEq.filter(d => d.d >= cutoff);
+  const n = eq.length;
+  if (n < 2) return;
+
+  // Convert to percentage gain from first point in the period
+  const baseV = eq[0].v;
+  const baseBh1 = eq[0].bh1;
+  const baseBh2 = eq[0].bh2;
+  const pctV = eq.map(d => ((d.v - baseV) / baseV) * 100);
+  const pctBh1 = eq.map(d => ((d.bh1 - baseBh1) / baseBh1) * 100);
+  const pctBh2 = eq.map(d => ((d.bh2 - baseBh2) / baseBh2) * 100);
+
+  // Find min/max
+  let minPct = 0, maxPct = 0;
+  for (let i = 0; i < n; i++) {
+    minPct = Math.min(minPct, pctV[i], pctBh1[i], pctBh2[i]);
+    maxPct = Math.max(maxPct, pctV[i], pctBh1[i], pctBh2[i]);
+  }
+  // Add margin
+  const range = maxPct - minPct;
+  minPct = Math.floor((minPct - range * 0.05) / 50) * 50;
+  maxPct = Math.ceil((maxPct + range * 0.05) / 50) * 50;
+  if (minPct > -10) minPct = -10;
+
+  const pad = { l: 55, r: 10, t: 15, b: 25 };
+  const W = 650, H = 320;
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+
+  const xS = i => pad.l + (i / (n - 1)) * plotW;
+  const yS = v => pad.t + plotH - ((v - minPct) / (maxPct - minPct)) * plotH;
+
+  // Grid lines
+  const step = range > 2000 ? 500 : range > 500 ? 200 : range > 200 ? 100 : 50;
+  for (let v = Math.ceil(minPct / step) * step; v <= maxPct; v += step) {
+    const y = yS(v);
+    svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: y, y2: y, stroke: v === 0 ? 'var(--text-dim)' : 'var(--border)', 'stroke-width': v === 0 ? 1.5 : 1 }));
+    const t = el('text', { x: pad.l - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = (v >= 0 ? '+' : '') + v + '%';
+    svg.appendChild(t);
+  }
+
+  // X labels (years)
+  const years = {};
+  eq.forEach((d, i) => { const yr = d.d.slice(0, 4); if (!years[yr]) years[yr] = i; });
+  Object.entries(years).forEach(([yr, i]) => {
+    if (perfPeriod === 'ALL' && parseInt(yr) % 2 === 1) return;
+    const t = el('text', { x: xS(i), y: H - 4, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': '10' });
+    t.textContent = yr;
+    svg.appendChild(t);
+  });
+
+  // Draw lines: B&H PUST first (behind), then B&H LQQ, then Ladder on top
+  polyline(svg, eq.map((d, i) => [xS(i), yS(pctBh1[i])]), 'var(--muted)', 1.5, '4 2');
+  polyline(svg, eq.map((d, i) => [xS(i), yS(pctBh2[i])]), 'var(--warn)', 1.5);
+  polyline(svg, eq.map((d, i) => [xS(i), yS(pctV[i])]), 'var(--accent)', 2.5);
+
+  // End labels with final % values
+  const finalV = pctV[n - 1];
+  const finalBh1 = pctBh1[n - 1];
+  const finalBh2 = pctBh2[n - 1];
+
+  const addEndLabel = (val, color, yOff) => {
+    const t = el('text', { x: W - pad.r + 2, y: yS(val) + yOff, fill: color, 'font-size': '11', 'font-weight': '600' });
+    t.textContent = (val >= 0 ? '+' : '') + Math.round(val) + '%';
+    svg.appendChild(t);
+  };
+  // Offset labels if too close
+  const positions = [
+    { val: finalV, color: 'var(--accent)', label: 'Ladder' },
+    { val: finalBh2, color: 'var(--warn)', label: 'LQQ' },
+    { val: finalBh1, color: 'var(--muted)', label: 'PUST' }
+  ].sort((a, b) => b.val - a.val);
+  let lastY = -999;
+  positions.forEach(p => {
+    let y = yS(p.val);
+    if (Math.abs(y - lastY) < 14) y = lastY + 14;
+    const t = el('text', { x: W - pad.r - 2, y: y + 4, 'text-anchor': 'end', fill: p.color, 'font-size': '10', 'font-weight': '600' });
+    t.textContent = (p.val >= 0 ? '+' : '') + Math.round(p.val) + '%';
+    svg.appendChild(t);
+    lastY = y;
+  });
 }
 
 // ── Ladder Transitions Chart (with period selector) ──
