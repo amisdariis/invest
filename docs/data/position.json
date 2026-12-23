@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-21",
+  "last_updated": "2026-12-22",
   "status": "holding",
   "shares": 888,
   "pru_eur": 43.49,
@@ -33,9 +33,9 @@
   "pru": 43.49,
   "swingStatus": "En position",
   "swingOpen": null,
-  "current_price": 61.12,
-  "day_change_pct": 1.99,
-  "day_change": 1.19,
-  "unrealized_gain": 12077,
-  "unrealized_gain_pct": 31.27
+  "current_price": 56.24,
+  "day_change_pct": -7.98,
+  "day_change": -4.88,
+  "unrealized_gain": 8099,
+  "unrealized_gain_pct": 20.97
 }

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-22",
   "strategies": {
     "tori_trendline": {
       "name": "Tori Trendline Break & Retest",
-      "icon": "\ud83d\udcd0",
+      "icon": "📐",
       "highlight": true,
       "backtest": {
         "trades": 12,
@@ -12,7 +12,7 @@
         "return_pct": 6.01
       },
       "signal": "long",
-      "signal_text": "\u25b2 LONG $58,86 \u2192 TP $67,72 (+13%) \u00b7 Zigzag OK \u00b7 Prix actuel $60 \u00b7 \u2705 Au-dessus de l'entr\u00e9e",
+      "signal_text": "▲ LONG $58,86 → TP $67,72 (+13%) · Zigzag OK · Prix actuel $56,24 · ⚠️ SOUS l'entrée (-4,5%) · SL $54,43",
       "trades_chart": [
         {
           "dir": "short",
@@ -197,7 +197,7 @@
           "status": "checked"
         },
         {
-          "text": "Descending R : $87\u2192$78\u2192$68 (lower highs)",
+          "text": "Descending R : $87→$78→$68 (lower highs)",
           "status": "checked"
         },
         {
@@ -213,38 +213,38 @@
           "status": "checked"
         },
         {
-          "text": "PF 7,34 \u00b7 +6,01% return \u00b7 DD 2,97%",
+          "text": "PF 7,34 · +6,01% return · DD 2,97%",
           "status": "checked"
         },
         {
-          "text": "Dernier signal : LONG $58,86 \u2192 $67,72",
+          "text": "Dernier signal : LONG $58,86 → $67,72",
           "status": "checked"
         },
         {
-          "text": "Donn\u00e9es corrig\u00e9es (vrais cours USD)",
+          "text": "Données corrigées (vrais cours USD)",
           "status": "checked"
         }
       ]
     },
     "mean_reversion": {
       "name": "Mean Reversion (BB + RSI)",
-      "icon": "\ud83d\udd04",
+      "icon": "🔄",
       "backtest": {
         "trades": 3,
         "win_rate": "33.3%",
         "profit_factor": 0.98,
         "return_pct": 0.07
       },
-      "impl_notes": "v2 : RSI 30/70 \u00b7 ADX < 30 regime filter \u00b7 SL 0.5 ATR buffer",
+      "impl_notes": "v2 : RSI 30/70 · ADX < 30 regime filter · SL 0.5 ATR buffer",
       "signal": "none",
-      "signal_text": "\u23f8\ufe0f Neutre \u2014 %B~0,55 \u00b7 RSI~50 \u00b7 Conv 0/5",
+      "signal_text": "⏸️ Neutre — %B en baisse · RSI estimé ~38 après -8% · Conv 0/5",
       "checklist": [
         {
-          "text": "BB(20, 2\u03c3) \u2014 %B actuel : 0,60",
+          "text": "BB(20, 2σ) — %B actuel : 0,60",
           "status": "checked"
         },
         {
-          "text": "RSI(14) \u2014 53,2 (neutre)",
+          "text": "RSI(14) — 53,2 (neutre)",
           "status": "checked"
         },
         {
@@ -264,27 +264,27 @@
           "status": "warn"
         },
         {
-          "text": "1 gagnant +13,25% (long $45\u2192$51)",
+          "text": "1 gagnant +13,25% (long $45→$51)",
           "status": "checked"
         },
         {
-          "text": "\u26a0\ufe0f Peu de trades \u2014 RKLB en trend (ADX>30 souvent)",
+          "text": "⚠️ Peu de trades — RKLB en trend (ADX>30 souvent)",
           "status": "warn"
         }
       ]
     },
     "momentum": {
       "name": "Momentum & Trend (EMA + ADX + MACD)",
-      "icon": "\ud83d\ude80",
+      "icon": "🚀",
       "backtest": {
         "trades": 5,
         "win_rate": "0.0%",
         "profit_factor": 0.0,
         "return_pct": -3.86
       },
-      "impl_notes": "v2 : EMA50 trend filter \u00b7 RSI>50 longs \u00b7 crossover r\u00e9cent 5j \u00b7 spread widening supprim\u00e9",
-      "signal": "long",
-      "signal_text": "\u25b2 Long faible \u2014 ADX~15 \u00b7 Mom 3/5 \u00b7 Prix $60,00 \u00b7 \u26a0\ufe0f Strat en \u00e9chec sur ce r\u00e9gime",
+      "impl_notes": "v2 : EMA50 trend filter · RSI>50 longs · crossover récent 5j · spread widening supprimé",
+      "signal": "none",
+      "signal_text": "⏸️ Neutre — ADX~15 · Prix $56,24 cassé sous Supertrend ($60,52) · ⚠️ Strat en échec",
       "checklist": [
         {
           "text": "EMA50 trend filter (best practice)",
@@ -295,7 +295,7 @@
           "status": "checked"
         },
         {
-          "text": "EMA crossover (frais ou r\u00e9cent 5j)",
+          "text": "EMA crossover (frais ou récent 5j)",
           "status": "checked"
         },
         {
@@ -315,18 +315,18 @@
           "status": ""
         },
         {
-          "text": "\u26a0\ufe0f Correction RKLB = pire r\u00e9gime pour momentum",
+          "text": "⚠️ Correction RKLB = pire régime pour momentum",
           "status": "warn"
         }
       ]
     }
   },
   "consensus": {
-    "bullish": 1,
+    "bullish": 0,
     "total": 3,
-    "verdict": "NEUTRE",
-    "verdict_emoji": "\u2696\ufe0f",
-    "detail": "1/3 bullish (Tori LONG $58\u2192$67) \u00b7 MR neutre (breakeven) \u00b7 Momentum en \u00e9chec \u00b7 Tori = seule strat\u00e9gie viable en correction"
+    "verdict": "BAISSIER",
+    "verdict_emoji": "🔻",
+    "detail": "0/3 bullish · Tori LONG underwater ($58,86→$56,24, -4,5%) · SL $54,43 en vue · MR neutre · Momentum off · Prudence maximale"
   },
-  "backtest_note": "Backtest sur 97 jours (3 ao\u00fbt \u2013 16 d\u00e9c 2026) \u00b7 v2 : impl\u00e9mentations v\u00e9rifi\u00e9es vs best practices (ADX filter, EMA50, RSI confirmations) \u00b7 Donn\u00e9es corrig\u00e9es : vrais cours RKLB USD"
+  "backtest_note": "Backtest sur 97 jours (3 août – 16 déc 2026) · v2 : implémentations vérifiées vs best practices (ADX filter, EMA50, RSI confirmations) · Données corrigées : vrais cours RKLB USD"
 }

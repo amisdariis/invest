@@ -791,14 +791,22 @@
       60.47,
       61.12,
       28202926
+    ],
+    [
+      "2026-12-22",
+      59.82,
+      60.6,
+      56.06,
+      56.24,
+      16766131
     ]
   ],
   "score": {
-    "date": "2026-12-21",
-    "total": 5,
+    "date": "2026-12-22",
+    "total": 4,
     "max": 20,
     "technique": {
-      "value": 2,
+      "value": 1,
       "max": 10
     },
     "sentiment": {
@@ -806,7 +814,7 @@
       "max": 10
     },
     "verdict": "HOLD",
-    "verdict_emoji": "\u23f8\ufe0f",
-    "note": "888 parts en position, PRU \u20ac43,49. Score 5/20: biais n\u00e9gatif court terme. Gap up 2,84\u21925,17 mais cl\u00f4ture 1,12 (shooting star). After-hours 9,71 (-2,3%). RSI 50,36 neutre. Prix > MA20 (5,76) mais < MA100 (3,10) et < MA200 (6,25). Volume 28,2M (+48% vs moy). Semaine No\u00ebl, volumes r\u00e9duits. HOLD \u2014 pas de swing entry."
+    "verdict_emoji": "⏸️",
+    "note": "888 parts, PRU €43,49. Score 4/20. Shooting star confirmé : -7,98% ($61,12→$56,24). Gap down open $59,82, range $56,06-$60,60. Chip export curbs + Nvidia downgrade + SpaceX Starship catch. Prix cassé sous Supertrend ($60,52). AH $56,60 (+0,64%). Semaine Noël. HOLD — pas de swing entry."
   }
 }
