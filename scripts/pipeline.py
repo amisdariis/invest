@@ -23,6 +23,7 @@ import pandas as pd
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -39,6 +40,13 @@ try:
     HAS_REQUESTS = True
 except ImportError:
     HAS_REQUESTS = False
+
+# Optional: Supabase DB
+try:
+    from db import TradingDB
+    HAS_DB = True
+except ImportError:
+    HAS_DB = False
 
 
 # ─── Paths ─────────────────────────────────────────────────
@@ -529,72 +537,142 @@ def build_alert_message(mr_signal, ss_signal, rklb_data, eur_usd):
 
 # ─── Main ─────────────────────────────────────────────────
 def main():
+    t0 = time.time()
     print("=" * 60)
     print(f"🤖 Pipeline Trading — {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")
     print("=" * 60)
 
-    # 1. Fetch latest prices
-    print("\n📡 Fetching prices...")
-    rklb_data, qqq_data = fetch_latest_prices()
-    if not rklb_data:
-        print("❌ Impossible de récupérer les prix RKLB — abandon")
-        sys.exit(1)
+    # 0. Init DB (graceful — pipeline works without it)
+    db = None
+    run_id = None
+    if HAS_DB:
+        db = TradingDB()
+        if db.is_connected:
+            run_id = db.start_pipeline_run(tickers=["RKLB", "QQQ"], data_source="yfinance")
+            print(f"🗄️  Pipeline run: {run_id}")
+        else:
+            db = None
 
-    print(f"   RKLB: ${rklb_data['close']} (O:{rklb_data['open']} H:{rklb_data['high']} L:{rklb_data['low']})")
-    if qqq_data:
-        print(f"   QQQ:  ${qqq_data['close']} ({qqq_data['change_pct']:+.2f}%)")
+    signals_count = 0
+    alerts_count = 0
 
-    # 2. Fetch EUR/USD
-    eur_usd = fetch_eur_usd()
-    print(f"   EUR/USD: {eur_usd}")
+    try:
+        # 1. Fetch latest prices
+        print("\n📡 Fetching prices...")
+        rklb_data, qqq_data = fetch_latest_prices()
+        if not rklb_data:
+            if db and run_id:
+                db.end_pipeline_run(run_id, status="error", error_message="Impossible de récupérer les prix RKLB", duration=time.time() - t0)
+            print("❌ Impossible de récupérer les prix RKLB — abandon")
+            sys.exit(1)
 
-    # 3. Fetch index data
-    index_data = fetch_index_data()
-    for name, data in index_data.items():
-        print(f"   {name.upper()}: {data['close']} ({data['change_pct']:+.2f}%)")
+        print(f"   RKLB: ${rklb_data['close']} (O:{rklb_data['open']} H:{rklb_data['high']} L:{rklb_data['low']})")
+        if qqq_data:
+            print(f"   QQQ:  ${qqq_data['close']} ({qqq_data['change_pct']:+.2f}%)")
 
-    # 4. Update CSV
-    print("\n📊 Mise à jour CSV...")
-    update_csv(rklb_data)
+        # 2. Fetch EUR/USD
+        eur_usd = fetch_eur_usd()
+        print(f"   EUR/USD: {eur_usd}")
 
-    # 5. Compute indicators
-    print("\n🧮 Calcul indicateurs...")
-    df = pd.read_csv(CSV_PATH, parse_dates=["Date"], index_col="Date")
-    df = df.sort_index()
+        # 3. Fetch index data
+        index_data = fetch_index_data()
+        for name, data in index_data.items():
+            print(f"   {name.upper()}: {data['close']} ({data['change_pct']:+.2f}%)")
 
-    if len(df) < 25:
-        print(f"❌ Pas assez de données : {len(df)} bars (min 25)")
-        sys.exit(1)
+        # ── DB: Store prices & FX ──
+        if db:
+            db.upsert_daily_price("RKLB", rklb_data["date"],
+                                  rklb_data["open"], rklb_data["high"],
+                                  rklb_data["low"], rklb_data["close"],
+                                  rklb_data.get("volume", 0))
+            if qqq_data:
+                db.upsert_daily_price("QQQ", qqq_data.get("date", rklb_data["date"]),
+                                      qqq_data.get("open", 0), qqq_data.get("high", 0),
+                                      qqq_data.get("low", 0), qqq_data["close"],
+                                      qqq_data.get("volume", 0))
+            db.upsert_fx_rate("EUR/USD", rklb_data["date"], eur_usd)
 
-    df = compute_indicators(df)
+        # 4. Update CSV
+        print("\n📊 Mise à jour CSV...")
+        update_csv(rklb_data)
 
-    # 6. Compute signals
-    last = df.iloc[-1]
-    mr_signal = compute_mean_reversion_signal(last)
-    ss_signal = compute_swing_sell_signal(last)
+        # 5. Compute indicators
+        print("\n🧮 Calcul indicateurs...")
+        df = pd.read_csv(CSV_PATH, parse_dates=["Date"], index_col="Date")
+        df = df.sort_index()
 
-    print(f"\n📊 Signaux :")
-    print(f"   Mean Reversion : [{mr_signal['strength']}] {mr_signal['text']}")
-    print(f"   Swing Sell     : [{ss_signal['strength']}] {ss_signal['text']}")
+        if len(df) < 25:
+            if db and run_id:
+                db.end_pipeline_run(run_id, status="error", error_message=f"Pas assez de données: {len(df)} bars", duration=time.time() - t0)
+            print(f"❌ Pas assez de données : {len(df)} bars (min 25)")
+            sys.exit(1)
 
-    # 7. Update JSON files
-    print("\n📁 Mise à jour JSON...")
-    update_algo_json(mr_signal, ss_signal, df)
-    update_meta_json(rklb_data, eur_usd)
-    if qqq_data or index_data:
-        update_market_json(index_data, qqq_data)
+        df = compute_indicators(df)
 
-    # 8. Send Telegram alert if needed
-    max_strength = max(mr_signal["strength"], ss_signal["strength"])
-    if max_strength >= ALERT_MIN_STRENGTH:
-        print(f"\n🚨 Signal détecté (strength={max_strength}) — envoi alerte...")
-        msg = build_alert_message(mr_signal, ss_signal, rklb_data, eur_usd)
-        send_telegram(msg)
-    else:
-        print(f"\n😴 Pas de signal fort (max strength={max_strength} < {ALERT_MIN_STRENGTH})")
+        # 6. Compute signals
+        last = df.iloc[-1]
+        mr_signal = compute_mean_reversion_signal(last)
+        ss_signal = compute_swing_sell_signal(last)
 
-    print("\n✅ Pipeline terminé !")
-    return 0
+        print(f"\n📊 Signaux :")
+        print(f"   Mean Reversion : [{mr_signal['strength']}] {mr_signal['text']}")
+        print(f"   Swing Sell     : [{ss_signal['strength']}] {ss_signal['text']}")
+
+        # ── DB: Log signals ──
+        if db:
+            if mr_signal["strength"] >= 1:
+                db.log_signal("RKLB", "mean_reversion", mr_signal["text"],
+                              mr_signal["strength"],
+                              pct_b=mr_signal.get("pctB"),
+                              rsi=mr_signal.get("rsi"),
+                              close=rklb_data["close"],
+                              target_price=mr_signal.get("target_price"),
+                              signal_text=mr_signal["text"],
+                              pipeline_run_id=run_id)
+                signals_count += 1
+            if ss_signal["strength"] >= 1:
+                db.log_signal("RKLB", "swing_sell", ss_signal["text"],
+                              ss_signal["strength"],
+                              pct_b=ss_signal.get("pctB"),
+                              rsi=ss_signal.get("rsi"),
+                              close=rklb_data["close"],
+                              signal_text=ss_signal["text"],
+                              pipeline_run_id=run_id)
+                signals_count += 1
+
+        # 7. Update JSON files
+        print("\n📁 Mise à jour JSON...")
+        update_algo_json(mr_signal, ss_signal, df)
+        update_meta_json(rklb_data, eur_usd)
+        if qqq_data or index_data:
+            update_market_json(index_data, qqq_data)
+
+        # 8. Send Telegram alert if needed
+        max_strength = max(mr_signal["strength"], ss_signal["strength"])
+        if max_strength >= ALERT_MIN_STRENGTH:
+            print(f"\n🚨 Signal détecté (strength={max_strength}) — envoi alerte...")
+            msg = build_alert_message(mr_signal, ss_signal, rklb_data, eur_usd)
+            if send_telegram(msg):
+                alerts_count += 1
+        else:
+            print(f"\n😴 Pas de signal fort (max strength={max_strength} < {ALERT_MIN_STRENGTH})")
+
+        # ── DB: End pipeline run ──
+        if db and run_id:
+            db.end_pipeline_run(run_id, status="success",
+                                signals_generated=signals_count,
+                                alerts_sent=alerts_count,
+                                duration=time.time() - t0)
+
+        print("\n✅ Pipeline terminé !")
+        return 0
+
+    except Exception as e:
+        if db and run_id:
+            db.end_pipeline_run(run_id, status="error",
+                                error_message=str(e),
+                                duration=time.time() - t0)
+        raise
 
 
 if __name__ == "__main__":

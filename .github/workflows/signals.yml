@@ -18,6 +18,8 @@ on:
 env:
   TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
   TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
 
 jobs:
   signals:
@@ -37,7 +39,7 @@ jobs:
 
       - name: "📦 Install dependencies"
         run: |
-          pip install pandas numpy yfinance requests
+          pip install pandas numpy yfinance requests supabase
 
       - name: "🤖 Run pipeline"
         env:
