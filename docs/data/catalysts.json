@@ -60,8 +60,32 @@
     "past": true
   },
   {
-    "text": "🔄 Nasdaq-100 Rebalancing — Anthropic entre dans le Nasdaq-100",
-    "date": "21 déc",
+    "text": "✓ Nasdaq-100 Rebalancing — Anthropic entre, ANT +10,9% le 23 déc",
+    "date": "21 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ PCE Nov — Headline 3,8% (> 3,7% prev), core 3,4% (max 3 ans)",
+    "date": "23 déc ✓",
+    "color": "red",
+    "past": true
+  },
+  {
+    "text": "✓ Trêve US-Chine étendue 6 mois → juillet 2027",
+    "date": "23 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ Congress chip export curbs — Semi sell-off puis rebond",
+    "date": "22-23 déc ✓",
+    "color": "orange",
+    "past": true
+  },
+  {
+    "text": "🎄 Marchés fermés — Noël",
+    "date": "25 déc",
     "color": "orange"
   },
   {

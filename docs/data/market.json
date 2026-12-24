@@ -799,22 +799,30 @@
       56.06,
       56.24,
       16766131
+    ],
+    [
+      "2026-12-23",
+      56.07,
+      58.46,
+      55.77,
+      57.40,
+      14072915
     ]
   ],
   "score": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "total": 4,
     "max": 20,
     "technique": {
-      "value": 1,
+      "value": 2,
       "max": 10
     },
     "sentiment": {
-      "value": 3,
+      "value": 2,
       "max": 10
     },
     "verdict": "HOLD",
     "verdict_emoji": "⏸️",
-    "note": "888 parts, PRU €43,49. Score 4/20. Shooting star confirmé : -7,98% ($61,12→$56,24). Gap down open $59,82, range $56,06-$60,60. Chip export curbs + Nvidia downgrade + SpaceX Starship catch. Prix cassé sous Supertrend ($60,52). AH $56,60 (+0,64%). Semaine Noël. HOLD — pas de swing entry."
+    "note": "888 parts, PRU €43,49. Score 4/20. Rebond technique +2,06% ($56,24→$57,40) avec le marché. Support $55,77 tenu. Volume faible 14M (< 20D avg 16,4M). PCE hot (3,8% headline, core 3,4% = max 3 ans) mais marché indifférent. Trêve US-Chine étendue 6 mois. NVDA +4,36%. Dow > 50 000 première fois. VIX 15,73 (-9%). HOLD — pas de swing entry, loin des résistances."
   }
 }
