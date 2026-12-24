@@ -165,29 +165,52 @@ function renderAlgoCards() {
   if (!grid) return;
   grid.innerHTML = '';
 
-  const stratOrder = ['tori_trendline', 'mean_reversion', 'momentum'];
-  const icons = { tori_trendline: '📐', mean_reversion: '🔄', momentum: '🚀' };
-  const names = { tori_trendline: 'Tori Trendline', mean_reversion: 'Mean Reversion ⭐', momentum: 'Momentum' };
+  const stratOrder = ['tori_trendline', 'mean_reversion', 'swing_sell'];
+  const icons = { tori_trendline: '📐', mean_reversion: '🔄', swing_sell: '📉' };
+  const names = { tori_trendline: 'Tori Trendline', mean_reversion: 'Mean Reversion (Achat)', swing_sell: 'Swing Sell (Vente)' };
 
   stratOrder.forEach(key => {
     const s = strats[key];
+    if (!s) return;
     const bt = s.backtest;
-    const isGood = bt.return_pct > 0;
     const card = document.createElement('div');
     card.className = 'algo-card';
     if (s.highlight) card.style.borderColor = 'var(--up)';
 
     const wrColor = bt.win_rate && parseFloat(bt.win_rate) >= 50 ? 'var(--up)' : 'var(--down)';
-    const pfColor = bt.profit_factor >= 1 ? 'var(--up)' : 'var(--down)';
-    const retColor = isGood ? 'var(--up)' : 'var(--down)';
-    const retStr = (isGood ? '+' : '') + bt.return_pct.toFixed(2) + '%';
+
+    // Handle both old (return_pct/profit_factor) and new (total_pnl/total_bonus) formats
+    let metricsHtml = '';
+    metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Trades</span><span class="algo-metric-val">${bt.trades}</span></div>`;
+    metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Win Rate</span><span class="algo-metric-val" style="color:${wrColor}">${bt.win_rate}</span></div>`;
+
+    if (bt.profit_factor != null) {
+      const pfColor = bt.profit_factor >= 1 ? 'var(--up)' : 'var(--down)';
+      metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Profit Factor</span><span class="algo-metric-val" style="color:${pfColor}">${bt.profit_factor.toFixed(2).replace('.', ',')}</span></div>`;
+    }
+    if (bt.return_pct != null) {
+      const isGood = bt.return_pct > 0;
+      const retColor = isGood ? 'var(--up)' : 'var(--down)';
+      const retStr = (isGood ? '+' : '') + bt.return_pct.toFixed(2) + '%';
+      metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Return</span><span class="algo-metric-val" style="color:${retColor}">${retStr.replace('.', ',')}</span></div>`;
+    }
+    if (bt.total_pnl) {
+      metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">PnL total</span><span class="algo-metric-val" style="color:var(--up)">${bt.total_pnl}</span></div>`;
+    }
+    if (bt.total_bonus) {
+      metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Bonus</span><span class="algo-metric-val" style="color:var(--up)">${bt.total_bonus}</span></div>`;
+    }
+    if (bt.avg_hold) {
+      metricsHtml += `<div class="algo-metric"><span class="algo-metric-label">Hold moy</span><span class="algo-metric-val">${bt.avg_hold}</span></div>`;
+    }
+
+    // Signal strength indicator
+    const strength = s.signal_strength || 0;
+    const strengthDots = strength > 0 ? ' ' + '●'.repeat(Math.min(strength, 4)) : '';
 
     card.innerHTML = `
       <div class="algo-card-title"><span class="algo-icon">${icons[key]}</span> ${names[key]}</div>
-      <div class="algo-metric"><span class="algo-metric-label">Trades</span><span class="algo-metric-val">${bt.trades}</span></div>
-      <div class="algo-metric"><span class="algo-metric-label">Win Rate</span><span class="algo-metric-val" style="color:${wrColor}">${bt.win_rate}</span></div>
-      <div class="algo-metric"><span class="algo-metric-label">Profit Factor</span><span class="algo-metric-val" style="color:${pfColor}">${bt.profit_factor.toFixed(2).replace('.', ',')}</span></div>
-      <div class="algo-metric"><span class="algo-metric-label">Return</span><span class="algo-metric-val" style="color:${retColor}">${retStr.replace('.', ',')}</span></div>
+      ${metricsHtml}
       <div class="algo-signal ${s.signal}">${(s.signal_text || '').replace(/\$(\d+[.,]?\d*)/g, (_, p) => fmtP(parseFloat(p.replace(',', '.')), 2))}</div>`;
     grid.appendChild(card);
   });
@@ -208,8 +231,8 @@ function renderAlgoCards() {
 
   // Checklists
   renderChecklist('toriChecklist', strats.tori_trendline.checklist, '📐 Checklist Tori Trendline');
-  renderChecklist('mrChecklist', strats.mean_reversion.checklist, '🔄 Checklist Mean Reversion');
-  renderChecklist('mtChecklist', strats.momentum.checklist, '🚀 Checklist Momentum & Trend');
+  renderChecklist('mrChecklist', strats.mean_reversion ? strats.mean_reversion.checklist : [], '🔄 Checklist Mean Reversion (Achat)');
+  renderChecklist('ssChecklist', strats.swing_sell ? strats.swing_sell.checklist : [], '📉 Checklist Swing Sell (Vente)');
 }
 
 function renderToriSetup() {
@@ -1011,7 +1034,7 @@ function init() {
 
   try { drawSwingChart(); } catch (e) { console.error('drawSwingChart error:', e); }
   try { drawMRChart(); } catch (e) { console.error('drawMRChart error:', e); }
-  try { drawMTChart(); } catch (e) { console.error('drawMTChart error:', e); }
+  try { drawSSChart(); } catch (e) { console.error('drawSSChart error:', e); }
   try { drawToriChart(); } catch (e) { console.error('drawToriChart error:', e); }
   try { renderTabDates(); } catch (e) { console.error('renderTabDates error:', e); }
 }

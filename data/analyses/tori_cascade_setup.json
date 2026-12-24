@@ -1,134 +1,140 @@
 {
-  "last_close": 51.34,
-  "last_date": "2026-12-11",
+  "last_close": 54.3,
+  "last_date": "2026-12-15",
   "major_resistances": [
     {
       "label": "R1",
-      "price": 7.05,
-      "dist": 628.52,
+      "price": 5.48,
+      "dist": 890.53,
       "broken": true
     },
     {
       "label": "R2",
-      "price": 105.91,
-      "dist": -51.52,
+      "price": 110.16,
+      "dist": -50.71,
       "broken": false
     },
     {
       "label": "R3",
-      "price": 87.97,
-      "dist": -41.64,
+      "price": 90.96,
+      "dist": -40.31,
       "broken": false
     },
     {
       "label": "R4",
-      "price": 28.62,
-      "dist": 79.38,
+      "price": 27.48,
+      "dist": 97.59,
       "broken": true
     },
     {
       "label": "R5",
-      "price": 78.71,
-      "dist": -34.78,
+      "price": 82.36,
+      "dist": -34.07,
       "broken": false
     },
     {
       "label": "R6",
-      "price": 54.43,
-      "dist": -5.67,
+      "price": 55.04,
+      "dist": -1.35,
       "broken": false
     }
   ],
   "major_supports": [
     {
       "label": "S1",
-      "price": 48.27,
-      "dist": 6.36,
+      "price": 49.37,
+      "dist": 10.0,
       "broken": true
     },
     {
       "label": "S2",
       "price": 30.8,
-      "dist": 66.67,
+      "dist": 76.27,
       "broken": false
     },
     {
       "label": "S3",
-      "price": 30.34,
-      "dist": 69.24,
+      "price": 30.32,
+      "dist": 79.06,
       "broken": false
     },
     {
       "label": "S4",
-      "price": 37.76,
-      "dist": 35.96,
+      "price": 38.54,
+      "dist": 40.89,
       "broken": false
     }
   ],
   "micro_resistances": [
     {
       "label": "R1",
-      "price": 113.73,
-      "dist": -54.86,
+      "price": 121.73,
+      "dist": -55.39,
       "broken": false
     },
     {
       "label": "R2",
-      "price": 26.19,
-      "dist": 96.03,
+      "price": 23.26,
+      "dist": 133.4,
       "broken": true
     },
     {
       "label": "R3",
-      "price": 20.59,
-      "dist": 149.34,
+      "price": 16.8,
+      "dist": 223.12,
       "broken": true
     },
     {
       "label": "R4",
-      "price": 64.29,
-      "dist": -20.14,
+      "price": 68.54,
+      "dist": -20.78,
       "broken": false
     },
     {
       "label": "R5",
-      "price": 55.16,
-      "dist": -6.93,
+      "price": 56.05,
+      "dist": -3.12,
+      "broken": false
+    },
+    {
+      "label": "R6",
+      "price": 55.83,
+      "dist": -2.74,
       "broken": false
     }
   ],
   "micro_supports": [
     {
       "label": "S1",
-      "price": 43.26,
-      "dist": 18.68,
+      "price": 44.65,
+      "dist": 21.62,
       "broken": false
     },
     {
       "label": "S2",
-      "price": 28.89,
-      "dist": 77.69,
+      "price": 27.76,
+      "dist": 95.61,
       "broken": false
     },
     {
       "label": "S3",
-      "price": 54.76,
-      "dist": -6.25,
+      "price": 59.2,
+      "dist": -8.28,
       "broken": true
     },
     {
       "label": "S4",
-      "price": 50.1,
-      "dist": 2.48,
+      "price": 52.01,
+      "dist": 4.4,
       "broken": false
     }
   ],
   "convergence": {
     "type": "pennant",
-    "apex_idx": 101.0,
-    "apex_price": 52.46,
-    "bars_away": 9.0,
-    "r_label": "R5",
+    "apex_idx": 99.9,
+    "apex_price": 53.6,
+    "bars_away": 5.9,
+    "r_label": "R6",
     "s_label": "S4"
   }
 }

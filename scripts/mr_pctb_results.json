@@ -1,0 +1,599 @@
+{
+  "data_range": "2026-08-03 \u2192 2026-12-15",
+  "bars": 95,
+  "target_pct": 2.0,
+  "top5": [
+    {
+      "label": "pctB + VolSpike>1.5",
+      "trades": 2,
+      "win_rate": 100.0,
+      "avg_gain": 10.47,
+      "total_pnl": 20.93,
+      "avg_hold": 4.5,
+      "config": {
+        "pctb": 0.15,
+        "target": 2.0,
+        "max_hold": 30,
+        "rsi": null,
+        "z": null,
+        "stochrsi": null,
+        "cci": null,
+        "williams": null,
+        "vol_spike": 1.5
+      }
+    },
+    {
+      "label": "pctB<0.25+RSI<30",
+      "trades": 3,
+      "win_rate": 100.0,
+      "avg_gain": 5.93,
+      "total_pnl": 17.8,
+      "avg_hold": 7.7,
+      "config": {
+        "pctb": 0.25,
+        "target": 2.0,
+        "max_hold": 30,
+        "rsi": 30,
+        "z": null,
+        "stochrsi": null,
+        "cci": null,
+        "williams": null,
+        "vol_spike": null
+      }
+    },
+    {
+      "label": "pctB<0.05",
+      "trades": 2,
+      "win_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0,
+      "config": {
+        "pctb": 0.05,
+        "target": 2.0,
+        "max_hold": 30,
+        "rsi": null,
+        "z": null,
+        "stochrsi": null,
+        "cci": null,
+        "williams": null,
+        "vol_spike": null
+      }
+    },
+    {
+      "label": "pctB<0.1+RSI<30",
+      "trades": 2,
+      "win_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0,
+      "config": {
+        "pctb": 0.1,
+        "target": 2.0,
+        "max_hold": 30,
+        "rsi": 30,
+        "z": null,
+        "stochrsi": null,
+        "cci": null,
+        "williams": null,
+        "vol_spike": null
+      }
+    },
+    {
+      "label": "pctB<0.15+RSI<30",
+      "trades": 2,
+      "win_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0,
+      "config": {
+        "pctb": 0.15,
+        "target": 2.0,
+        "max_hold": 30,
+        "rsi": 30,
+        "z": null,
+        "stochrsi": null,
+        "cci": null,
+        "williams": null,
+        "vol_spike": null
+      }
+    }
+  ],
+  "all_results": [
+    {
+      "label": "pctB<0.0",
+      "trades": 1,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 5.96,
+      "total_pnl": 5.96,
+      "avg_hold": 19.0
+    },
+    {
+      "label": "pctB<0.05",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0
+    },
+    {
+      "label": "pctB<0.1",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB<0.15",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.3",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.1+RSI<30",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0
+    },
+    {
+      "label": "pctB<0.1+RSI<35",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB<0.1+RSI<40",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB<0.1+RSI<45",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB<0.1+RSI<off",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB<0.15+RSI<30",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0
+    },
+    {
+      "label": "pctB<0.15+RSI<35",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.15+RSI<40",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.15+RSI<45",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.15+RSI<off",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2+RSI<30",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 7.62,
+      "total_pnl": 15.23,
+      "avg_hold": 10.0
+    },
+    {
+      "label": "pctB<0.2+RSI<35",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2+RSI<40",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2+RSI<45",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2+RSI<off",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25+RSI<30",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 5.93,
+      "total_pnl": 17.8,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25+RSI<35",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25+RSI<40",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25+RSI<45",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25+RSI<off",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB seul",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + RSI<35",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + RSI<40",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + Z<-1.5",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + Z<-2.0",
+      "trades": 1,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 5.96,
+      "total_pnl": 5.96,
+      "avg_hold": 19.0
+    },
+    {
+      "label": "pctB + StochRSI<0.10",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 6.14,
+      "total_pnl": 12.27,
+      "avg_hold": 11.0
+    },
+    {
+      "label": "pctB + StochRSI<0.20",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + CCI<-150",
+      "trades": 1,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 5.96,
+      "total_pnl": 5.96,
+      "avg_hold": 19.0
+    },
+    {
+      "label": "pctB + Williams<-80",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + Williams<-90",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + VolSpike>1.5",
+      "trades": 2,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 10.47,
+      "total_pnl": 20.93,
+      "avg_hold": 4.5
+    },
+    {
+      "label": "pctB + RSI<40 + Z<-1.5",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + RSI<40 + CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + RSI<40 + Williams<-80",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB + CCI<-100 + Williams<-80",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 seul",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 + RSI<40",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 + CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 + Williams<-80",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 + RSI<40+CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.2 + RSI<40+Williams<-80",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25 seul",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25 + RSI<40",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25 + CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25 + Williams<-80",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    },
+    {
+      "label": "pctB<0.25 + RSI<40+CCI<-100",
+      "trades": 3,
+      "win_rate": 100.0,
+      "target_hit_rate": 100.0,
+      "avg_gain": 4.85,
+      "total_pnl": 14.54,
+      "avg_hold": 7.7
+    },
+    {
+      "label": "pctB<0.25 + RSI<40+Williams<-80",
+      "trades": 3,
+      "win_rate": 66.7,
+      "target_hit_rate": 66.7,
+      "avg_gain": -4.89,
+      "total_pnl": -14.68,
+      "avg_hold": 12.3
+    }
+  ]
+}

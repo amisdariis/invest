@@ -227,106 +227,186 @@
       ]
     },
     "mean_reversion": {
-      "name": "Mean Reversion (BB + RSI)",
+      "name": "Mean Reversion %B",
       "icon": "🔄",
       "backtest": {
-        "trades": 3,
-        "win_rate": "33.3%",
-        "profit_factor": 0.98,
-        "return_pct": 0.07
-      },
-      "impl_notes": "v2 : RSI 30/70 · ADX < 30 regime filter · SL 0.5 ATR buffer",
-      "signal": "none",
-      "signal_text": "⏸️ Neutre — %B en hausse · RSI estimé ~42 après rebond +2% · Conv 0/5",
-      "checklist": [
-        {
-          "text": "BB(20, 2σ) — %B actuel : 0,60",
-          "status": "checked"
-        },
-        {
-          "text": "RSI(14) — 53,2 (neutre)",
-          "status": "checked"
-        },
-        {
-          "text": "ADX regime filter < 30 (best practice)",
-          "status": "checked"
-        },
-        {
-          "text": "RSI seuils standards 30/70",
-          "status": "checked"
-        },
-        {
-          "text": "SL buffer 0.5 ATR (best practice)",
-          "status": "checked"
-        },
-        {
-          "text": "Backtest v2 : 3 trades, 33% WR, PF 0,98",
-          "status": "warn"
-        },
-        {
-          "text": "1 gagnant +13,25% (long $45→$51)",
-          "status": "checked"
-        },
-        {
-          "text": "⚠️ Peu de trades — RKLB en trend (ADX>30 souvent)",
-          "status": "warn"
-        }
-      ]
-    },
-    "momentum": {
-      "name": "Momentum & Trend (EMA + ADX + MACD)",
-      "icon": "🚀",
-      "backtest": {
+        "period": "135 bars (jun-dec 2026)",
+        "best_config": "%B < 0.15, target +3%",
         "trades": 5,
-        "win_rate": "0.0%",
-        "profit_factor": 0.0,
-        "return_pct": -3.86
+        "win_rate": "100%",
+        "total_pnl": "+36.30%",
+        "avg_gain": "+7.26%",
+        "avg_hold": "10j"
       },
-      "impl_notes": "v2 : EMA50 trend filter · RSI>50 longs · crossover récent 5j · spread widening supprimé",
       "signal": "none",
-      "signal_text": "⏸️ Neutre — ADX~15 · Prix $57,40 sous Supertrend ($60,52) · ⚠️ Strat en échec",
+      "signal_text": "⏸️ Neutre — %B=0.585 · RSI=51",
+      "signal_strength": 0,
+      "target_price": null,
+      "rules_met": [],
+      "indicators": {
+        "pctB": 0.585,
+        "rsi": 51.4
+      },
+      "rules": {
+        "primary": "%B < 0.15 → ACHAT (target +3%)",
+        "confirmed": "%B < 0.20 + RSI < 30 → ACHAT confirmé",
+        "max_hold": "30 jours"
+      },
       "checklist": [
         {
-          "text": "EMA50 trend filter (best practice)",
+          "text": "BB(20, 2σ) — %B = 0.585",
           "status": "checked"
         },
         {
-          "text": "RSI > 50 requis pour longs",
+          "text": "RSI(14) = 51.4",
           "status": "checked"
         },
         {
-          "text": "EMA crossover (frais ou récent 5j)",
-          "status": "checked"
-        },
-        {
-          "text": "ADX > 25 requis (trend strength)",
-          "status": "checked"
-        },
-        {
-          "text": "ADX actuel = 14,8 (< 25, pas de trend)",
-          "status": "warn"
-        },
-        {
-          "text": "Supertrend bearish @ $60,52",
-          "status": "warn"
-        },
-        {
-          "text": "Backtest v2 : 5 trades, 0% WR, PF 0,00",
+          "text": "Seuil achat : %B < 0.15",
           "status": ""
         },
         {
-          "text": "⚠️ Correction RKLB = pire régime pour momentum",
-          "status": "warn"
+          "text": "Confirmation : RSI < 30",
+          "status": ""
+        },
+        {
+          "text": "Backtest : 5 trades, 100% WR, +36.3%",
+          "status": "checked"
+        },
+        {
+          "text": "Target : +3% depuis entrée",
+          "status": "checked"
+        }
+      ]
+    },
+    "swing_sell": {
+      "name": "Swing Sell %B",
+      "icon": "📉",
+      "backtest": {
+        "period": "135 bars (jun-dec 2026)",
+        "best_config": "%B > 0.80, rachat -3%",
+        "trades": 5,
+        "win_rate": "100%",
+        "total_bonus": "+33.3 parts/100",
+        "avg_bonus": "+6.67 parts/trade",
+        "avg_hold": "5j"
+      },
+      "signal": "none",
+      "signal_text": "⏸️ Neutre — %B=0.585 · RSI=51",
+      "signal_strength": 0,
+      "target_price": null,
+      "rules_met": [],
+      "indicators": {
+        "pctB": 0.585,
+        "rsi": 51.4
+      },
+      "rules": {
+        "primary": "%B > 0.80 → VENTE swing (rachat -3%)",
+        "confirmed": "%B > 0.80 + RSI > 70 → VENTE FORTE",
+        "max_hold": "30 jours"
+      },
+      "checklist": [
+        {
+          "text": "BB(20, 2σ) — %B = 0.585",
+          "status": "checked"
+        },
+        {
+          "text": "RSI(14) = 51.4",
+          "status": "checked"
+        },
+        {
+          "text": "Seuil vente : %B > 0.80",
+          "status": ""
+        },
+        {
+          "text": "Confirmation : RSI > 70",
+          "status": ""
+        },
+        {
+          "text": "Backtest : 5 trades, 100% WR, +33.3 parts",
+          "status": "checked"
+        },
+        {
+          "text": "Rachat : -3% depuis vente",
+          "status": "checked"
         }
       ]
     }
   },
-  "consensus": {
-    "bullish": 0,
-    "total": 3,
-    "verdict": "BAISSIER",
-    "verdict_emoji": "🔻",
-    "detail": "0/3 bullish · Tori LONG underwater ($58,86→$56,24, -4,5%) · SL $54,43 en vue · MR neutre · Momentum off · Prudence maximale"
+  "signals_summary": {
+    "mean_reversion": "none",
+    "swing_sell": "none",
+    "pctB": 0.585,
+    "rsi": 51.4
   },
-  "backtest_note": "Backtest sur 97 jours (3 août – 16 déc 2026) · v2 : implémentations vérifiées vs best practices (ADX filter, EMA50, RSI confirmations) · Données corrigées : vrais cours RKLB USD"
+  "recent_pctb": [
+    {
+      "date": "2026-12-10",
+      "pctB": 0.595,
+      "rsi": 53.2,
+      "close": 56.67
+    },
+    {
+      "date": "2026-12-11",
+      "pctB": 0.558,
+      "rsi": 49.0,
+      "close": 55.37
+    },
+    {
+      "date": "2026-12-14",
+      "pctB": 0.664,
+      "rsi": 54.0,
+      "close": 56.92
+    },
+    {
+      "date": "2026-12-15",
+      "pctB": 0.671,
+      "rsi": 54.3,
+      "close": 57.02
+    },
+    {
+      "date": "2026-12-16",
+      "pctB": 0.499,
+      "rsi": 43.3,
+      "close": 53.96
+    },
+    {
+      "date": "2026-12-17",
+      "pctB": 0.647,
+      "rsi": 53.3,
+      "close": 56.75
+    },
+    {
+      "date": "2026-12-18",
+      "pctB": 0.799,
+      "rsi": 62.2,
+      "close": 60.0
+    },
+    {
+      "date": "2026-12-19",
+      "pctB": 0.843,
+      "rsi": 64.9,
+      "close": 61.12
+    },
+    {
+      "date": "2026-12-22",
+      "pctB": 0.532,
+      "rsi": 47.9,
+      "close": 56.24
+    },
+    {
+      "date": "2026-12-23",
+      "pctB": 0.585,
+      "rsi": 51.4,
+      "close": 57.4
+    }
+  ],
+  "consensus": {
+    "bullish": 1,
+    "total": 2,
+    "verdict": "NEUTRE",
+    "verdict_emoji": "⏸️",
+    "detail": "MR: ⏸️ Neutre · SS: ⏸️ Neutre"
+  },
+  "backtest_note": "Backtest sur 135 bars (jun–déc 2026) · Mean Reversion: %B<0.15 → +3%, 100% WR · Swing Sell: %B>0.80 → -3%, 100% WR, +33 parts/100"
 }

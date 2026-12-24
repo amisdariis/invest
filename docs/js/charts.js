@@ -93,65 +93,88 @@ function drawMRChart() {
 }
 
 // ═══ MOMENTUM CHART ═══
-function drawMTChart() {
-  const svg = document.getElementById('mtChart'); if (!svg) return; svg.innerHTML = '';
+function drawSSChart() {
+  const svg = document.getElementById('ssChart'); if (!svg) return; svg.innerHTML = '';
   const W = 650, mg = { t: 12, r: 30, b: 20, l: 40 };
-  const pH = 160, aH = 50, mH = 50, gap = 8;
-  const totalH = mg.t + pH + gap + aH + gap + mH + mg.b;
+  const pH = 200, bH = 60, gap = 8;
+  const totalH = mg.t + pH + gap + bH + mg.b;
   const pw = W - mg.l - mg.r;
   const xS = i => mg.l + (i / (N - 1)) * pw;
-  const pMin = Math.min(...closes) * 0.95, pMax = Math.max(...closes) * 1.02;
+  const pMin = Math.min(...closes) * 0.95, pMax = Math.max(...closes) * 1.05;
   const pYS = v => mg.t + pH * (1 - (v - pMin) / (pMax - pMin));
 
+  // Grid
   const pStep = Math.ceil((pMax - pMin) / 4);
   for (let v = Math.ceil(pMin); v < pMax; v += pStep) {
     svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: pYS(v), y2: pYS(v), stroke: 'var(--border)', 'stroke-width': '1' }));
     const t = el('text', { x: mg.l - 4, y: pYS(v) + 3.5, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': '9' }); t.textContent = '$' + v; svg.appendChild(t);
   }
-  // EMA fill
+
+  // BB bands fill
   svg.appendChild(el('path', {
     d: (() => {
-      const pts = [];
-      for (let i = 0; i < N; i++) { if (EMA9[i] > EMA21[i]) pts.push({ x: xS(i), y9: pYS(EMA9[i]), y21: pYS(EMA21[i]) }); }
-      if (pts.length < 2) return '';
-      let d = 'M' + pts[0].x + ' ' + pts[0].y9; pts.forEach(p => d += 'L' + p.x + ' ' + p.y9);
-      for (let i = pts.length - 1; i >= 0; i--) d += 'L' + pts[i].x + ' ' + pts[i].y21; return d + 'Z';
-    })(), fill: '#22d3ee', opacity: '0.06'
+      let d = 'M' + xS(0) + ' ' + pYS(BB_DATA.upper[0]);
+      for (let i = 1; i < N; i++) d += 'L' + xS(i) + ' ' + pYS(BB_DATA.upper[i]);
+      for (let i = N - 1; i >= 0; i--) d += 'L' + xS(i) + ' ' + pYS(BB_DATA.lower[i]);
+      return d + 'Z';
+    })(), fill: 'var(--accent)', opacity: '0.06'
   }));
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(EMA9[i])]), '#22d3ee', 1.5);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(EMA21[i])]), '#f97316', 1.5);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(closes[i])]), 'var(--fg)', 1.2);
+
+  // BB lines
+  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(BB_DATA.upper[i])]), 'var(--down)', 1, '3,3');
+  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(BB_DATA.lower[i])]), 'var(--down)', 1, '3,3');
+  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(BB_DATA.sma[i])]), 'var(--accent)', 1.5);
+  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(closes[i])]), 'var(--fg)', 1.5);
+
+  // Highlight sell zones (%B > 0.80) with red dots
+  for (let i = 0; i < N; i++) {
+    if (BB_DATA.pctB[i] > 0.80) {
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '3', fill: 'var(--down)', opacity: '0.6' }));
+    }
+    // Highlight buy zones (%B < 0.15) with green dots
+    if (BB_DATA.pctB[i] < 0.15) {
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '3', fill: 'var(--up)', opacity: '0.6' }));
+    }
+  }
+
+  // Last price dot
   const lc = closes[N - 1];
   svg.appendChild(el('circle', { cx: xS(N - 1), cy: pYS(lc), r: '4', fill: 'var(--fg)', stroke: 'var(--surface)', 'stroke-width': '2' }));
   const lt1 = el('text', { x: W - mg.r + 4, y: pYS(lc) + 3.5, fill: 'var(--fg)', 'font-size': '10', 'font-weight': '600' }); lt1.textContent = '$' + lc.toFixed(1); svg.appendChild(lt1);
 
-  // ADX panel
-  const aTop = mg.t + pH + gap;
-  const aYS = v => aTop + aH * (1 - v / 60);
-  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: aYS(25), y2: aYS(25), stroke: 'var(--border)', 'stroke-width': '1' }));
-  const albl = el('text', { x: mg.l - 4, y: aTop - 4, 'text-anchor': 'end', fill: '#a78bfa', 'font-size': '9', 'font-weight': '600' }); albl.textContent = 'ADX'; svg.appendChild(albl);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), aYS(ADX_DATA.adx[i])]), '#a78bfa', 1.5);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), aYS(ADX_DATA.dip[i])]), 'var(--up)', 0.8);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), aYS(ADX_DATA.dim[i])]), 'var(--down)', 0.8);
-  for (let i = 0; i < N; i++) { if (ADX_DATA.adx[i] > 25) svg.appendChild(el('circle', { cx: xS(i), cy: aYS(ADX_DATA.adx[i]), r: '1.5', fill: '#a78bfa', opacity: '0.4' })); }
-  const ladx = ADX_DATA.adx[N - 1];
-  const at = el('text', { x: W - mg.r + 4, y: aYS(ladx) + 3.5, fill: '#a78bfa', 'font-size': '10', 'font-weight': '600' }); at.textContent = ladx.toFixed(0); svg.appendChild(at);
+  // %B panel (bottom)
+  const bTop = mg.t + pH + gap;
+  const bYS = v => bTop + bH * (1 - v);  // %B 0-1
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.80), y2: bYS(0.80), stroke: 'var(--down)', 'stroke-width': '1', 'stroke-dasharray': '3,3' }));
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.15), y2: bYS(0.15), stroke: 'var(--up)', 'stroke-width': '1', 'stroke-dasharray': '3,3' }));
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.5), y2: bYS(0.5), stroke: 'var(--border)', 'stroke-width': '0.5' }));
 
-  // MACD panel
-  const mTop = aTop + aH + gap;
-  const macdVals = MACD_DATA.hist;
-  const mMax = Math.max(...macdVals.map(Math.abs)) * 1.2 || 1;
-  const mYS = v => mTop + mH / 2 - v / mMax * (mH / 2);
-  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: mYS(0), y2: mYS(0), stroke: 'var(--border)', 'stroke-width': '1' }));
-  const mlbl = el('text', { x: mg.l - 4, y: mTop - 4, 'text-anchor': 'end', fill: '#22d3ee', 'font-size': '9', 'font-weight': '600' }); mlbl.textContent = 'MACD'; svg.appendChild(mlbl);
-  const barW = pw / N * 0.7;
-  for (let i = 0; i < N; i++) {
-    const v = macdVals[i], h = Math.abs(mYS(v) - mYS(0));
-    const y = v >= 0 ? mYS(v) : mYS(0);
-    svg.appendChild(el('rect', { x: xS(i) - barW / 2, y, width: barW, height: Math.max(h, 1), fill: v >= 0 ? 'var(--up)' : 'var(--down)', opacity: '0.5', rx: '1' }));
+  // Sell zone fill (>0.80)
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(1), width: pw, height: bYS(0.80) - bYS(1), fill: 'var(--down)', opacity: '0.05' }));
+  // Buy zone fill (<0.15)
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(0.15), width: pw, height: bYS(0) - bYS(0.15), fill: 'var(--up)', opacity: '0.05' }));
+
+  const blbl = el('text', { x: mg.l - 4, y: bTop - 4, 'text-anchor': 'end', fill: '#f97316', 'font-size': '9', 'font-weight': '600' }); blbl.textContent = '%B'; svg.appendChild(blbl);
+  const lbl80 = el('text', { x: W - mg.r + 4, y: bYS(0.80) + 3, fill: 'var(--down)', 'font-size': '8' }); lbl80.textContent = '0.80'; svg.appendChild(lbl80);
+  const lbl15 = el('text', { x: W - mg.r + 4, y: bYS(0.15) + 3, fill: 'var(--up)', 'font-size': '8' }); lbl15.textContent = '0.15'; svg.appendChild(lbl15);
+
+  // %B line with color segments
+  for (let i = 1; i < N; i++) {
+    const v = BB_DATA.pctB[i];
+    const color = v > 0.80 ? 'var(--down)' : (v < 0.15 ? 'var(--up)' : '#f97316');
+    svg.appendChild(el('line', {
+      x1: xS(i-1), y1: bYS(BB_DATA.pctB[i-1]),
+      x2: xS(i), y2: bYS(v),
+      stroke: color, 'stroke-width': '1.5'
+    }));
   }
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), mYS(MACD_DATA.macd[i])]), '#22d3ee', 1.2);
-  polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), mYS(MACD_DATA.signal[i])]), '#f97316', 1);
+
+  // Last %B value
+  const lpctb = BB_DATA.pctB[N - 1];
+  const pctbColor = lpctb > 0.80 ? 'var(--down)' : (lpctb < 0.15 ? 'var(--up)' : '#f97316');
+  svg.appendChild(el('circle', { cx: xS(N-1), cy: bYS(lpctb), r: '3', fill: pctbColor }));
+  const bt = el('text', { x: W - mg.r + 4, y: bYS(lpctb) + 3.5, fill: pctbColor, 'font-size': '10', 'font-weight': '600' }); bt.textContent = lpctb.toFixed(2); svg.appendChild(bt);
+
   addXLabels(svg, totalH, xS);
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + totalH);
 }

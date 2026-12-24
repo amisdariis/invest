@@ -241,17 +241,17 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
   </div>
   <div class="checklist" id="mrChecklist"></div>
 
-  <div class="section-title"><span class="dot"></span> Momentum — EMA + ADX + MACD</div>
+  <div class="section-title"><span class="dot"></span> Swing Sell — Vente sur surachat %B</div>
   <div class="chart-card">
-    <svg id="mtChart" width="100%" viewBox="0 0 650 380" preserveAspectRatio="xMidYMid meet"></svg>
+    <svg id="ssChart" width="100%" viewBox="0 0 650 320" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="chart-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee"></span>EMA9</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>EMA21</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>ADX</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#22d3ee;height:6px"></span>MACD</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--fg2)"></span>Close</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>SMA20</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--down);height:1px;border:1px dashed var(--down)"></span>BB Upper/Lower</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>%B > 0.80 (sell zone)</span>
     </div>
   </div>
-  <div class="checklist" id="mtChecklist"></div>
+  <div class="checklist" id="ssChecklist"></div>
 
   <div class="algo-note" id="algoNote"></div>
 
