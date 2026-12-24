@@ -1,0 +1,1321 @@
+{
+  "asset": "NVDA",
+  "bars": 66,
+  "period": "2026-07-24 \u2192 2026-10-26",
+  "mean_reversion": {
+    "total_configs_tested": 50,
+    "configs_with_100pct_wr": 34,
+    "best_configs": [
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      }
+    ],
+    "all_configs": [
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 5.2,
+        "avg_hold": 2.5
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 1.5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 2,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 3,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 1,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 1.5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 2,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 1,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 1.5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 2,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 1,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 2.9,
+        "avg_hold": 1.5
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 1,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 2.9,
+        "avg_hold": 1.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 1,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 2.9,
+        "avg_hold": 1.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 1,
+        "confirm": "rsi40",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_pnl": 2.9,
+        "avg_hold": 1.5
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 1,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 2.2,
+        "avg_hold": 4.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 1.5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 2.2,
+        "avg_hold": 4.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 2,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 2.2,
+        "avg_hold": 4.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 1,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 1.4,
+        "avg_hold": 1.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 0.6,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 0.6,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 0.6,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 0.6,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 5,
+        "confirm": "rsi40",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_pnl": 0.6,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 2.7,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 2.7,
+        "avg_hold": 6.0
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 1.5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 2,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 3,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 1.5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 2,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 3,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": 1.3,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.2,
+        "target_pct": 1,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": -1.3,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.25,
+        "target_pct": 1,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 1,
+        "win_rate": 50.0,
+        "total_pnl": -1.3,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 3,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.05,
+        "target_pct": 5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 3,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.1,
+        "target_pct": 5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 3,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.15,
+        "target_pct": 5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "total_pnl": -0.8,
+        "avg_hold": 7.0
+      }
+    ]
+  },
+  "swing_sell": {
+    "total_configs_tested": 60,
+    "configs_with_100pct_wr": 60,
+    "best_configs": [
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 15.9,
+        "avg_hold": 8.7
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.1,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.1,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 13.8,
+        "avg_hold": 9.5
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 12.8,
+        "avg_hold": 3.7
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 11.2,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 10.3,
+        "avg_hold": 7.7
+      }
+    ],
+    "all_configs": [
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 15.9,
+        "avg_hold": 8.7
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.3,
+        "avg_hold": 15.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.1,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 14.1,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 13.8,
+        "avg_hold": 9.5
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 12.8,
+        "avg_hold": 3.7
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 11.2,
+        "avg_hold": 5.5
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 10.3,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 10.3,
+        "avg_hold": 7.7
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 10.3,
+        "avg_hold": 3.3
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 4,
+        "wins": 4,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.9,
+        "avg_hold": 4.8
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.6,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.6,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.6,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.6,
+        "avg_hold": 7.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 4,
+        "wins": 4,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 9.2,
+        "avg_hold": 3.2
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 8.9,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 8.9,
+        "avg_hold": 4.5
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 4,
+        "wins": 4,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 8.3,
+        "avg_hold": 4.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 3,
+        "wins": 3,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 7.5,
+        "avg_hold": 2.3
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.6,
+        "avg_hold": 5.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 5.5,
+        "avg_hold": 3.5
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 4.1,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.7,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.75,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.8,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.85,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 1,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 1.5,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 1.5,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 2,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 2,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 3,
+        "confirm": "none",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.95,
+        "rachat_pct": 3,
+        "confirm": "rsi65",
+        "trades": 1,
+        "wins": 1,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.7,
+        "avg_hold": 3.0
+      },
+      {
+        "pctb_threshold": 0.9,
+        "rachat_pct": 1,
+        "confirm": "none",
+        "trades": 2,
+        "wins": 2,
+        "win_rate": 100.0,
+        "total_bonus_per_100": 3.6,
+        "avg_hold": 2.5
+      }
+    ]
+  }
+}
