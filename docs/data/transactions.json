@@ -36,5 +36,8 @@
   {"date": "2026-12-08", "type": "sell", "amount": 45295.50, "label": "S#6 vente", "swing": 6},
   {"date": "2026-12-11", "type": "buy", "amount": 45274.50, "label": "S#6 rachat", "swing": 6},
 
-  {"date": "2026-12-14", "type": "sell", "amount": 47454.80, "label": "S#7 vente", "swing": 7}
+  {"date": "2026-12-18", "type": "sell", "amount": 47471.60, "label": "S#7 vente", "swing": 7, "note": "889 × 53.40€"},
+  {"date": "2026-12-21", "type": "buy", "amount": 47255.52, "label": "SPCX achat (transit)", "note": "334 × 141.48€"},
+  {"date": "2026-12-28", "type": "sell", "amount": 47736.32, "label": "SPCX vente (transit)", "note": "334 × 142.93€, +496€"},
+  {"date": "2026-12-28", "type": "buy", "amount": 47707.50, "label": "S#7 rachat", "swing": 7, "note": "923 × 51.69€"}
 ]

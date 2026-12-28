@@ -98,5 +98,23 @@
     "duration_days": 3,
     "catalyst": "FOMC 25bp + AVGO earnings — drop insuffisant, rachat opportuniste",
     "emoji": "✅"
+  },
+  {
+    "id": 7,
+    "dates": "18 → 28 déc",
+    "sell_date": "2026-12-18",
+    "buy_date": "2026-12-28",
+    "sell_price_eur": 53.40,
+    "buy_price_eur": 51.69,
+    "shares_sold": 889,
+    "shares_bought": 923,
+    "fees": 4.0,
+    "gain_eur": 1520,
+    "bonus_parts": 34,
+    "pru_after": 42.10,
+    "duration_days": 10,
+    "catalyst": "Santa Claus rally + transit SPCX (+496€) + rachat trailing stop",
+    "emoji": "🎄",
+    "spcx_side_gain": 496.03
   }
 ]
