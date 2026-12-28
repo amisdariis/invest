@@ -262,19 +262,27 @@
           "status": "checked"
         },
         {
-          "text": "Seuil achat : %B < 0.15",
+          "text": "🟡 WATCH : %B < 0.20",
           "status": ""
         },
         {
-          "text": "Confirmation : RSI < 30",
+          "text": "🟢 ACHAT : %B < 0.15 ← seuil principal",
           "status": ""
         },
         {
-          "text": "Backtest : 5 trades, 100% WR, +36.3%",
-          "status": "checked"
+          "text": "🟢🟢 ACHAT FORT : %B < 0.15 + RSI < 30",
+          "status": ""
         },
         {
           "text": "Target : +3% depuis entrée",
+          "status": "checked"
+        },
+        {
+          "text": "Max hold : 30 jours",
+          "status": "checked"
+        },
+        {
+          "text": "Backtest : 5 trades, 100% WR, +36.3%",
           "status": "checked"
         }
       ]
@@ -283,13 +291,13 @@
       "name": "Swing Sell %B",
       "icon": "📉",
       "backtest": {
-        "period": "135 bars (jun-dec 2026)",
-        "best_config": "%B > 0.80, rachat -3%",
-        "trades": 5,
+        "period": "5.3 ans (IPO → déc 2026)",
+        "best_config": "%B > 0.70, rachat -3%, filtre brief",
+        "trades": 11,
         "win_rate": "100%",
-        "total_bonus": "+33.3 parts/100",
-        "avg_bonus": "+6.67 parts/trade",
-        "avg_hold": "5j"
+        "total_bonus": "+10.68 parts/100 (15%)",
+        "avg_bonus": "+0.97 parts/trade",
+        "avg_hold": "8j"
       },
       "signal": "none",
       "signal_text": "⏸️ Neutre — %B=0.464 · RSI=48",
@@ -301,10 +309,12 @@
         "rsi": 48.3
       },
       "rules": {
-        "primary": "%B > 0.70 → VENTE swing (rachat -3%)",
-        "enhanced": "%B > 0.80 → VENTE swing forte",
-        "confirmed": "%B > 0.80 + RSI > 70 → VENTE TRÈS FORTE",
-        "max_hold": "30 jours"
+        "primary": "%B > 0.70 → VENTE swing (seuil principal)",
+        "enhanced": "%B > 0.80 → VENTE forte (renforcer la fraction)",
+        "confirmed": "%B > 0.80 + RSI > 70 → VENTE TRÈS FORTE (max fraction)",
+        "watch": "%B > 0.65 → SURVEILLER (préparer l'ordre)",
+        "max_hold": "30 jours",
+        "rebuy": "Rachat à -3% du prix de vente"
       },
       "checklist": [
         {
@@ -316,23 +326,35 @@
           "status": "checked"
         },
         {
-          "text": "Seuil vente : %B > 0.70",
+          "text": "🟡 WATCH : %B > 0.65",
           "status": ""
         },
         {
-          "text": "Renforcement : %B > 0.80",
+          "text": "🟠 VENTE : %B > 0.70 ← seuil principal",
           "status": ""
         },
         {
-          "text": "Confirmation : RSI > 70",
+          "text": "🔴 VENTE FORTE : %B > 0.80",
           "status": ""
         },
         {
-          "text": "Backtest 5.3 ans : 11 trades, 100% WR, +10.68 parts (avec filtre brief)",
+          "text": "🔴🔴 MAX : %B > 0.80 + RSI > 70",
+          "status": ""
+        },
+        {
+          "text": "Pas de stop-loss · filtre brief qualitatif uniquement",
           "status": "checked"
         },
         {
-          "text": "Rachat : -3% depuis vente",
+          "text": "Fraction : 15% (conservateur) à 50% (agressif)",
+          "status": "checked"
+        },
+        {
+          "text": "Rachat : -3% depuis prix de vente",
+          "status": "checked"
+        },
+        {
+          "text": "Backtest 5.3 ans : 11 trades, 100% WR, +10.68 parts/100",
           "status": "checked"
         }
       ]
@@ -413,5 +435,5 @@
     "verdict_emoji": "⏸️",
     "detail": "MR: ⏸️ Neutre · SS: ⏸️ Neutre"
   },
-  "backtest_note": "Mean Reversion: %B<0.15 → +3%, 100% WR · Swing Sell: %B>0.70 → -3%, backtest 5.3 ans 100% WR avec filtre brief, +10.68 parts/100 (15%) ou +39.65 (50%)"
+  "backtest_note": "ACHAT: %B<0.15 → target +3%, 5 trades 100% WR · VENTE: %B>0.70 → rachat -3%, 11 trades 100% WR (5.3 ans) · Fraction 15–50% · Filtre brief qualitatif · Pas de stop-loss"
 }

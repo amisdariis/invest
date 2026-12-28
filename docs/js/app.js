@@ -208,9 +208,32 @@ function renderAlgoCards() {
     const strength = s.signal_strength || 0;
     const strengthDots = strength > 0 ? ' ' + '●'.repeat(Math.min(strength, 4)) : '';
 
+    // %B gauge for MR and SS cards
+    let gaugeHtml = '';
+    if ((key === 'mean_reversion' || key === 'swing_sell') && s.indicators && s.indicators.pctB != null) {
+      const pctB = s.indicators.pctB;
+      const pctPos = Math.min(Math.max(pctB, 0), 1) * 100;
+      // Build gauge with colored zones
+      gaugeHtml = `
+        <div style="margin:8px 0 4px;position:relative;height:20px;border-radius:4px;overflow:hidden;background:var(--wash)">
+          <div style="position:absolute;left:0;top:0;width:15%;height:100%;background:var(--up-wash);border-right:2px solid var(--up)"></div>
+          <div style="position:absolute;left:15%;top:0;width:5%;height:100%;background:rgba(12,163,12,0.03)"></div>
+          <div style="position:absolute;right:0;top:0;width:20%;height:100%;background:var(--down-wash);border-left:2px solid var(--down)"></div>
+          <div style="position:absolute;right:20%;top:0;width:10%;height:100%;background:var(--warn-wash);border-left:2px solid #f97316"></div>
+          <div style="position:absolute;left:${pctPos}%;top:0;transform:translateX(-50%);width:3px;height:100%;background:var(--fg);border-radius:2px"></div>
+          <div style="position:absolute;left:${pctPos}%;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:var(--fg);background:var(--surface);padding:0 4px;border-radius:3px;border:1px solid var(--border)">${pctB.toFixed(2)}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:4px">
+          <span>🟢 &lt;0.15</span>
+          <span style="color:#f97316">🟠 &gt;0.70</span>
+          <span style="color:var(--down)">🔴 &gt;0.80</span>
+        </div>`;
+    }
+
     card.innerHTML = `
       <div class="algo-card-title"><span class="algo-icon">${icons[key]}</span> ${names[key]}</div>
       ${metricsHtml}
+      ${gaugeHtml}
       <div class="algo-signal ${s.signal}">${(s.signal_text || '').replace(/\$(\d+[.,]?\d*)/g, (_, p) => fmtP(parseFloat(p.replace(',', '.')), 2))}</div>`;
     grid.appendChild(card);
   });
@@ -312,9 +335,16 @@ function renderToriSetup() {
 function renderChecklist(containerId, items, title) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  el.innerHTML = `<div class="checklist-title">${title}</div><ul>${items.map(i =>
-    `<li class="${i.status}">${i.text}</li>`
-  ).join('')}</ul>`;
+  el.innerHTML = `<div class="checklist-title">${title}</div><ul>${items.map(i => {
+    // Highlight trigger items with colored backgrounds
+    let style = '';
+    if (i.text.includes('← seuil principal') && i.status !== 'checked') {
+      style = 'background:var(--warn-wash);border-radius:4px;padding:2px 6px;font-weight:600;';
+    } else if ((i.text.startsWith('🔴') || i.text.startsWith('🟠')) && i.status !== 'checked') {
+      style = 'opacity:0.7;';
+    }
+    return `<li class="${i.status}" style="${style}">${i.text}</li>`;
+  }).join('')}</ul>`;
 }
 
 // ── Simulateur rachat ──

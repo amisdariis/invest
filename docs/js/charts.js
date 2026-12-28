@@ -126,14 +126,21 @@ function drawSSChart() {
   polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(BB_DATA.sma[i])]), 'var(--accent)', 1.5);
   polyline(svg, Array.from({ length: N }, (_, i) => [xS(i), pYS(closes[i])]), 'var(--fg)', 1.5);
 
-  // Highlight sell zones (%B > 0.80) with red dots
+  // Highlight sell zones on price chart
   for (let i = 0; i < N; i++) {
     if (BB_DATA.pctB[i] > 0.80) {
-      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '3', fill: 'var(--down)', opacity: '0.6' }));
+      // %B > 0.80 — SELL FORT
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '4', fill: 'var(--down)', opacity: '0.7' }));
+    } else if (BB_DATA.pctB[i] > 0.70) {
+      // %B > 0.70 — SELL (seuil principal)
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '3', fill: '#f97316', opacity: '0.7' }));
     }
     // Highlight buy zones (%B < 0.15) with green dots
     if (BB_DATA.pctB[i] < 0.15) {
-      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '3', fill: 'var(--up)', opacity: '0.6' }));
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '4', fill: 'var(--up)', opacity: '0.7' }));
+    } else if (BB_DATA.pctB[i] < 0.20) {
+      // %B < 0.20 — WATCH BUY
+      svg.appendChild(el('circle', { cx: xS(i), cy: pYS(closes[i]), r: '2.5', fill: 'var(--up)', opacity: '0.4' }));
     }
   }
 
@@ -145,23 +152,30 @@ function drawSSChart() {
   // %B panel (bottom)
   const bTop = mg.t + pH + gap;
   const bYS = v => bTop + bH * (1 - v);  // %B 0-1
-  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.80), y2: bYS(0.80), stroke: 'var(--down)', 'stroke-width': '1', 'stroke-dasharray': '3,3' }));
-  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.15), y2: bYS(0.15), stroke: 'var(--up)', 'stroke-width': '1', 'stroke-dasharray': '3,3' }));
+  // Threshold lines
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.80), y2: bYS(0.80), stroke: 'var(--down)', 'stroke-width': '1.5', 'stroke-dasharray': '4,2' }));
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.70), y2: bYS(0.70), stroke: '#f97316', 'stroke-width': '1.5', 'stroke-dasharray': '4,2' }));
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.20), y2: bYS(0.20), stroke: 'var(--up)', 'stroke-width': '1', 'stroke-dasharray': '3,3', opacity: '0.5' }));
+  svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.15), y2: bYS(0.15), stroke: 'var(--up)', 'stroke-width': '1.5', 'stroke-dasharray': '4,2' }));
   svg.appendChild(el('line', { x1: mg.l, x2: W - mg.r, y1: bYS(0.5), y2: bYS(0.5), stroke: 'var(--border)', 'stroke-width': '0.5' }));
 
-  // Sell zone fill (>0.80)
-  svg.appendChild(el('rect', { x: mg.l, y: bYS(1), width: pw, height: bYS(0.80) - bYS(1), fill: 'var(--down)', opacity: '0.05' }));
-  // Buy zone fill (<0.15)
-  svg.appendChild(el('rect', { x: mg.l, y: bYS(0.15), width: pw, height: bYS(0) - bYS(0.15), fill: 'var(--up)', opacity: '0.05' }));
+  // Sell zone fills
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(1), width: pw, height: bYS(0.80) - bYS(1), fill: 'var(--down)', opacity: '0.08' }));
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(0.80), width: pw, height: bYS(0.70) - bYS(0.80), fill: '#f97316', opacity: '0.06' }));
+  // Buy zone fills
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(0.15), width: pw, height: bYS(0) - bYS(0.15), fill: 'var(--up)', opacity: '0.08' }));
+  svg.appendChild(el('rect', { x: mg.l, y: bYS(0.20), width: pw, height: bYS(0.15) - bYS(0.20), fill: 'var(--up)', opacity: '0.04' }));
 
   const blbl = el('text', { x: mg.l - 4, y: bTop - 4, 'text-anchor': 'end', fill: '#f97316', 'font-size': '9', 'font-weight': '600' }); blbl.textContent = '%B'; svg.appendChild(blbl);
-  const lbl80 = el('text', { x: W - mg.r + 4, y: bYS(0.80) + 3, fill: 'var(--down)', 'font-size': '8' }); lbl80.textContent = '0.80'; svg.appendChild(lbl80);
-  const lbl15 = el('text', { x: W - mg.r + 4, y: bYS(0.15) + 3, fill: 'var(--up)', 'font-size': '8' }); lbl15.textContent = '0.15'; svg.appendChild(lbl15);
+  const lbl80 = el('text', { x: W - mg.r + 4, y: bYS(0.80) + 3, fill: 'var(--down)', 'font-size': '8', 'font-weight': '600' }); lbl80.textContent = '0.80'; svg.appendChild(lbl80);
+  const lbl70 = el('text', { x: W - mg.r + 4, y: bYS(0.70) + 3, fill: '#f97316', 'font-size': '8', 'font-weight': '600' }); lbl70.textContent = '0.70'; svg.appendChild(lbl70);
+  const lbl20 = el('text', { x: W - mg.r + 4, y: bYS(0.20) + 3, fill: 'var(--up)', 'font-size': '7', opacity: '0.6' }); lbl20.textContent = '0.20'; svg.appendChild(lbl20);
+  const lbl15 = el('text', { x: W - mg.r + 4, y: bYS(0.15) + 3, fill: 'var(--up)', 'font-size': '8', 'font-weight': '600' }); lbl15.textContent = '0.15'; svg.appendChild(lbl15);
 
-  // %B line with color segments
+  // %B line with color segments (0.70 = sell trigger, 0.80 = sell fort, 0.15 = buy trigger)
   for (let i = 1; i < N; i++) {
     const v = BB_DATA.pctB[i];
-    const color = v > 0.80 ? 'var(--down)' : (v < 0.15 ? 'var(--up)' : '#f97316');
+    const color = v > 0.80 ? 'var(--down)' : (v > 0.70 ? '#f97316' : (v < 0.15 ? 'var(--up)' : (v < 0.20 ? 'rgba(12,163,12,0.5)' : 'var(--muted)')));
     svg.appendChild(el('line', {
       x1: xS(i-1), y1: bYS(BB_DATA.pctB[i-1]),
       x2: xS(i), y2: bYS(v),
@@ -171,7 +185,7 @@ function drawSSChart() {
 
   // Last %B value
   const lpctb = BB_DATA.pctB[N - 1];
-  const pctbColor = lpctb > 0.80 ? 'var(--down)' : (lpctb < 0.15 ? 'var(--up)' : '#f97316');
+  const pctbColor = lpctb > 0.80 ? 'var(--down)' : (lpctb > 0.70 ? '#f97316' : (lpctb < 0.15 ? 'var(--up)' : 'var(--muted)'));
   svg.appendChild(el('circle', { cx: xS(N-1), cy: bYS(lpctb), r: '3', fill: pctbColor }));
   const bt = el('text', { x: W - mg.r + 4, y: bYS(lpctb) + 3.5, fill: pctbColor, 'font-size': '10', 'font-weight': '600' }); bt.textContent = lpctb.toFixed(2); svg.appendChild(bt);
 
