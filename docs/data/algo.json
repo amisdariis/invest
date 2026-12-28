@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "strategies": {
     "tori_trendline": {
       "name": "Tori Trendline Break & Retest",
@@ -239,13 +239,13 @@
         "avg_hold": "10j"
       },
       "signal": "none",
-      "signal_text": "⏸️ Neutre — %B=0.585 · RSI=51",
+      "signal_text": "⏸️ Neutre — %B=0.464 · RSI=48",
       "signal_strength": 0,
       "target_price": null,
       "rules_met": [],
       "indicators": {
-        "pctB": 0.585,
-        "rsi": 51.4
+        "pctB": 0.464,
+        "rsi": 48.3
       },
       "rules": {
         "primary": "%B < 0.15 → ACHAT (target +3%)",
@@ -254,11 +254,11 @@
       },
       "checklist": [
         {
-          "text": "BB(20, 2σ) — %B = 0.585",
+          "text": "BB(20, 2σ) — %B = 0.464",
           "status": "checked"
         },
         {
-          "text": "RSI(14) = 51.4",
+          "text": "RSI(14) = 48.3",
           "status": "checked"
         },
         {
@@ -292,30 +292,35 @@
         "avg_hold": "5j"
       },
       "signal": "none",
-      "signal_text": "⏸️ Neutre — %B=0.585 · RSI=51",
+      "signal_text": "⏸️ Neutre — %B=0.464 · RSI=48",
       "signal_strength": 0,
       "target_price": null,
       "rules_met": [],
       "indicators": {
-        "pctB": 0.585,
-        "rsi": 51.4
+        "pctB": 0.464,
+        "rsi": 48.3
       },
       "rules": {
-        "primary": "%B > 0.80 → VENTE swing (rachat -3%)",
-        "confirmed": "%B > 0.80 + RSI > 70 → VENTE FORTE",
+        "primary": "%B > 0.70 → VENTE swing (rachat -3%)",
+        "enhanced": "%B > 0.80 → VENTE swing forte",
+        "confirmed": "%B > 0.80 + RSI > 70 → VENTE TRÈS FORTE",
         "max_hold": "30 jours"
       },
       "checklist": [
         {
-          "text": "BB(20, 2σ) — %B = 0.585",
+          "text": "BB(20, 2σ) — %B = 0.464",
           "status": "checked"
         },
         {
-          "text": "RSI(14) = 51.4",
+          "text": "RSI(14) = 48.3",
           "status": "checked"
         },
         {
-          "text": "Seuil vente : %B > 0.80",
+          "text": "Seuil vente : %B > 0.70",
+          "status": ""
+        },
+        {
+          "text": "Renforcement : %B > 0.80",
           "status": ""
         },
         {
@@ -323,7 +328,7 @@
           "status": ""
         },
         {
-          "text": "Backtest : 5 trades, 100% WR, +33.3 parts",
+          "text": "Backtest 5.3 ans : 11 trades, 100% WR, +10.68 parts (avec filtre brief)",
           "status": "checked"
         },
         {
@@ -336,16 +341,10 @@
   "signals_summary": {
     "mean_reversion": "none",
     "swing_sell": "none",
-    "pctB": 0.585,
-    "rsi": 51.4
+    "pctB": 0.464,
+    "rsi": 48.3
   },
   "recent_pctb": [
-    {
-      "date": "2026-12-10",
-      "pctB": 0.595,
-      "rsi": 53.2,
-      "close": 56.67
-    },
     {
       "date": "2026-12-11",
       "pctB": 0.558,
@@ -399,6 +398,12 @@
       "pctB": 0.585,
       "rsi": 51.4,
       "close": 57.4
+    },
+    {
+      "date": "2026-12-24",
+      "pctB": 0.464,
+      "rsi": 48.3,
+      "close": 56.44
     }
   ],
   "consensus": {
@@ -408,5 +413,5 @@
     "verdict_emoji": "⏸️",
     "detail": "MR: ⏸️ Neutre · SS: ⏸️ Neutre"
   },
-  "backtest_note": "Backtest sur 135 bars (jun–déc 2026) · Mean Reversion: %B<0.15 → +3%, 100% WR · Swing Sell: %B>0.80 → -3%, 100% WR, +33 parts/100"
+  "backtest_note": "Mean Reversion: %B<0.15 → +3%, 100% WR · Swing Sell: %B>0.70 → -3%, backtest 5.3 ans 100% WR avec filtre brief, +10.68 parts/100 (15%) ou +39.65 (50%)"
 }

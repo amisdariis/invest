@@ -84,8 +84,48 @@
     "past": true
   },
   {
-    "text": "🎄 Marchés fermés — Noël",
-    "date": "25 déc",
+    "text": "✓ LOXSAT — 24e lancement 2026 (26 total année)",
+    "date": "23 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ USAF $266M — Première mission contrat record (12 suborbital)",
+    "date": "18 déc ✓",
+    "color": "green",
+    "past": true
+  },
+  {
+    "text": "✓ BofA — PT cut $110→$100, maintient Buy (dilution Iridium)",
+    "date": "~18 déc ✓",
+    "color": "orange",
+    "past": true
+  },
+  {
+    "text": "✓ Collared Forward — Prix garanti $63,61/action × 7,5M actions (2028)",
+    "date": "déc ✓",
+    "color": "orange",
+    "past": true
+  },
+  {
+    "text": "🎄 Marchés fermés — Noël + weekend (25-27 déc)",
+    "date": "25-27 déc ✓",
+    "color": "orange",
+    "past": true
+  },
+  {
+    "text": "📋 Fed Minutes — Compte-rendu FOMC",
+    "date": "30 déc",
+    "color": "orange"
+  },
+  {
+    "text": "📊 Jobless Claims — Données emploi",
+    "date": "31 déc",
+    "color": "orange"
+  },
+  {
+    "text": "🎉 Nouvel An — Marchés fermés",
+    "date": "1 jan 2027",
     "color": "orange"
   },
   {

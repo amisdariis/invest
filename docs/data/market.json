@@ -807,10 +807,18 @@
       55.77,
       57.40,
       14072915
+    ],
+    [
+      "2026-12-24",
+      57.04,
+      57.47,
+      56.09,
+      56.44,
+      7238516
     ]
   ],
   "score": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "total": 4,
     "max": 20,
     "technique": {
@@ -823,6 +831,6 @@
     },
     "verdict": "HOLD",
     "verdict_emoji": "⏸️",
-    "note": "888 parts, PRU €43,49. Score 4/20. Rebond technique +2,06% ($56,24→$57,40) avec le marché. Support $55,77 tenu. Volume faible 14M (< 20D avg 16,4M). PCE hot (3,8% headline, core 3,4% = max 3 ans) mais marché indifférent. Trêve US-Chine étendue 6 mois. NVDA +4,36%. Dow > 50 000 première fois. VIX 15,73 (-9%). HOLD — pas de swing entry, loin des résistances."
+    "note": "888 parts, PRU €43,49. Score 4/20. Christmas Eve half-day -1,66% ($57,40→$56,44). Volume très faible 7,2M (demi-séance). Range serré $56,09-$57,47. Overnight $55,10 (-2,37%). Indices UP : S&P +0,71% (7 430), Nasdaq +0,63% (25 187). Santa Claus rally en cours. VIX 14,82 (bas). HOLD — pas de signal, marché fermé 3 jours."
   }
 }
