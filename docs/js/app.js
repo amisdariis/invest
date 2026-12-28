@@ -32,7 +32,7 @@ function renderFromData() {
     banner.style.border = '1px solid var(--warn)';
     const daysLeft = sw.deadline ? Math.ceil((new Date(sw.deadline) - new Date()) / 86400000) : '—';
     banner.innerHTML = `<div style="font-size:18px">⏳</div><div>
-      <div class="swing-banner-title" style="color:var(--warn)">SWING #${sw.id} OUVERT — ${sw.sell_shares} parts vendues @ €${sw.sell_price_eur.toFixed(2).replace('.',',')}</div>
+      <div class="swing-banner-title" style="color:var(--warn)">SWING #${sw.id} OUVERT — ${sw.shares_sold} parts vendues @ €${sw.sell_price_eur.toFixed(2).replace('.',',')}</div>
       <div class="swing-banner-sub">Target rachat ≤€${(sw.target_rebuy_eur || 0).toFixed(2).replace('.',',')} ${sw.deadline ? '· Deadline ' + sw.deadline.slice(5).replace('-','/') + ' (' + daysLeft + 'j)' : ''}</div>
     </div>`;
   } else if (pos.status === 'closed' || pos.status === 'holding') {
@@ -42,7 +42,7 @@ function renderFromData() {
     if (sw && sw.status === 'closed') {
       banner.innerHTML = `<div style="font-size:18px">✅</div><div>
         <div class="swing-banner-title" style="color:var(--up)">SWING #${sw.id} CLÔTURÉ — ${pos.shares} parts @ PRU €${(pos.pru_eur || 0).toFixed(2).replace('.',',')}</div>
-        <div class="swing-banner-sub">Rachat ${sw.buy_shares} × €${sw.buy_price_eur.toFixed(2).replace('.', ',')} le ${sw.buy_date.slice(5).replace('-', '/')} · +€${Math.round(sw.gain_eur || 0)} swing · +${sw.bonus_parts} parts bonus</div>
+        <div class="swing-banner-sub">Rachat ${sw.shares_bought} × €${sw.buy_price_eur.toFixed(2).replace('.', ',')} le ${sw.buy_date.slice(5).replace('-', '/')} · +€${Math.round(sw.gain_eur || 0)} swing · +${sw.bonus_parts} parts bonus</div>
       </div>`;
     } else {
       banner.innerHTML = `<div style="font-size:18px">📊</div><div>
@@ -57,7 +57,7 @@ function renderFromData() {
     const sw = pos.last_swing;
     document.getElementById('heroLabel').textContent = 'S#' + sw.id + ' ouvert — Cash swing';
     document.getElementById('heroValue').textContent = sw.sell_total ? sw.sell_total.toLocaleString('fr-FR', { minimumFractionDigits: 0 }) + ' €' : '';
-    document.getElementById('heroBadge').textContent = '⏳ Vendu ' + sw.sell_shares + ' × €' + sw.sell_price_eur.toFixed(2).replace('.',',') + ' le ' + sw.sell_date.slice(5).replace('-','/');
+    document.getElementById('heroBadge').textContent = '⏳ Vendu ' + sw.shares_sold + ' × €' + sw.sell_price_eur.toFixed(2).replace('.',',') + ' le ' + sw.sell_date.slice(5).replace('-','/');
 
     // Render paliers below hero if container exists
     let paliersEl = document.getElementById('paliersInfo');
@@ -356,7 +356,7 @@ function updateSimulator() {
     document.getElementById('partsSub').textContent = pos.shares + ' parts @ ' + eur.toFixed(2).replace('.', ',') + '€';
   } else {
     // Mode "open" : simulateur de rachat
-    const rebuyCost = sw.sell_shares * eur;
+    const rebuyCost = sw.shares_sold * eur;
     const pnl = sw.sell_total - rebuyCost;
     const pnlPct = (pnl / sw.sell_total) * 100;
 
@@ -366,9 +366,9 @@ function updateSimulator() {
     document.getElementById('swingLatentSub').textContent = 'si rachat maintenant à €' + eur.toFixed(2);
 
     const parts = Math.floor(sw.sell_total / eur);
-    const bonus = parts - sw.sell_shares;
+    const bonus = parts - sw.shares_sold;
     document.getElementById('partsRachat').textContent = parts.toLocaleString('fr-FR');
-    document.getElementById('partsSub').textContent = bonus > 0 ? '+' + bonus + ' bonus vs ' + sw.sell_shares + ' vendues' : '−' + (sw.sell_shares - parts) + ' vs ' + sw.sell_shares + ' vendues';
+    document.getElementById('partsSub').textContent = bonus > 0 ? '+' + bonus + ' bonus vs ' + sw.shares_sold + ' vendues' : '−' + (sw.shares_sold - parts) + ' vs ' + sw.shares_sold + ' vendues';
   }
 
   try { localStorage.setItem('rklb_p', usd); localStorage.setItem('rklb_r', rate); } catch (e) { }
