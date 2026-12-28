@@ -229,28 +229,16 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
   <div id="toriSetupPanel" style="margin-bottom:12px"></div>
   <div class="checklist" id="toriChecklist"></div>
 
-  <div class="section-title"><span class="dot"></span> Mean Reversion — Bollinger + RSI</div>
-  <div class="chart-card">
-    <svg id="mrChart" width="100%" viewBox="0 0 650 320" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="chart-legend">
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--fg2)"></span>Close</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>SMA20</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--down);height:1px;border:1px dashed var(--down)"></span>BB Upper/Lower</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>RSI(14)</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--up)"></span>%B < 0.15 (buy)</span>
-    </div>
-  </div>
-  <div class="checklist" id="mrChecklist"></div>
-
-  <div class="section-title"><span class="dot"></span> Swing Sell — Vente sur surachat %B</div>
+  <div class="section-title"><span class="dot"></span> Signaux Swing — Bollinger %B + RSI</div>
   <div class="chart-card">
     <svg id="ssChart" width="100%" viewBox="0 0 650 320" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="chart-legend">
       <span class="legend-item"><span class="legend-swatch" style="background:var(--fg2)"></span>Close</span>
       <span class="legend-item"><span class="legend-swatch" style="background:var(--accent)"></span>SMA20</span>
       <span class="legend-item"><span class="legend-swatch" style="background:var(--down);height:1px;border:1px dashed var(--down)"></span>BB Upper/Lower</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>%B > 0.70 (sell)</span>
-      <span class="legend-item"><span class="legend-swatch" style="background:var(--down)"></span>%B > 0.80 (sell fort)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--up)"></span>%B &lt; 0.15 (buy)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>%B &gt; 0.70 (sell)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--down)"></span>%B &gt; 0.80 (sell fort)</span>
     </div>
   </div>
   <div class="checklist" id="ssChecklist"></div>
@@ -351,9 +339,9 @@ body{background:var(--bg);color:var(--fg);font-family:'DM Sans',system-ui,sans-s
 
 <div class="footer" id="footer"></div>
 
-<script src="js/data.js?v=20261228a"></script>
-<script src="js/indicators.js?v=20261228a"></script>
-<script src="js/charts.js?v=20261228a"></script>
-<script src="js/app.js?v=20261228a"></script>
+<script src="js/data.js?v=20261228b"></script>
+<script src="js/indicators.js?v=20261228b"></script>
+<script src="js/charts.js?v=20261228b"></script>
+<script src="js/app.js?v=20261228b"></script>
 </body>
 </html>

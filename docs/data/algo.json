@@ -428,6 +428,18 @@
       "close": 56.44
     }
   ],
+  "brief_filter": {
+    "score": 3,
+    "verdict": "NEUTRE-POSITIF",
+    "points": [
+      "✅ Momentum institutionnel : Cathie Wood continue d'accumuler RKLB",
+      "✅ Carnet de lancement record ($14.4B backlog)",
+      "⚠️ Correction technique en cours (-25% depuis ATH)",
+      "✅ Fondamentaux solides : premier bénéfice Q3, guidance revenu relevée",
+      "⚠️ Volatilité élevée post-FOMC, marché nerveux fin d'année"
+    ],
+    "action": "✅ Swing AUTORISÉ — score 3/5 ≥ seuil"
+  },
   "consensus": {
     "bullish": 1,
     "total": 2,

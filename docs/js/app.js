@@ -167,7 +167,7 @@ function renderAlgoCards() {
 
   const stratOrder = ['tori_trendline', 'mean_reversion', 'swing_sell'];
   const icons = { tori_trendline: '📐', mean_reversion: '🔄', swing_sell: '📉' };
-  const names = { tori_trendline: 'Tori Trendline', mean_reversion: 'Mean Reversion (Achat)', swing_sell: 'Swing Sell (Vente)' };
+  const names = { tori_trendline: 'Tori Trendline', mean_reversion: 'Signal Achat (%B)', swing_sell: 'Signal Vente (%B)' };
 
   stratOrder.forEach(key => {
     const s = strats[key];
@@ -254,8 +254,27 @@ function renderAlgoCards() {
 
   // Checklists
   renderChecklist('toriChecklist', strats.tori_trendline.checklist, '📐 Checklist Tori Trendline');
-  renderChecklist('mrChecklist', strats.mean_reversion ? strats.mean_reversion.checklist : [], '🔄 Checklist Mean Reversion (Achat)');
-  renderChecklist('ssChecklist', strats.swing_sell ? strats.swing_sell.checklist : [], '📉 Checklist Swing Sell (Vente)');
+  // Combined swing checklist: MR (achat) + SS (vente) + filtre brief
+  const swingItems = [];
+  if (strats.mean_reversion && strats.mean_reversion.checklist) {
+    swingItems.push({ text: '── SIGNAL ACHAT (Mean Reversion) ──', status: 'checked' });
+    swingItems.push(...strats.mean_reversion.checklist);
+  }
+  if (strats.swing_sell && strats.swing_sell.checklist) {
+    swingItems.push({ text: '── SIGNAL VENTE (Swing Sell) ──', status: 'checked' });
+    swingItems.push(...strats.swing_sell.checklist);
+  }
+  // Brief filter score
+  const bf = DATA.algo.brief_filter;
+  if (bf) {
+    swingItems.push({ text: '── FILTRE BRIEF QUALITATIF ──', status: 'checked' });
+    swingItems.push({ text: 'Score brief : ' + bf.score + '/5 — ' + bf.verdict, status: bf.score >= 3 ? 'checked' : 'warn' });
+    if (bf.points && bf.points.length > 0) {
+      bf.points.forEach(p => swingItems.push({ text: p, status: 'checked' }));
+    }
+    swingItems.push({ text: bf.action || 'Swing autorisé si score ≥ 3/5', status: bf.score >= 3 ? 'checked' : 'warn' });
+  }
+  renderChecklist('ssChecklist', swingItems, '📊 Checklist Signaux Swing');
 }
 
 function renderToriSetup() {
@@ -1063,7 +1082,6 @@ function init() {
   } catch (e) { console.error('simulator error:', e); }
 
   try { drawSwingChart(); } catch (e) { console.error('drawSwingChart error:', e); }
-  try { drawMRChart(); } catch (e) { console.error('drawMRChart error:', e); }
   try { drawSSChart(); } catch (e) { console.error('drawSSChart error:', e); }
   try { drawToriChart(); } catch (e) { console.error('drawToriChart error:', e); }
   try { renderTabDates(); } catch (e) { console.error('renderTabDates error:', e); }

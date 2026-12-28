@@ -71,7 +71,7 @@ function macd(arr, f, s, sg) {
 
 // ── Computed indicator arrays ──
 let closes, highs, lows, dates, N;
-let SMA20, BB_STD, BB_U, BB_L, RSI_ARR, EMA9, EMA21, ADX_DATA, MACD_DATA;
+let SMA20, BB_STD, BB_U, BB_L, RSI_ARR, EMA9, EMA21, ADX_DATA, MACD_DATA, BB_DATA;
 
 function computeIndicators() {
   const ohlcv = DATA.ohlcv;
@@ -96,4 +96,15 @@ function computeIndicators() {
   EMA21 = ema(closes, 21);
   ADX_DATA = adx(highs, lows, closes, 14);
   MACD_DATA = macd(closes, 12, 26, 9);
+
+  // BB_DATA for Swing Sell chart (%B panel)
+  const pctB = [];
+  for (let i = 0; i < N; i++) {
+    if (BB_U[i] !== null && BB_L[i] !== null && (BB_U[i] - BB_L[i]) > 0) {
+      pctB.push((closes[i] - BB_L[i]) / (BB_U[i] - BB_L[i]));
+    } else {
+      pctB.push(null);
+    }
+  }
+  BB_DATA = { upper: BB_U, lower: BB_L, sma: SMA20, pctB };
 }
