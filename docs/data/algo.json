@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-28",
   "strategies": {
     "tori_trendline": {
       "name": "Tori Trendline Break & Retest",
@@ -238,14 +238,16 @@
         "avg_gain": "+7.26%",
         "avg_hold": "10j"
       },
-      "signal": "none",
-      "signal_text": "⏸️ Neutre — %B=0.464 · RSI=48",
-      "signal_strength": 0,
+      "signal": "watch_buy",
+      "signal_text": "👀 ZONE D'ACHAT — %B=0.159 < 0.20 · RSI=42 (attendre RSI < 30 pour confirmer)",
+      "signal_strength": 1,
       "target_price": null,
-      "rules_met": [],
+      "rules_met": [
+        "%B < 0.20"
+      ],
       "indicators": {
-        "pctB": 0.464,
-        "rsi": 48.3
+        "pctB": 0.159,
+        "rsi": 41.6
       },
       "rules": {
         "primary": "%B < 0.15 → ACHAT (target +3%)",
@@ -254,35 +256,27 @@
       },
       "checklist": [
         {
-          "text": "BB(20, 2σ) — %B = 0.464",
+          "text": "BB(20, 2σ) — %B = 0.159",
           "status": "checked"
         },
         {
-          "text": "RSI(14) = 48.3",
+          "text": "RSI(14) = 41.6",
           "status": "checked"
         },
         {
-          "text": "🟡 WATCH : %B < 0.20",
+          "text": "Seuil achat : %B < 0.15",
           "status": ""
         },
         {
-          "text": "🟢 ACHAT : %B < 0.15 ← seuil principal",
+          "text": "Confirmation : RSI < 30",
           "status": ""
-        },
-        {
-          "text": "🟢🟢 ACHAT FORT : %B < 0.15 + RSI < 30",
-          "status": ""
-        },
-        {
-          "text": "Target : +3% depuis entrée",
-          "status": "checked"
-        },
-        {
-          "text": "Max hold : 30 jours",
-          "status": "checked"
         },
         {
           "text": "Backtest : 5 trades, 100% WR, +36.3%",
+          "status": "checked"
+        },
+        {
+          "text": "Target : +3% depuis entrée",
           "status": "checked"
         }
       ]
@@ -291,88 +285,68 @@
       "name": "Swing Sell %B",
       "icon": "📉",
       "backtest": {
-        "period": "5.3 ans (IPO → déc 2026)",
-        "best_config": "%B > 0.70, rachat -3%, filtre brief",
-        "trades": 11,
+        "period": "135 bars (jun-dec 2026)",
+        "best_config": "%B > 0.80, rachat -3%",
+        "trades": 5,
         "win_rate": "100%",
-        "total_bonus": "+10.68 parts/100 (15%)",
-        "avg_bonus": "+0.97 parts/trade",
-        "avg_hold": "8j"
+        "total_bonus": "+33.3 parts/100",
+        "avg_bonus": "+6.67 parts/trade",
+        "avg_hold": "5j"
       },
       "signal": "none",
-      "signal_text": "⏸️ Neutre — %B=0.464 · RSI=48",
+      "signal_text": "⏸️ Neutre — %B=0.159 · RSI=42",
       "signal_strength": 0,
       "target_price": null,
       "rules_met": [],
       "indicators": {
-        "pctB": 0.464,
-        "rsi": 48.3
+        "pctB": 0.159,
+        "rsi": 41.6
       },
       "rules": {
-        "primary": "%B > 0.70 → VENTE swing (seuil principal)",
-        "enhanced": "%B > 0.80 → VENTE forte (renforcer la fraction)",
-        "confirmed": "%B > 0.80 + RSI > 70 → VENTE TRÈS FORTE (max fraction)",
-        "watch": "%B > 0.65 → SURVEILLER (préparer l'ordre)",
-        "max_hold": "30 jours",
-        "rebuy": "Rachat à -3% du prix de vente"
+        "primary": "%B > 0.70 → VENTE swing (rachat -3%)",
+        "enhanced": "%B > 0.80 → VENTE swing forte",
+        "confirmed": "%B > 0.80 + RSI > 70 → VENTE TRÈS FORTE",
+        "max_hold": "30 jours"
       },
       "checklist": [
         {
-          "text": "BB(20, 2σ) — %B = 0.464",
+          "text": "BB(20, 2σ) — %B = 0.159",
           "status": "checked"
         },
         {
-          "text": "RSI(14) = 48.3",
+          "text": "RSI(14) = 41.6",
           "status": "checked"
         },
         {
-          "text": "🟡 WATCH : %B > 0.65",
+          "text": "Seuil vente : %B > 0.70",
           "status": ""
         },
         {
-          "text": "🟠 VENTE : %B > 0.70 ← seuil principal",
+          "text": "Renforcement : %B > 0.80",
           "status": ""
         },
         {
-          "text": "🔴 VENTE FORTE : %B > 0.80",
+          "text": "Confirmation : RSI > 70",
           "status": ""
         },
         {
-          "text": "🔴🔴 MAX : %B > 0.80 + RSI > 70",
-          "status": ""
-        },
-        {
-          "text": "Pas de stop-loss · filtre brief qualitatif uniquement",
+          "text": "Backtest 5.3 ans : 11 trades, 100% WR, +10.68 parts (avec filtre brief)",
           "status": "checked"
         },
         {
-          "text": "Fraction : 15% (conservateur) à 50% (agressif)",
-          "status": "checked"
-        },
-        {
-          "text": "Rachat : -3% depuis prix de vente",
-          "status": "checked"
-        },
-        {
-          "text": "Backtest 5.3 ans : 11 trades, 100% WR, +10.68 parts/100",
+          "text": "Rachat : -3% depuis vente",
           "status": "checked"
         }
       ]
     }
   },
   "signals_summary": {
-    "mean_reversion": "none",
+    "mean_reversion": "watch_buy",
     "swing_sell": "none",
-    "pctB": 0.464,
-    "rsi": 48.3
+    "pctB": 0.159,
+    "rsi": 41.6
   },
   "recent_pctb": [
-    {
-      "date": "2026-12-11",
-      "pctB": 0.558,
-      "rsi": 49.0,
-      "close": 55.37
-    },
     {
       "date": "2026-12-14",
       "pctB": 0.664,
@@ -426,26 +400,32 @@
       "pctB": 0.464,
       "rsi": 48.3,
       "close": 56.44
+    },
+    {
+      "date": "2026-12-28",
+      "pctB": 0.159,
+      "rsi": 41.6,
+      "close": 54.21
     }
   ],
-  "brief_filter": {
-    "score": 3,
-    "verdict": "NEUTRE-POSITIF",
-    "points": [
-      "✅ Momentum institutionnel : Cathie Wood continue d'accumuler RKLB",
-      "✅ Carnet de lancement record ($14.4B backlog)",
-      "⚠️ Correction technique en cours (-25% depuis ATH)",
-      "✅ Fondamentaux solides : premier bénéfice Q3, guidance revenu relevée",
-      "⚠️ Volatilité élevée post-FOMC, marché nerveux fin d'année"
-    ],
-    "action": "✅ Swing AUTORISÉ — score 3/5 ≥ seuil"
-  },
   "consensus": {
     "bullish": 1,
     "total": 2,
     "verdict": "NEUTRE",
     "verdict_emoji": "⏸️",
-    "detail": "MR: ⏸️ Neutre · SS: ⏸️ Neutre"
+    "detail": "MR: 👀 ZONE D'ACHAT · SS: ⏸️ Neutre"
   },
-  "backtest_note": "ACHAT: %B<0.15 → target +3%, 5 trades 100% WR · VENTE: %B>0.70 → rachat -3%, 11 trades 100% WR (5.3 ans) · Fraction 15–50% · Filtre brief qualitatif · Pas de stop-loss"
+  "backtest_note": "Mean Reversion: %B<0.15 → +3%, 100% WR · Swing Sell: %B>0.70 → -3%, backtest 5.3 ans 100% WR avec filtre brief, +10.68 parts/100 (15%) ou +39.65 (50%)",
+  "brief_filter": {
+    "score": 3,
+    "verdict": "NEUTRE-POSITIF",
+    "points": [
+      "✅ 105e Electron lancé — record annuel 26 lancements, 100% succès",
+      "✅ FCC a approuvé le deal Iridium $8B — catalyseur majeur",
+      "⚠️ Correction technique forte -3,95%, pression vendeuse fin d'année",
+      "✅ Consensus analystes Buy, objectif moyen ~$97 (13 Buy / 4 Hold)",
+      "⚠️ Volume faible post-Noël, liquidité réduite"
+    ],
+    "action": "✅ Swing AUTORISÉ — score 3/5 ≥ seuil"
+  }
 }
