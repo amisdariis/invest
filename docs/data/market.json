@@ -823,10 +823,18 @@
       53.62,
       54.21,
       12680000
+    ],
+    [
+      "2026-12-29",
+      54.39,
+      56.89,
+      53.40,
+      53.65,
+      12572069
     ]
   ],
   "score": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "total": 3,
     "max": 20,
     "technique": {
@@ -839,6 +847,6 @@
     },
     "verdict": "HOLD",
     "verdict_emoji": "⏸️",
-    "note": "923 parts, PRU €42,10. Score 3/20. Lundi post-Noël -3,95% ($56,44→$54,21). Volume 12,7M (< moy 16,5M). Range $53,62-$55,60. Extended hours +0,97% ($54,74). Pression vendeuse tech fin d'année. 105e Electron lancé (record annuel). FCC Iridium $8B approuvé. HOLD — pas de signal swing, attendre signaux %B."
+    "note": "923 parts, PRU €42,10. Score 3/20. Mardi -1,03% ($54,21→$53,65). Range large $53,40-$56,89 (intraday +5% puis rechute). Volume 12,6M. Chipmakers en baisse (MU -4,5%). Frappes Cuba pèsent sur sentiment. Tech drag S&P -0,34%, Nasdaq -0,61%. HOLD — %B proche seuil achat, attendre confirmation."
   }
 }

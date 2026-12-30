@@ -120,7 +120,13 @@
     "past": true
   },
   {
-    "text": "📋 Fed Minutes — Compte-rendu FOMC",
+    "text": "✓ Frappes US Cuba — Tensions géopolitiques, tech sell-off",
+    "date": "28-29 déc ✓",
+    "color": "red",
+    "past": true
+  },
+  {
+    "text": "📋 Fed Minutes — Compte-rendu FOMC (aujourd'hui)",
     "date": "30 déc",
     "color": "orange"
   },
