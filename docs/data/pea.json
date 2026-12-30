@@ -1,19 +1,19 @@
 {
-  "lastUpdate": "2026-12-23",
+  "lastUpdate": "2026-12-29",
   "strategy": "Leverage Ladder Asymétrique",
   "currentLevel": 2,
   "currentLevelName": "100% LQQ (×2)",
   "effectiveLeverage": "2×",
-  "lastNasdaqRet": 1.2,
-  "lastNasdaqDate": "2026-12-23",
-  "action": "✅ Niveau 2 exécuté le 23 déc — 100% LQQ — HOLD",
-  "actionDetail": "22 déc: QQQ DOWN → signal Niv 1 → Niv 2. Exécuté le 23 déc sur Trade Republic. 100% LQQ. |cost| ~1,5% < 2% → HOLD. Prochain signal: jour positif + |cost|≥2% → descendre Niv 1",
+  "lastNasdaqRet": -0.61,
+  "lastNasdaqDate": "2026-12-29",
+  "action": "✅ Niveau 2 — 100% LQQ — HOLD (cost ~0,2% < 2%)",
+  "actionDetail": "Niv 2 depuis 23 déc. QQQ ~$669 vs entry $667,39 → |cost| ~0,2% < 2% → HOLD. Marché baissier post-Noël mais cost insuffisant pour descente. Prochain signal: jour positif + |cost|≥2% → descendre Niv 1 (target ~$680,73)",
   "entryPrice": 667.39,
   "entryPriceUnit": "QQQ USD close",
   "entryPriceLQQ": 8.42,
-  "entryPricePUST": 80.00,
+  "entryPricePUST": 80.0,
   "entryDate": "2026-12-17",
-  "costChange": 1.47,
+  "costChange": 0.2,
   "descentTarget": null,
   "descentTargetNote": "Descente vers Niv 1 si QQQ UP et |cost| ≥ 2% depuis entry $667,39 → target ~$680,73",
   "downCostThreshold": 0.02,
@@ -21,23 +21,17 @@
     "up": "Jour négatif → monter immédiatement (aucun seuil)",
     "down": "Descendre seulement si |prix − entrée| ≥ 2% (distance absolue)"
   },
-  "totalValue": 6124.40,
+  "totalValue": 5883.0,
   "invested": 5505,
   "cash": 70.61,
-  "pnl": 619.40,
-  "pnlPct": 11.25,
+  "pnl": 378.0,
+  "pnlPct": 6.87,
   "holdings": [
     {
       "name": "LQQ — Nasdaq 100 2x Lev EUR (Acc)",
-      "value": 3077.79,
-      "pnl": -240.99,
-      "pct": 50.3
-    },
-    {
-      "name": "L8IN — PEA NASDAQ 100 EUR (Acc)",
-      "value": 2976.00,
-      "pnl": -29.80,
-      "pct": 48.6
+      "value": 5812.0,
+      "pnl": 307.0,
+      "pct": 100
     }
   ],
   "levels": [
